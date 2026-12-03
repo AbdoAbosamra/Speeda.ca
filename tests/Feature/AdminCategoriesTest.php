@@ -148,4 +148,84 @@ class AdminCategoriesTest extends TestCase
             ->post(route('admin.categories.store'), [])
             ->assertSessionHasErrors('name_ar');
     }
+
+    /**
+     * Builds the production shape that broke on 2026-12-03:
+     * section › sub-category › category, where the category's legacy `name`
+     * is English and its slug was built from it.
+     */
+    private function threeLevelTree(): array
+    {
+        $section = Category::factory()->create([
+            'name' => 'Home & Property Services', 'name_en' => 'Home & Property Services',
+            'slug' => 'home-property-services', 'is_section' => true, 'parent_id' => null,
+        ]);
+        $group = Category::factory()->create([
+            'name' => 'Cleaning & Outdoor', 'name_en' => 'Cleaning & Outdoor',
+            'slug' => 'cleaning-outdoor', 'is_section' => false, 'parent_id' => $section->id,
+        ]);
+        $leaf = Category::factory()->create([
+            'name' => 'Cleaning Services', 'name_ar' => 'خدمات التنظيف', 'name_en' => 'Cleaning Services',
+            'slug' => 'cleaning-services', 'is_section' => false, 'parent_id' => $group->id,
+        ]);
+
+        return [$section, $group, $leaf];
+    }
+
+    /** The edit form preselects a parent that is a sub-category, not only a section */
+    public function test_edit_form_preselects_sub_category_parent()
+    {
+        [, $group, $leaf] = $this->threeLevelTree();
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.categories.edit', $leaf))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<option value="'.$group->id.'"\s+selected>/',
+            $html,
+            'The current parent (a sub-category) must be listed and selected, or saving clears it.'
+        );
+    }
+
+    /** Saving only new descriptions keeps the parent and the public slug */
+    public function test_saving_descriptions_keeps_parent_and_slug()
+    {
+        [, $group, $leaf] = $this->threeLevelTree();
+
+        // What the browser now submits: every field as shown, plus new descriptions.
+        $this->actingAs($this->admin)
+            ->patch(route('admin.categories.update', $leaf), [
+                'name_ar' => 'خدمات التنظيف',
+                'name_en' => 'Cleaning Services',
+                'description_ar' => 'وصف جديد',
+                'description_en' => 'New description',
+                'parent_id' => $group->id,
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('admin.categories'));
+
+        $leaf->refresh();
+        $this->assertSame($group->id, $leaf->parent_id);
+        $this->assertSame('cleaning-services', $leaf->slug);
+        $this->assertSame('New description', $leaf->description_en);
+    }
+
+    /** A category cannot be moved under itself or its own children */
+    public function test_parent_options_exclude_self_and_descendants()
+    {
+        [$section, $group, $leaf] = $this->threeLevelTree();
+
+        $options = $this->actingAs($this->admin)
+            ->get(route('admin.categories.edit', $group))
+            ->assertOk()
+            ->viewData('parentOptions')
+            ->pluck('id')
+            ->all();
+
+        $this->assertContains($section->id, $options);
+        $this->assertNotContains($group->id, $options);
+        $this->assertNotContains($leaf->id, $options);
+    }
 }

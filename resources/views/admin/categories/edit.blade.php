@@ -112,12 +112,10 @@
                             <label class="form-label fw-semibold">{{ __('admin.parent_category') }}</label>
                             <select name="parent_id" class="form-select @error('parent_id') is-invalid @enderror">
                                 <option value="">{{ __('admin.none_main_section') }}</option>
-                                @foreach($sections as $section)
-                                    @if($section->id !== $category->id)
-                                    <option value="{{ $section->id }}" {{ old('parent_id', $category->parent_id) == $section->id ? 'selected' : '' }}>
-                                        {{ $section->localized_name ?? $section->name }}
+                                @foreach($parentOptions as $option)
+                                    <option value="{{ $option['id'] }}" {{ old('parent_id', $category->parent_id) == $option['id'] ? 'selected' : '' }}>
+                                        {{ $option['label'] }}
                                     </option>
-                                    @endif
                                 @endforeach
                             </select>
                             @error('parent_id')

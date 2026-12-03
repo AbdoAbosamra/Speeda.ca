@@ -335,8 +335,8 @@
                             <label class="form-label fw-semibold">{{ __('admin.parent_category') }}</label>
                             <select name="parent_id" class="form-select">
                                 <option value="">{{ __('admin.none_main_section') }}</option>
-                                @foreach($sections as $section)
-                                <option value="{{ $section->id }}">{{ $section->localized_name ?? $section->name }}</option>
+                                @foreach($parentOptions as $option)
+                                <option value="{{ $option['id'] }}">{{ $option['label'] }}</option>
                                 @endforeach
                             </select>
                         </div>

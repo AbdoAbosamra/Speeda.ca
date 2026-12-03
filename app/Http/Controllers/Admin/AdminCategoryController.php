@@ -79,8 +79,10 @@ class AdminCategoryController extends Controller
                 'sections' => $sections->count(),
             ];
 
+            $parentOptions = $this->parentOptions();
+
             return response()
-                ->view('admin.categories.index', compact('sections', 'allCategories', 'stats', 'search', 'sectionId', 'status'))
+                ->view('admin.categories.index', compact('sections', 'parentOptions', 'allCategories', 'stats', 'search', 'sectionId', 'status'))
                 ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
                 ->header('Pragma', 'no-cache')
                 ->header('Expires', '0');
@@ -97,13 +99,10 @@ class AdminCategoryController extends Controller
     public function editCategory(Category $category)
     {
         try {
-            $sections = Category::where('is_section', true)
-                ->where('id', '!=', $category->id)
-                ->orderBy('sort_order')
-                ->get();
+            $parentOptions = $this->parentOptions($category);
 
             return response()
-                ->view('admin.categories.edit', compact('category', 'sections'))
+                ->view('admin.categories.edit', compact('category', 'parentOptions'))
                 ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
                 ->header('Pragma', 'no-cache')
                 ->header('Expires', '0');
@@ -112,6 +111,70 @@ class AdminCategoryController extends Controller
             ErrorHelper::flashNotification($error['message'], $error['type']);
             return redirect()->route('admin.categories');
         }
+    }
+
+    /**
+     * Categories that can be picked as a parent: every section, and under
+     * each section its sub-categories (e.g. Home & Property › Cleaning &
+     * Outdoor), so a category three levels deep keeps its real parent.
+     *
+     * The dropdown used to list sections only. A category whose parent was
+     * a sub-category had no matching option, the browser fell back to
+     * "None", and saving any field cleared its parent.
+     *
+     * @return \Illuminate\Support\Collection<int, array{id: int, label: string}>
+     */
+    protected function parentOptions(?Category $category = null): \Illuminate\Support\Collection
+    {
+        $all = Category::orderBy('sort_order')->orderBy('id')->get();
+
+        // The category itself and everything under it can never be its parent.
+        $excluded = [];
+        if ($category) {
+            $frontier = [$category->id];
+            while (! empty($frontier)) {
+                $excluded = array_merge($excluded, $frontier);
+                $frontier = $all->whereIn('parent_id', $frontier)
+                    ->whereNotIn('id', $excluded)
+                    ->pluck('id')
+                    ->all();
+            }
+        }
+
+        // A category that has children may only sit under a section, so the
+        // tree never goes deeper than section › sub-category › category.
+        $hasChildren = count($excluded) > 1;
+        $label = fn (Category $c) => $c->localized_name ?: $c->name;
+
+        $options = collect();
+        foreach ($all->where('is_section', true) as $section) {
+            if (in_array($section->id, $excluded, true)) {
+                continue;
+            }
+
+            $options->push(['id' => $section->id, 'label' => $label($section)]);
+
+            if ($hasChildren) {
+                continue;
+            }
+
+            foreach ($all->where('parent_id', $section->id) as $child) {
+                if ($child->is_section || in_array($child->id, $excluded, true)) {
+                    continue;
+                }
+                $options->push(['id' => $child->id, 'label' => $label($section).' › '.$label($child)]);
+            }
+        }
+
+        // Never let the form drop a parent it cannot list: keep the current one.
+        if ($category && $category->parent_id && ! $options->contains('id', $category->parent_id)) {
+            $parent = $all->firstWhere('id', $category->parent_id);
+            if ($parent) {
+                $options->push(['id' => $parent->id, 'label' => implode(' › ', $parent->hierarchy_labels)]);
+            }
+        }
+
+        return $options;
     }
 
     /**

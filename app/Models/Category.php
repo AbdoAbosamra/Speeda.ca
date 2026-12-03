@@ -410,10 +410,12 @@ class Category extends Model
         });
 
         static::updating(function ($category) {
-            // If name changed and no custom slug set, update slug
-            if ($category->isDirty('name') && $category->getOriginal('slug') === Str::slug($category->getOriginal('name'))) {
-                $category->slug = Str::slug($category->name);
-            }
+            // The slug is part of public URLs (?category=<slug>) and search
+            // results, so it is never rebuilt here when `name` changes. The
+            // admin update syncs `name` to the Arabic name on every save, and
+            // rebuilding from it turned cleaning-services into khdmat-altnthyf.
+            // The admin controller sets a new slug itself when the English
+            // name is actually renamed.
 
             // Ensure unique slug
             $originalSlug = $category->slug;

@@ -147,7 +147,7 @@
                                     <h3 class="h5 fw-bold text-dark mb-2" style="line-height: 1.4; min-height: 2.8rem;">{{ $post->localized_title }}</h3>
                                     <p class="text-muted flex-grow-1 mb-4">{{ $post->localized_excerpt }}</p>
                                     <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                                        <span class="small text-muted" style="display: flex; align-items: center; gap: 4px;">{{ $post->author?->name ?? config('app.name') }}</span>
+                                        <span class="small text-muted" style="display: flex; align-items: center; gap: 4px;">{{ $post->author_name }}</span>
                                         <span class="fw-bold text-primary" style="display: flex; align-items: center; gap: 4px;">{{ __('blog.read_more') }} <i class="fas fa-arrow-right"></i></span>
                                     </div>
                                 </div>

@@ -229,7 +229,20 @@ class Post extends Model
     {
         $date = $this->published_at ?: $this->created_at;
 
-        return $date?->format('M d, Y');
+        // In the page's language: "Nov 21, 2026", "21 نوفمبر 2026", "21 nov. 2026".
+        return $date ? \App\Models\Offer::localDate($date) : null;
+    }
+
+    /**
+     * The byline. The site's own admin account is named "Administrator",
+     * which would show in English on every language, so the site name
+     * stands in for it (and for a deleted author).
+     */
+    public function getAuthorNameAttribute(): string
+    {
+        $name = trim((string) $this->author?->name);
+
+        return $name === '' || strcasecmp($name, 'Administrator') === 0 ? config('app.name') : $name;
     }
 
     public function getImageUrlAttribute(): string

@@ -188,7 +188,10 @@ class ServiceProvider extends Model implements HasMedia
 
     public function getLocalizedBioAttribute(): string
     {
-        return $this->getLocalizedColumn('bio') ?? '';
+        $bio = $this->getLocalizedColumn('bio') ?? '';
+
+        // The English text saved at signup is a placeholder, not a description.
+        return trim($bio) === self::PLACEHOLDER_BIO ? '' : $bio;
     }
 
     public function getLocalizedAddressAttribute(): string

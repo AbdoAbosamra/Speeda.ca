@@ -789,7 +789,7 @@
                             <h4 class="fw-bold text-primary mb-3">
                                 <i class="fas fa-info-circle me-2"></i>{{ __('service_provider.about_us') }}
                             </h4>
-                            <p class="fs-6">{{ $serviceProvider->localized_bio ?? __('service_provider.no_description') }}</p>
+                            <p class="fs-6">{{ $serviceProvider->localized_bio ?: __('service_provider.no_description') }}</p>
                         </div>
 
                         @if(filled($serviceProvider->address) && $canSeeLocation)
@@ -1156,7 +1156,7 @@
                                     </div>
                                     <div class="similar-provider-content">
                                         <h6 class="fw-bold mb-2">{{ $similar->company_name ?? $similar->user->name }}</h6>
-                                        <p class="text-muted small mb-3">{{ Str::limit($similar->bio ?? '', 60) }}</p>
+                                        <p class="text-muted small mb-3">{{ Str::limit($similar->localized_bio, 60) }}</p>
 
                                         <!-- Display category and rating -->
                                         <div class="mb-3">
@@ -1694,7 +1694,7 @@
                     progressOverlay.innerHTML = `
                         <div class="bg-white p-4 rounded-3 shadow-lg text-center" style="max-width: 300px;">
                             <div class="spinner-border text-primary mb-3" role="status">
-                                <span class="visually-hidden">Loading...</span>
+                                <span class="visually-hidden">{{ __("general.loading") }}</span>
                             </div>
                             <h6 class="mb-2">{{ __("general.saving") }}...</h6>
                             <p class="small text-muted mb-0">{{ __("service_provider.please_wait_updating") }}</p>

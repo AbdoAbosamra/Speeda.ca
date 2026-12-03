@@ -58,7 +58,7 @@
                                 </span>
 
                                 <span class="small text-muted" style="display: flex; align-items: center; gap: 6px;">
-                                    <i class="fas fa-user"></i> {{ __('blog.by_author', ['name' => $post->author?->name ?? config('app.name')]) }}
+                                    <i class="fas fa-user"></i> {{ __('blog.by_author', ['name' => $post->author_name]) }}
                                 </span>
 
                                 @if($post->reading_time_minutes)

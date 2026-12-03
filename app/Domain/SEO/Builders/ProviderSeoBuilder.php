@@ -16,7 +16,8 @@ class ProviderSeoBuilder extends BaseSeoBuilder
 
         $name = $provider->company_name ?? $provider->user?->name;
         $category = $provider->category?->translated_name;
-        $city = $provider->location?->city;
+        // "أوتاوا" on the Arabic page, "Ottawa" on the English one.
+        $city = $provider->location?->localized_name;
 
         $canonicalUrl = route('service-providers.show', $provider);
         $locales = config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []]);
@@ -27,10 +28,8 @@ class ProviderSeoBuilder extends BaseSeoBuilder
 
         // "Name - Category Ottawa", without stray separators when a part is missing.
         $detail = trim(implode(' ', array_filter([$category, $city])));
-        $bio = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $provider->bio)));
-        if ($bio === 'Service provider profile. Please complete your details.') {
-            $bio = ''; // the signup placeholder, not a description
-        }
+        // localized_bio is '' for the signup placeholder.
+        $bio = trim(preg_replace('/\s+/u', ' ', strip_tags($provider->localized_bio)));
 
         return new SeoData(
             title: ($detail !== '' ? $name . ' - ' . $detail : $name) . ' | ' . config('app.name'),

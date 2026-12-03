@@ -51,6 +51,27 @@ class PageLanguageTest extends TestCase
         $this->assertSame('Sara Haddad', Post::factory()->create(['author_id' => $writer->id])->author_name);
     }
 
+    public function test_placeholder_is_removed_when_the_provider_wrote_after_it()
+    {
+        $provider = new ServiceProvider(['bio' => ServiceProvider::PLACEHOLDER_BIO.' Je fais les travaux suivants']);
+
+        $this->assertSame('Je fais les travaux suivants', $provider->localized_bio);
+    }
+
+    public function test_legal_page_date_is_written_in_the_page_language()
+    {
+        $page = \App\Models\LegalPage::factory()->create([
+            'status' => \App\Models\LegalPage::STATUS_PUBLISHED,
+            'published_at' => Carbon::parse('2026-11-05'),
+            'last_reviewed_at' => Carbon::parse('2026-11-05'),
+        ]);
+
+        $html = $this->get(route('legal-pages.show', [$page->slug, 'lang' => 'ar']))->assertOk()->getContent();
+
+        $this->assertStringContainsString('5 نوفمبر 2026', $html);
+        $this->assertStringNotContainsString('Nov 05, 2026', $html);
+    }
+
     public function test_provider_page_hides_signup_placeholder_and_names_the_city_in_arabic()
     {
         $category = Category::factory()->create(['name_en' => 'Plumbing', 'name_ar' => 'السباكة', 'name_fr' => 'Plomberie', 'is_active' => true]);

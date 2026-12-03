@@ -191,7 +191,9 @@ class ServiceProvider extends Model implements HasMedia
         $bio = $this->getLocalizedColumn('bio') ?? '';
 
         // The English text saved at signup is a placeholder, not a description.
-        return trim($bio) === self::PLACEHOLDER_BIO ? '' : $bio;
+        // Some providers typed their own text after it instead of replacing
+        // it, so it is removed wherever it is, leaving only their words.
+        return trim(str_replace(self::PLACEHOLDER_BIO, '', $bio));
     }
 
     public function getLocalizedAddressAttribute(): string

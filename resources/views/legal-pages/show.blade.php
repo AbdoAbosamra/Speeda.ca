@@ -17,7 +17,7 @@
                 @if($reviewDate)
                     <span class="legal-page-date">
                         {{ app()->getLocale() === 'ar' ? 'آخر تحديث' : (app()->getLocale() === 'fr' ? 'Dernière mise à jour' : 'Last updated') }}:
-                        {{ $reviewDate->format('M d, Y') }}
+                        {{ \App\Models\Offer::localDate($reviewDate) }}
                     </span>
                 @endif
             </div>

@@ -1675,3 +1675,58 @@ a {
         height: 44px;
     }
 }
+
+/* SEO content written in Admin › Categories › SEO Settings (below the provider list). */
+.category-seo-content {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+    padding: 2rem 2.25rem;
+    margin-top: 2.5rem;
+    color: var(--gray-700);
+    line-height: 1.75;
+    max-width: 100%;
+}
+
+.category-seo-content h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 1.5rem 0 0.75rem;
+}
+
+.category-seo-content h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 1.25rem 0 0.5rem;
+}
+
+.category-seo-content > :first-child {
+    margin-top: 0;
+}
+
+.category-seo-content p {
+    margin-bottom: 1rem;
+}
+
+.category-seo-content ul {
+    margin: 0 0 1rem;
+    padding-inline-start: 1.25rem;
+}
+
+.category-seo-content li {
+    margin-bottom: 0.35rem;
+}
+
+.category-seo-content > :last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .category-seo-content {
+        padding: 1.5rem 1.25rem;
+        border-radius: 16px;
+    }
+}

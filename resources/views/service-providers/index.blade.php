@@ -21,8 +21,8 @@
                                     <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">{{ $selectedCategory->translated_name }}</li>
                                 </ol>
                             </nav>
-                            <h1 class="mb-2">{{ $selectedCategory->translated_name }}</h1>
-                            <p class="hero-subtitle">{{ $selectedCategory->description ?: __('seo.category_description', ['name' => $selectedCategory->translated_name]) }}</p>
+                            <h1 class="mb-2">{{ ($categorySeo['h1'] ?? null) ?: $selectedCategory->translated_name }}</h1>
+                            <p class="hero-subtitle">{{ $selectedCategory->translated_description ?: __('seo.category_description', ['name' => $selectedCategory->translated_name]) }}</p>
                             @if(isset($selectedCategory->children) && $selectedCategory->children->isNotEmpty())
                                 <div class="d-flex flex-wrap gap-2 mt-3">
                                     @foreach($selectedCategory->children as $childCat)
@@ -309,6 +309,13 @@
         <!-- الترقيم الصفحي الفاخر (Premium Pagination) -->
         @if($serviceProviders->hasPages())
             {{ $serviceProviders->links('components.global-pagination') }}
+        @endif
+
+        {{-- SEO content written in Admin › Categories › SEO Settings. Server-rendered so search engines read it. --}}
+        @if(!empty($categorySeo['seo_content']))
+            <section class="category-seo-content" aria-label="{{ ($categorySeo['h1'] ?? null) ?: $selectedCategory->translated_name }}">
+                {!! \App\Support\SeoContentFormatter::toHtml($categorySeo['seo_content']) !!}
+            </section>
         @endif
     </div>
 

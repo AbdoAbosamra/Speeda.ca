@@ -167,7 +167,14 @@ class ServiceProviderController extends Controller
             \Artesaos\SEOTools\Facades\SEOTools::metatags()->setRobots('noindex, follow');
         }
 
-        return view('service-providers.index', compact('serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory'));
+        // H1 and SEO content the admin wrote for this category (and city).
+        $categorySeo = null;
+        if ($selectedCategory) {
+            $seoResolver = app(\App\Domain\SEO\Services\CategorySeoResolver::class);
+            $categorySeo = $seoResolver->resolve($selectedCategory, $seoResolver->cityKey($request->input('location')));
+        }
+
+        return view('service-providers.index', compact('serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'categorySeo'));
     }
 
     public function show(Request $request, ServiceProvider $serviceProvider, \App\Domain\SEO\Services\SeoMetaService $seoService)

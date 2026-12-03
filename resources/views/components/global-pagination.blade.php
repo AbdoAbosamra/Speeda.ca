@@ -3,24 +3,23 @@
         $currentPage = $paginator->currentPage();
         $lastPage = $paginator->lastPage();
     @endphp
-    <nav class="speeda-pagination" dir="ltr" role="navigation" aria-label="Pagination Navigation" style="display:block !important;">
+    <nav class="speeda-pagination" dir="ltr" role="navigation" aria-label="{{ __('pagination.navigation_label') }}" style="display:block !important;">
         <div class="speeda-pagination__card" style="display:flex !important; flex-direction:column !important;">
             <div class="speeda-pagination__meta" style="display:flex !important;">
                 <div class="speeda-pagination__summary" style="display:inline-flex !important;">
                     <span class="speeda-pagination__emoji" aria-hidden="true">📄</span>
                     <span class="speeda-pagination__summary-text">
-                        Showing <strong
-                            class="speeda-pagination__number speeda-pagination__number--accent">{{ $paginator->firstItem() }}</strong>
-                        to <strong
-                            class="speeda-pagination__number speeda-pagination__number--accent">{{ $paginator->lastItem() }}</strong>
-                        of <strong
-                            class="speeda-pagination__number speeda-pagination__number--dark">{{ $paginator->total() }}</strong>
-                        results
+                        {{-- Numbers only (ints), so the markup around them is safe to output raw. --}}
+                        {!! __('pagination.showing_results', [
+                            'first' => '<strong class="speeda-pagination__number speeda-pagination__number--accent">'.(int) $paginator->firstItem().'</strong>',
+                            'last' => '<strong class="speeda-pagination__number speeda-pagination__number--accent">'.(int) $paginator->lastItem().'</strong>',
+                            'total' => '<strong class="speeda-pagination__number speeda-pagination__number--dark">'.(int) $paginator->total().'</strong>',
+                        ]) !!}
                     </span>
                 </div>
                 <div class="speeda-pagination__progress" style="display:inline-flex !important;">
                     <span class="speeda-pagination__emoji" aria-hidden="true">📊</span>
-                    <span aria-label="Page {{ $currentPage }} of {{ $lastPage }}">
+                    <span aria-label="{{ __('pagination.page_progress', ['current' => $currentPage, 'last' => $lastPage]) }}">
                         {{ $currentPage }} / {{ $lastPage }}
                     </span>
                     <progress class="speeda-pagination__progress-bar" value="{{ $currentPage }}" max="{{ $lastPage }}"
@@ -32,13 +31,13 @@
                 {{-- Previous Page --}}
                 @if ($paginator->onFirstPage())
                     <span class="speeda-pagination__nav speeda-pagination__nav--disabled" aria-disabled="true"
-                        aria-label="Previous page" style="display:inline-flex !important;">
-                        ← <span class="speeda-pagination__nav-label">Prev</span>
+                        aria-label="{{ __('pagination.previous') }}" style="display:inline-flex !important;">
+                        ← <span class="speeda-pagination__nav-label">{{ __('pagination.previous_short') }}</span>
                     </span>
                 @else
                     <a href="{{ $paginator->previousPageUrl() }}" class="speeda-pagination__nav" rel="prev"
-                        aria-label="Previous page" style="display:inline-flex !important;">
-                        ← <span class="speeda-pagination__nav-label">Prev</span>
+                        aria-label="{{ __('pagination.previous') }}" style="display:inline-flex !important;">
+                        ← <span class="speeda-pagination__nav-label">{{ __('pagination.previous_short') }}</span>
                     </a>
                 @endif
 
@@ -54,7 +53,7 @@
                                     <span class="speeda-pagination__page speeda-pagination__page--active"
                                         aria-current="page" style="display:inline-flex !important;">{{ $page }}</span>
                                 @else
-                                    <a href="{{ $url }}" class="speeda-pagination__page" aria-label="Go to page {{ $page }}" style="display:inline-flex !important;">{{ $page }}</a>
+                                    <a href="{{ $url }}" class="speeda-pagination__page" aria-label="{{ __('pagination.go_to_page', ['page' => $page]) }}" style="display:inline-flex !important;">{{ $page }}</a>
                                 @endif
                             @endforeach
                         @endif
@@ -70,13 +69,13 @@
 
                 {{-- Next Page --}}
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="speeda-pagination__nav" aria-label="Next page" style="display:inline-flex !important;">
-                        <span class="speeda-pagination__nav-label">Next</span> →
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="speeda-pagination__nav" aria-label="{{ __('pagination.next') }}" style="display:inline-flex !important;">
+                        <span class="speeda-pagination__nav-label">{{ __('pagination.next_short') }}</span> →
                     </a>
                 @else
                     <span class="speeda-pagination__nav speeda-pagination__nav--disabled" aria-disabled="true"
-                        aria-label="Next page" style="display:inline-flex !important;">
-                        <span class="speeda-pagination__nav-label">Next</span> →
+                        aria-label="{{ __('pagination.next') }}" style="display:inline-flex !important;">
+                        <span class="speeda-pagination__nav-label">{{ __('pagination.next_short') }}</span> →
                     </span>
                 @endif
             </div>

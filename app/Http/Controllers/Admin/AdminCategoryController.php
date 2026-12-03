@@ -52,7 +52,7 @@ class AdminCategoryController extends Controller
             $status = (string) $request->query('status', '');
 
             $allCategories = Category::with('parent')
-                ->withCount('serviceProviders')
+                ->withCount(['serviceProviders', 'seoSettings'])
                 ->when($search !== '', function ($query) use ($search) {
                     $query->where(function ($builder) use ($search) {
                         $builder->where('name', 'like', "%{$search}%")

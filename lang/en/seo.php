@@ -8,6 +8,8 @@ return [
 
     // Category
     'category_title' => ':name Services',
+    'category_city_title' => ':title in :city',
+    'services_word' => 'Services',
     'category_description' => 'Compare trusted :name providers near you. See their services and reviews, then contact them directly on Speeda.',
     'category_keywords' => 'services, providers, professionals',
     'categories_all' => 'All Service Categories',

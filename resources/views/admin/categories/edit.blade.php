@@ -14,9 +14,14 @@
                 <h1 class="h3 fw-bold mb-1">{{ __('admin.edit_category') }}</h1>
                 <p class="text-muted mb-0">{{ $category->localized_name ?? $category->name }}</p>
             </div>
-            <a href="{{ route('admin.categories') }}" class="btn btn-outline-secondary rounded-pill px-4">
-                <i class="fas fa-arrow-left me-2"></i>{{ __('admin.back_to_list') }}
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.categories.seo.edit', $category) }}" class="btn btn-success rounded-pill px-4">
+                    <i class="fas fa-search me-2"></i>{{ __('category_seo.page_title') }}
+                </a>
+                <a href="{{ route('admin.categories') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i>{{ __('admin.back_to_list') }}
+                </a>
+            </div>
         </div>
 
         <!-- Edit Form Card -->

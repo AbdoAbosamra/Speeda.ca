@@ -3,7 +3,9 @@
 namespace App\Domain\SEO\Builders;
 
 use App\Domain\SEO\DTOs\SeoData;
+use App\Domain\SEO\Services\CategorySeoResolver;
 use App\Models\Category;
+use App\Services\LocationClusterService;
 
 class CategorySeoBuilder extends BaseSeoBuilder
 {
@@ -14,33 +16,80 @@ class CategorySeoBuilder extends BaseSeoBuilder
             return $this->buildFallback();
         }
 
-        $name = $category->translated_name;
-        $canonicalUrl = route('service-providers.index', ['category' => $category->slug]);
+        $resolver = app(CategorySeoResolver::class);
+        $cities = $resolver->cities();
+        $cityKey = $resolver->cityKey(request()->query('location'));
+        $seo = $resolver->resolve($category, $cityKey);
 
-        $locales = config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []]);
+        // A city page is its own indexable page only when the admin wrote
+        // text for that city. Otherwise it repeats the category page, so it
+        // points search engines at the category page instead.
+        $isCityPage = $cityKey !== null && $seo['city_has_own_text'];
+
+        $base = route('service-providers.index', array_filter([
+            'category' => $category->slug,
+            'location' => $isCityPage ? $cityKey : null,
+        ]));
+
+        // Each language version (?lang=ar, ?lang=fr) is canonical to itself,
+        // so its own title and text can be indexed instead of being folded
+        // into the default-language page.
+        $locales = array_keys(config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []]));
+        $lang = request()->query('lang');
+        $canonical = is_string($lang) && in_array($lang, $locales, true) ? $base.'&lang='.$lang : $base;
+
         $hreflangs = [];
-        foreach (array_keys($locales) as $locale) {
-            $hreflangs[$locale] = route('service-providers.index', [
-                'category' => $category->slug,
-                'lang' => $locale,
-            ]);
+        foreach ($locales as $locale) {
+            $hreflangs[$locale] = $base.'&lang='.$locale;
         }
+        $hreflangs['x-default'] = $base;
 
         // Check if category has active providers to avoid thin content / soft 404 indexing
-        $hasProviders = \App\Models\ServiceProvider::publiclyVisible()
-            ->whereIn('category_id', $category->providerCategoryIds())
-            ->exists();
+        $providers = \App\Models\ServiceProvider::publiclyVisible()
+            ->whereIn('category_id', $category->providerCategoryIds());
+        $locationIds = $isCityPage ? app(LocationClusterService::class)->getClusterIdsByKey($cityKey) : [];
+        if ($isCityPage) {
+            // availableInLocations([]) does not filter at all.
+            $locationIds === [] ? $providers->whereRaw('1 = 0') : $providers->availableInLocations($locationIds);
+        }
+        $robots = $providers->exists() ? 'index, follow' : 'noindex, follow';
 
-        $robots = $hasProviders ? 'index, follow' : 'noindex, follow';
+        $name = $category->translated_name;
+        $title = $seo['seo_title']
+            ?: self::automaticTitle($name, $cityKey ? ($cities[$cityKey] ?? null) : null).' | '.config('app.name');
 
         return new SeoData(
-            title: __('seo.category_title', ['name' => $name]) . ' | ' . config('app.name'),
-            description: __('seo.category_description', ['name' => $name]),
+            title: $title,
+            description: $seo['meta_description'] ?: self::automaticDescription($category),
             keywords: $name . ', ' . __('seo.category_keywords'),
             robots: $robots,
-            canonical: $canonicalUrl,
+            canonical: $canonical,
             hreflangs: $hreflangs
         );
+    }
+
+    /**
+     * The title used when the admin has not written one. "Cleaning Services"
+     * stays as is; "Plumbing" becomes "Plumbing Services". With a city:
+     * "Cleaning Services in Ottawa".
+     */
+    public static function automaticTitle(string $name, ?string $cityLabel = null): string
+    {
+        $title = mb_stripos($name, __('seo.services_word')) !== false
+            ? $name
+            : __('seo.category_title', ['name' => $name]);
+
+        return $cityLabel ? __('seo.category_city_title', ['title' => $title, 'city' => $cityLabel]) : $title;
+    }
+
+    /** The meta description used when the admin has not written one. */
+    public static function automaticDescription(Category $category): string
+    {
+        $description = trim(strip_tags($category->translated_description));
+
+        return $description !== ''
+            ? \Illuminate\Support\Str::limit($description, 160)
+            : __('seo.category_description', ['name' => $category->translated_name]);
     }
 
     protected function buildFallback(): SeoData

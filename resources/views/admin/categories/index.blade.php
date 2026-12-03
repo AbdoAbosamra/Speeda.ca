@@ -168,19 +168,19 @@
                                         <i class="fas {{ $category->icon ?? 'fa-folder' }}"></i>
                                     </div>
                                     <div>
-                                        <strong class="{{ $category->is_active ? '' : 'text-muted' }}">{{ $category->name }}</strong>
+                                        <strong class="{{ $category->is_active ? '' : 'text-muted' }}">{{ $category->localized_name ?: $category->name }}</strong>
                                         @if($category->is_section)
                                             <span class="badge bg-info ms-2">{{ __('admin.section') }}</span>
                                         @endif
                                         <br>
-                                        <small class="text-muted">{{ Str::limit($category->description, 50) }}</small>
+                                        <small class="text-muted">{{ Str::limit($category->localized_description, 50) }}</small>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 @if($category->parent)
                                     <span class="badge bg-light text-dark border">
-                                        <i class="fas fa-sitemap me-1"></i>{{ $category->parent->name }}
+                                        <i class="fas fa-sitemap me-1"></i>{{ $category->parent->localized_name ?: $category->parent->name }}
                                 </span>
                                 @elseif($category->is_section)
                                     <span class="badge bg-primary bg-opacity-10 text-primary">
@@ -211,6 +211,14 @@
                                 <!-- Edit Button -->
                                 <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1">
                                     <i class="fas fa-edit me-1"></i>{{ __('admin.edit') }}
+                                </a>
+
+                                <!-- SEO Settings Button (title, meta description, H1, content per language and city) -->
+                                <a href="{{ route('admin.categories.seo.edit', $category) }}" class="btn btn-sm btn-outline-success rounded-pill px-3 me-1" title="{{ __('category_seo.page_title') }}">
+                                    <i class="fas fa-search me-1"></i>{{ __('category_seo.button') }}
+                                    @if($category->seo_settings_count)
+                                        <span class="badge bg-success ms-1">{{ $category->seo_settings_count }}</span>
+                                    @endif
                                 </a>
                                 
                                 <!-- Toggle Status Button -->
@@ -352,16 +360,13 @@
                             <label class="form-label fw-semibold">{{ __('admin.color') }}</label>
                             <input type="color" name="color" class="form-control" value="#667eea">
                         </div>
-                        {{-- SEO fields: supported by StoreCategoryRequest and the
-                             controller, but previously had no input anywhere. --}}
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">{{ __('admin.meta_title') }}</label>
-                            <input type="text" name="meta_title" class="form-control" maxlength="255"
-                                   value="{{ old('meta_title') }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">{{ __('admin.meta_description') }}</label>
-                            <textarea name="meta_description" class="form-control" rows="2" maxlength="500">{{ old('meta_description') }}</textarea>
+                        {{-- The old single-language meta_title / meta_description inputs
+                             were never shown on the public site. SEO text now lives on
+                             each category's SEO Settings page, in three languages. --}}
+                        <div class="col-12">
+                            <div class="alert alert-light border small mb-0">
+                                <i class="fas fa-search me-1 text-primary"></i>{{ __('category_seo.create_hint') }}
+                            </div>
                         </div>
                         <div class="col-12">
                             <div class="form-check form-check-inline">

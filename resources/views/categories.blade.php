@@ -527,7 +527,7 @@
                             <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.7) 100%);"></div>
                             <div class="position-absolute bottom-0 start-0 p-4 text-white">
                                 <h3 class="fw-bold mb-1 fs-4 text-white">{{ $section->translated_name }}</h3>
-                                <p class="mb-0 small text-white-50">{{ $section->description ?? __('general.explore_services', ['name' => $section->translated_name]) }}</p>
+                                <p class="mb-0 small text-white-50">{{ $section->translated_description ?: __('general.explore_services', ['name' => $section->translated_name]) }}</p>
                             </div>
                         </div>
 

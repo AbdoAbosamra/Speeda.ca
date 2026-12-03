@@ -20,5 +20,5 @@ return [
     'oshawa'          => 'Oshawa',
     'whitby'          => 'Whitby',
     'ajax'            => 'Ajax',
-    'city of toronto' => 'City of Toronto',
+    'city of toronto' => 'Ville de Toronto',
 ];

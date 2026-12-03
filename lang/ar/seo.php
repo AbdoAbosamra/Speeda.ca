@@ -8,7 +8,9 @@ return [
 
     // Category
     'category_title' => 'خدمات :name',
-    'category_description' => 'قارن بين مقدمي خدمات :name الموثوقين بالقرب منك. اطّلع على خدماتهم وتقييماتهم وتواصل معهم مباشرة على سبيدا.',
+    'category_city_title' => ':title في :city',
+    'services_word' => 'خدمات',
+    'category_description' => 'قارن بين مقدّمي الخدمة الموثوقين في فئة «:name» بالقرب منك. اطّلع على خدماتهم وتقييماتهم وتواصل معهم مباشرة على سبيدا.',
     'category_keywords' => 'خدمات, مزودون, محترفون',
     'categories_all' => 'جميع فئات الخدمات',
     'categories_description' => 'استعرض جميع فئات الخدمات على سبيدا واعثر على محترفين محليين موثوقين لمهمتك.',

@@ -68,7 +68,9 @@ class SeoMetaService
         // lists) are built from the current URL — one shared key let the first
         // visitor's search title or page (/categories vs /service-providers)
         // be served to everyone for an hour. They are cheap to build.
-        if ($model?->id === null) {
+        // Category pages are not cached either: their meta also depends on the
+        // city in the URL, and SEO text an admin saves must show at once.
+        if ($model?->id === null || $type === 'category') {
             return $build();
         }
 
@@ -116,7 +118,8 @@ class SeoMetaService
         foreach ($data->hreflangs as $lang => $url) {
             SEOTools::metatags()->addAlternateLanguage($lang, $url);
         }
-        if ($data->hreflangs && $data->canonical) {
+        // A builder whose canonical carries ?lang= names its own x-default.
+        if ($data->hreflangs && $data->canonical && ! isset($data->hreflangs['x-default'])) {
             SEOTools::metatags()->addAlternateLanguage('x-default', $data->canonical);
         }
     }

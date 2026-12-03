@@ -6,7 +6,9 @@ return [
     'home_keywords' => 'prestataires de services, professionnels, services locaux, annuaire, Canada',
 
     'category_title' => 'Services :name',
-    'category_description' => 'Comparez des prestataires :name de confiance près de chez vous. Consultez leurs services et leurs avis, puis contactez-les directement sur Speeda.',
+    'category_city_title' => ':title à :city',
+    'services_word' => 'Services',
+    'category_description' => 'Comparez des prestataires de confiance en « :name » près de chez vous. Consultez leurs services et leurs avis, puis contactez-les directement sur Speeda.',
     'category_keywords' => 'services, prestataires, professionnels',
     'categories_all' => 'Toutes les catégories de services',
     'categories_description' => 'Parcourez toutes les catégories de services sur Speeda et trouvez des professionnels locaux de confiance.',

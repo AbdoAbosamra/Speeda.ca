@@ -3,7 +3,9 @@
 namespace App\Domain\SEO\Services;
 
 use App\Models\Category;
+use App\Models\CategorySeoSetting;
 use App\Models\Location;
+use App\Services\LocationClusterService;
 use App\Models\Offer;
 use App\Models\Post;
 use App\Models\ServiceProvider;
@@ -94,6 +96,42 @@ class SitemapService
                         ));
                         $urlCount++;
                     }
+                });
+
+            // 3b. City pages of a category (?category=…&location=cluster_…) that
+            // have their own SEO text and providers there. Only these city
+            // pages are canonical to themselves; the rest point at the category.
+            $cityResolver = app(CategorySeoResolver::class);
+            $clusterService = app(LocationClusterService::class);
+            CategorySeoSetting::with('category')
+                ->where('location_key', '!=', CategorySeoSetting::ALL_CITIES)
+                ->get()
+                ->each(function (CategorySeoSetting $setting) use ($sitemap, $locales, $cityResolver, $clusterService, &$urlCount) {
+                    $category = $setting->category;
+                    if (! $category || ! $category->is_active || ! $setting->hasAnyText()
+                        || $cityResolver->cityKey($setting->location_key) === null) {
+                        return;
+                    }
+
+                    // availableInLocations([]) does not filter at all, so a
+                    // city with no location rows must count as having none.
+                    $locationIds = $clusterService->getClusterIdsByKey($setting->location_key);
+                    $hasProviders = $locationIds !== [] && ServiceProvider::publiclyVisible()
+                        ->whereIn('category_id', $category->providerCategoryIds())
+                        ->availableInLocations($locationIds)
+                        ->exists();
+                    if (! $hasProviders) {
+                        return;
+                    }
+
+                    $sitemap->add($this->createCanonicalEntry(
+                        route('service-providers.index', ['category' => $category->slug, 'location' => $setting->location_key]),
+                        0.8,
+                        Url::CHANGE_FREQUENCY_WEEKLY,
+                        $locales,
+                        $setting->updated_at
+                    ));
+                    $urlCount++;
                 });
 
             // 4. Publicly Visible Service Providers (Active owner & active listing)

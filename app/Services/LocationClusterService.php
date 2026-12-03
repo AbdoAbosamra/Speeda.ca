@@ -78,7 +78,21 @@ class LocationClusterService
      */
     public function getPublicFilterClusters(): array
     {
-        return self::PUBLIC_FILTER_CLUSTERS;
+        // Labels in the page's language, built from lang/*/cities.php
+        // ("لافال – مونتريال" on the Arabic site). PUBLIC_FILTER_CLUSTERS
+        // keeps the order and the English label if a city has no translation.
+        $labels = [];
+        foreach (self::PUBLIC_FILTER_CLUSTERS as $key => $englishLabel) {
+            $names = array_map(function (string $city) {
+                $translated = __("cities.{$city}");
+
+                return $translated === "cities.{$city}" ? null : $translated;
+            }, self::NAMED_CLUSTERS[$key] ?? []);
+
+            $labels[$key] = in_array(null, $names, true) || $names === [] ? $englishLabel : implode(' – ', $names);
+        }
+
+        return $labels;
     }
 
     /**

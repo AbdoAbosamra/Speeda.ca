@@ -73,6 +73,12 @@ class Category extends Model
         return $this->hasMany(ServiceProvider::class);
     }
 
+    /** SEO text for this category's page: one row for all cities, one per customised city. */
+    public function seoSettings()
+    {
+        return $this->hasMany(CategorySeoSetting::class);
+    }
+
     public function activeServiceProviders()
     {
         return $this->hasMany(ServiceProvider::class);
@@ -228,12 +234,24 @@ class Category extends Model
     }
 
     /**
-     * Get localized description based on current locale.
-     * Fallback: current locale → English → Arabic → French → base description → empty string
+     * The description in the current language only, or '' when there is none.
+     *
+     * No fallback to another language: 46 categories had the English text
+     * copied into description_ar and description_fr, so Arabic and French
+     * pages showed English. Text in the wrong script, or a French field that
+     * is just the English text, counts as missing; callers then show their
+     * own translated sentence.
      */
     public function getLocalizedDescriptionAttribute(): string
     {
-        return $this->getLocalizedColumn('description');
+        $locale = in_array(app()->getLocale(), ['en', 'ar', 'fr'], true) ? app()->getLocale() : 'en';
+        $text = \App\Support\LocaleText::orNull($this->{"description_{$locale}"}, $locale);
+
+        if ($text !== null && $locale !== 'en' && $text === trim((string) $this->description_en)) {
+            return '';
+        }
+
+        return $text ?? '';
     }
 
     /**

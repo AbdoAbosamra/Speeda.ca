@@ -303,6 +303,9 @@ Route::middleware(['auth', 'admin', 'admin.locale', 'throttle:120,1'])->prefix('
     Route::post('/categories', [AdminCategoryController::class, 'storeCategory'])->name('categories.store');
     Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'editCategory'])->name('categories.edit');
     Route::patch('/categories/{category}', [AdminCategoryController::class, 'updateCategory'])->name('categories.update');
+    // SEO Settings: title, meta description, H1 and content per language and city (own table, never touches the category).
+    Route::get('/categories/{category}/seo', [App\Http\Controllers\Admin\AdminCategorySeoController::class, 'edit'])->name('categories.seo.edit');
+    Route::put('/categories/{category}/seo', [App\Http\Controllers\Admin\AdminCategorySeoController::class, 'update'])->name('categories.seo.update');
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'deleteCategory'])->name('categories.destroy');
     Route::patch('/categories/{category}/toggle', [AdminCategoryController::class, 'toggleCategoryStatus'])->name('categories.toggle');
 

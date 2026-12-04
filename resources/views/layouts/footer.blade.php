@@ -22,6 +22,9 @@
                     <li><a href="{{ route('legal-affairs') }}">{{ __('home.legal') }}</a></li>
                     <li><a href="{{ route('terms-of-service')}}">{{ __('home.terms_service') }}</a></li>
                     <li><a href="{{ route('privacy-policy')}}">{{ __('home.privacy_policy') }}</a></li>
+                    @if(config('services.google_analytics.measurement_id'))
+                        <li><a href="#" onclick="if (window.speedaCookieSettings) { window.speedaCookieSettings(); } return false;">{{ __('home.cookie_settings') }}</a></li>
+                    @endif
                 </ul>
             </div>
             <div class="col-lg-3 mb-4">

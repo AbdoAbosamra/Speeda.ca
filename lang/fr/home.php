@@ -133,4 +133,7 @@ return [
 
     // Section vidéo
     'video_play' => 'Lire la vidéo',
+    'analytics_consent_message' => "Nous utilisons des témoins analytiques pour comprendre comment les visiteurs utilisent Speeda et l'améliorer. Nous n'envoyons jamais votre nom, courriel ou numéro de téléphone à Google.",
+    'cookie_decline' => 'Refuser',
+    'cookie_settings' => 'Paramètres des témoins',
 ];

@@ -118,6 +118,7 @@
             transition: width 1s ease;
         }
     </style>
+    @include('partials.google-analytics')
 </head>
 <body>
     @include('components.main-nav')

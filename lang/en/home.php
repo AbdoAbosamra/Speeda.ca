@@ -133,4 +133,7 @@ return [
 
     // Admin-managed video section
     'video_play' => 'Play video',
+    'analytics_consent_message' => 'We use analytics cookies to understand how visitors use Speeda, so we can improve it. We never send your name, email or phone number to Google.',
+    'cookie_decline' => 'Decline',
+    'cookie_settings' => 'Cookie settings',
 ];

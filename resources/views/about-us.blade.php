@@ -273,6 +273,7 @@
             }
         }
     </style>
+    @include('partials.google-analytics')
 </head>
 <body>
     <!-- Include Main Navigation -->

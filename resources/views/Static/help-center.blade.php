@@ -230,6 +230,7 @@
             }
         }
     </style>
+    @include('partials.google-analytics')
 </head>
 <body dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 @include('components.main-nav')

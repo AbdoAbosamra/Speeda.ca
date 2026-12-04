@@ -1531,6 +1531,7 @@
             font-weight: 600;
         }
     </style>
+    @include('partials.google-analytics')
 </head>
 
 <body>

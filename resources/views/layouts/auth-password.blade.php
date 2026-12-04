@@ -458,6 +458,7 @@
             }
         }
     </style>
+    @include('partials.google-analytics')
 </head>
 <body class="password-auth-page">
     <header class="password-auth-nav">

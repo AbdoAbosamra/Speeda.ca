@@ -50,4 +50,13 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/auth/google/callback'),
     ],
 
+    /*
+     * Google Analytics 4, loaded directly with gtag.js (not through Tag Manager,
+     * so a page view is never counted twice). Leaving the id unset turns the tag
+     * off, which keeps local and test runs out of the production reports.
+     */
+    'google_analytics' => [
+        'measurement_id' => env('GA_MEASUREMENT_ID'),
+    ],
+
 ];

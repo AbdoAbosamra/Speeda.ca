@@ -113,6 +113,8 @@ class SeoMetaService
         SEOTools::jsonLd()->setType($data->ogType === 'article' ? 'Article' : 'WebPage');
         if ($data->canonical) {
             SEOTools::jsonLd()->setUrl($data->canonical);
+            // The printed JSON-LD is jsonLdMulti's; without this its url is the visitor's full URL (utm_*, fbclid).
+            SEOTools::jsonLdMulti()->setUrl($data->canonical);
         }
 
         foreach ($data->hreflangs as $lang => $url) {

@@ -393,5 +393,10 @@ class BlogPostController extends Controller
         Cache::forget('blog_featured_posts_en');
         Cache::forget('blog_featured_posts_ar');
         Cache::forget('blog_featured_posts_fr');
+
+        // A published, edited or removed post reaches sitemap.xml now, not at 03:00.
+        if (app()->isProduction()) {
+            dispatch(fn () => \Illuminate\Support\Facades\Artisan::call('seo:generate-sitemap'))->afterResponse();
+        }
     }
 }

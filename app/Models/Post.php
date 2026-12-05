@@ -273,6 +273,30 @@ class Post extends Model
         return true;
     }
 
+    /**
+     * Languages this post is really written in: the site's default language
+     * always, others only with their own title and content (otherwise that
+     * version just repeats the default text and must not be indexed apart).
+     */
+    public function translatedLocales(): array
+    {
+        $default = config('app.fallback_locale');
+
+        return array_values(array_filter(
+            array_keys(config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []])),
+            fn (string $locale) => $locale === $default
+                || (filled($this->getAttribute("title_{$locale}")) && filled($this->getAttribute("content_{$locale}")))
+        ));
+    }
+
+    /** The single indexable URL of one language version: the default language carries no ?lang=. */
+    public function localeUrl(string $locale): string
+    {
+        return $locale === config('app.fallback_locale')
+            ? route('blogs.show', $this)
+            : route('blogs.show', [$this, 'lang' => $locale]);
+    }
+
     protected function getLocalizedValue(string $baseColumn): ?string
     {
         $locale = app()->getLocale();

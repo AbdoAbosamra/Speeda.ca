@@ -40,8 +40,48 @@
     function gtag() { window.dataLayer.push(arguments); }
     window.gtag = gtag;
 
+    function readCookieChoice() {
+        try {
+            var prefix = CONSENT_KEY + '=';
+            var entry = document.cookie.split(';').map(function (part) { return part.trim(); })
+                .find(function (part) { return part.indexOf(prefix) === 0; });
+            if (!entry) { return null; }
+            var choice = decodeURIComponent(entry.substring(prefix.length));
+            return choice === 'granted' || choice === 'denied' ? choice : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function persistCookieChoice(choice) {
+        try {
+            var cookie = CONSENT_KEY + '=' + encodeURIComponent(choice)
+                + '; Max-Age=31536000; Path=/; SameSite=Lax';
+            var hostname = window.location.hostname.toLowerCase();
+            if (hostname === 'speeda.ca' || hostname.endsWith('.speeda.ca')) {
+                cookie += '; Domain=.speeda.ca';
+            }
+            if (window.location.protocol === 'https:') {
+                cookie += '; Secure';
+            }
+            document.cookie = cookie;
+        } catch (e) {}
+    }
+
     function storedChoice() {
-        try { return window.localStorage.getItem(CONSENT_KEY); } catch (e) { return null; }
+        var cookieChoice = readCookieChoice();
+        if (cookieChoice !== null) { return cookieChoice; }
+
+        try {
+            var choice = window.localStorage.getItem(CONSENT_KEY);
+            if (choice === 'granted' || choice === 'denied') {
+                // Migrate existing choices to a first-party cookie so they work across Speeda subdomains.
+                persistCookieChoice(choice);
+                return choice;
+            }
+        } catch (e) {}
+
+        return null;
     }
 
     function cleanUrl(raw) {
@@ -98,6 +138,7 @@
     }
 
     function saveChoice(choice) {
+        persistCookieChoice(choice);
         try { window.localStorage.setItem(CONSENT_KEY, choice); } catch (e) {}
         gtag('consent', 'update', { analytics_storage: choice });
         if (choice === 'denied') {

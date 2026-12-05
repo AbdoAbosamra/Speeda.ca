@@ -160,14 +160,21 @@ class SitemapService
                         continue;
                     }
 
-                    $sitemap->add($this->createCanonicalEntry(
-                        route('blogs.show', $post),
-                        0.7,
-                        Url::CHANGE_FREQUENCY_MONTHLY,
-                        $locales,
-                        $post->updated_at
-                    ));
-                    $urlCount++;
+                    // One entry per translated language, each listing all of them
+                    // with the same URLs the page's canonical and hreflang use.
+                    $postLocales = $post->translatedLocales();
+                    foreach ($postLocales as $locale) {
+                        $tag = Url::create($post->localeUrl($locale))
+                            ->setPriority(0.7)
+                            ->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)
+                            ->setLastModificationDate($post->updated_at);
+                        foreach ($postLocales as $altLocale) {
+                            $tag->addAlternate($post->localeUrl($altLocale), $altLocale);
+                        }
+                        $tag->addAlternate($post->localeUrl(config('app.fallback_locale')), 'x-default');
+                        $sitemap->add($tag);
+                        $urlCount++;
+                    }
                 }
             });
 

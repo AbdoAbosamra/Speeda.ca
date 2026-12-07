@@ -101,6 +101,7 @@ I found your profile on SPEEDA and I'd like to ask about your services.
 
 Your SPEEDA profile: :url",
     'contact_whatsapp' => 'Contact via WhatsApp',
+    'contact_limit_reached' => 'Too many contact requests. Please try again later or open the provider profile.',
     'no_description' => 'No description available',
     'working_hours' => 'Working Hours',
     'monday' => 'Monday',

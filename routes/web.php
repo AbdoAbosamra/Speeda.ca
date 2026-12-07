@@ -142,7 +142,7 @@ Route::get('/service-providers/{id}', function (\Illuminate\Http\Request $reques
 
 // Track contact reveal (no auth required, uses session)
 Route::post('/service-providers/{serviceProvider}/reveal-contact', [ServiceProviderController::class, 'revealContact'])
-    ->middleware('throttle:5,1')
+    ->middleware(['throttle:5,1', 'throttle:reveal-contact-daily'])
     ->name('service-providers.reveal-contact');
 
 // Track provider analytics click events (same-origin relative endpoint used by profile page)

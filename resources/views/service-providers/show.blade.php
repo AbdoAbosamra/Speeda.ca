@@ -185,13 +185,11 @@
                             @php $waUrl = $serviceProvider->whatsappContactUrl(); @endphp
                             @if($waUrl)
                                 <div class="d-lg-none mb-3">
-                                    {{-- A real link: opens WhatsApp even when scripts or popups are blocked. --}}
-                                    <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                                        onclick="revealContactInfo(@js($serviceProvider->whatsappDisplay()))"
+                                    <button type="button" onclick="revealContactInfo()"
                                         class="btn w-100 d-inline-flex align-items-center justify-content-center"
                                         style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; padding: 0.75rem 1.5rem; font-weight: 600; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); font-size: 1rem;">
                                         <i class="fab fa-whatsapp me-2 fs-5"></i> {{ __('service_provider.contact_whatsapp') }}
-                                    </a>
+                                    </button>
                                 </div>
                             @endif
                         @endif
@@ -1108,17 +1106,12 @@
                     <div class="p-4 bg-light">
                         @php $waUrl = $serviceProvider->whatsappContactUrl(); @endphp
                         @if($waUrl)
-                            {{-- WhatsApp button: a real link built on the server (number
-                                 normalised to the international format, message
-                                 pre-filled), so it opens WhatsApp even when popups or
-                                 scripts are blocked. The click also records the lead
-                                 and reveals the contact details on the page. --}}
-                            <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                                onclick="revealContactInfo(@js($serviceProvider->whatsappDisplay()))"
+                            {{-- The number reaches the browser only through the reveal-contact response. --}}
+                            <button type="button" onclick="revealContactInfo()"
                                 class="btn w-100 mb-3 d-inline-flex align-items-center justify-content-center"
                                 style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; padding: 0.75rem 2rem; font-weight: 600; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);">
                                 <i class="fab fa-whatsapp me-2"></i> {{ __('service_provider.contact_whatsapp') }}
-                            </a>
+                            </button>
                         @endif
 
                         <a href="mailto:{{ $serviceProvider->user->email }}" class="btn btn-outline-primary w-100"
@@ -1493,33 +1486,40 @@
             @endif
         });
 
-        // Runs when a WhatsApp link is clicked. The link itself opens WhatsApp
-        // (its href is built on the server), so nothing here can stop the
-        // chat from opening: this only records the lead and reveals the
-        // contact details that were masked on the page.
-        function revealContactInfo(whatsappDisplay) {
+        // The WhatsApp number is never in the page: the reveal-contact response
+        // carries it, so scrapers reading the HTML get nothing.
+        async function revealContactInfo() {
             const providerId = {{ $serviceProvider->id }};
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (!csrfToken) return;
+            const notify = (m) => (typeof window.showToast === 'function' ? window.showToast(m, 'error') : alert(m));
+            const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken };
+            // keepalive lets the request finish after the tab switches to WhatsApp.
+            fetch(`/service-providers/${providerId}/analytics/click`, {
+                method: 'POST', headers, keepalive: true,
+                body: JSON.stringify({ action_type: 'click_whatsapp', source_page: 'provider_profile' }),
+            }).catch(() => {});
 
-            if (csrfToken) {
-                const headers = { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken };
-                // keepalive lets the request finish after the tab switches to WhatsApp.
-                fetch(`/service-providers/${providerId}/analytics/click`, {
-                    method: 'POST', headers, keepalive: true,
-                    body: JSON.stringify({ action_type: 'click_whatsapp', source_page: 'provider_profile' }),
-                }).catch(() => {});
-                fetch(`/service-providers/${providerId}/reveal-contact`, {
+            try {
+                const res = await fetch(`/service-providers/${providerId}/reveal-contact`, {
                     method: 'POST', headers, keepalive: true, body: JSON.stringify({}),
-                }).catch(() => {});
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    notify(data.message || @js(__('service_provider.contact_limit_reached')));
+                    return;
+                }
+                const el = document.getElementById('whatsappNumber');
+                if (el && data.whatsapp_display) {
+                    el.textContent = data.whatsapp_display;
+                    el.classList.remove('text-muted');
+                    el.classList.add('text-success', 'fw-bold');
+                }
+                // Same tab: window.open after an await is blocked on iOS Safari.
+                if (data.whatsapp_url) location.href = data.whatsapp_url;
+            } catch (e) {
+                notify(@js(__('service_provider.contact_limit_reached')));
             }
-
-            const whatsappElement = document.getElementById('whatsappNumber');
-            if (whatsappElement && whatsappDisplay) {
-                whatsappElement.textContent = whatsappDisplay;
-                whatsappElement.classList.remove('text-muted');
-                whatsappElement.classList.add('text-success', 'fw-bold');
-            }
-
         }
 
         // ========== PROFILE EDIT FORM VALIDATION & UX ENHANCEMENTS ==========

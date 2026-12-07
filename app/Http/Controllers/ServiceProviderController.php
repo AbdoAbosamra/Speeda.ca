@@ -462,7 +462,9 @@ class ServiceProviderController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Contact revealed'
+                'message' => 'Contact revealed',
+                'whatsapp_url' => $serviceProvider->whatsappContactUrl(),
+                'whatsapp_display' => $serviceProvider->whatsappDisplay(),
             ]);
         }
 

@@ -54,6 +54,13 @@ class WhatsAppMessageTest extends TestCase
         ]);
     }
 
+    /** The wa.me link is no longer in the page; it comes from the reveal click. */
+    private function revealedUrl(ServiceProvider $sp): string
+    {
+        return (string) $this->postJson(route('service-providers.reveal-contact', $sp))
+            ->assertOk()->json('whatsapp_url');
+    }
+
     #[Test]
     public function test_service_provider_page_loads_with_whatsapp_button()
     {
@@ -77,7 +84,7 @@ class WhatsAppMessageTest extends TestCase
         $text = rawurldecode(substr($url, strpos($url, '?text=') + 6));
         $this->assertStringContainsString($this->serviceProvider->company_name, $text);
         $this->assertStringContainsString(route('service-providers.show', $this->serviceProvider), $text);
-        $response->assertSee(e($url), false);
+        $this->assertSame($url, $this->revealedUrl($this->serviceProvider));
     }
 
     #[Test]
@@ -115,20 +122,16 @@ class WhatsAppMessageTest extends TestCase
         $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
-        // Should fallback to phone
-        $this->assertStringContainsString('6138649118', $response->content());
+        // Should fallback to phone (the full number only comes with the reveal click)
+        $this->assertStringContainsString('6138649118', $this->revealedUrl($sp));
     }
 
     #[Test]
     public function test_whatsapp_url_format_is_correct()
     {
-        $response = $this->get(route('service-providers.show', $this->serviceProvider));
-
-        $response->assertStatus(200);
-
-        // A real link to WhatsApp's click-to-chat with the international number.
+        // Click-to-chat with the international number, delivered by the reveal click.
         $digits = preg_replace('/\D/', '', $this->serviceProvider->whatsapp_number);
-        $response->assertSee('href="https://wa.me/' . $digits . '?text=', false);
+        $this->assertStringStartsWith('https://wa.me/' . $digits . '?text=', $this->revealedUrl($this->serviceProvider));
     }
 
     #[Test]
@@ -202,7 +205,7 @@ class WhatsAppMessageTest extends TestCase
         $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
-        $response->assertSee(rawurlencode('I found your profile on SPEEDA'), false);
+        $this->assertStringContainsString(rawurlencode('I found your profile on SPEEDA'), $this->revealedUrl($this->serviceProvider));
     }
 
     #[Test]
@@ -285,8 +288,8 @@ class WhatsAppMessageTest extends TestCase
         $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
-        // The link works without JavaScript: the URL is built on the server.
-        $response->assertSee('href="https://wa.me/', false);
+        $response->assertDontSee('wa.me/', false);
+        $this->assertStringStartsWith('https://wa.me/', $this->revealedUrl($this->serviceProvider));
     }
 
     #[Test]
@@ -301,11 +304,8 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => '+16138649118',
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp));
-
-        $response->assertStatus(200);
         // "&" is percent-encoded inside the message, so it cannot cut the URL short.
-        $response->assertSee('Company%20%26%20Sons', false);
+        $this->assertStringContainsString('Company%20%26%20Sons', $this->revealedUrl($sp));
     }
 
     #[Test]
@@ -320,10 +320,9 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => null,
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp));
-
-        $response->assertSee('href="https://wa.me/16138649118?text=', false);
-        $response->assertDontSee('wa.me/206138649118', false);
+        $url = $this->revealedUrl($sp);
+        $this->assertStringStartsWith('https://wa.me/16138649118?text=', $url);
+        $this->assertStringNotContainsString('wa.me/206138649118', $url);
     }
 
     #[Test]

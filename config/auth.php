@@ -127,8 +127,7 @@ return [
     | panel. These email addresses are loaded from the ADMINS and ADMIN_EMAIL
     | environment variables and cached when config:cache is run.
     |
-    | IMPORTANT: Always use config('auth.admins') instead of env() directly
-    | to prevent admin access issues when configuration is cached.
+    | NOTE: no longer used for authorization. Admin access is by users.role = 'admin' only.
     |
     */
 

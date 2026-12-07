@@ -17,11 +17,10 @@ class AdminLegalPagesTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->client()->create([
+        $this->admin = User::factory()->create([
+            'role' => 'admin',
             'email' => 'legal-admin@example.test',
         ]);
-
-        config(['auth.admins' => [$this->admin->email]]);
     }
 
     public function test_admin_can_view_legal_pages_dashboard(): void

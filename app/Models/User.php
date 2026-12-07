@@ -181,17 +181,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        // Consider user admin if role is 'admin' OR email is in admins config list
-        if ($this->role === 'admin') {
-            return true;
-        }
-
-        $admins = config('auth.admins', []);
-        if ($this->email && in_array($this->email, $admins, true)) {
-            return true;
-        }
-
-        return false;
+        return $this->role === 'admin';
     }
 
     /**

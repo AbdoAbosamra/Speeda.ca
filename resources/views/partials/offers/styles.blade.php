@@ -155,6 +155,12 @@
     .so-pager { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
     .so-pager button { width: 9px; height: 9px; border-radius: 999px; border: 0; padding: 0; background: var(--so-line); cursor: pointer; transition: width .3s, background .3s; }
     .so-pager button.is-active { width: 26px; background: var(--so-blue); }
+    .so-autoplay-toggle {
+        display: flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 44px; padding: 0 14px;
+        border: 1px solid var(--so-line); border-radius: 999px; background: #fff; color: var(--so-blue);
+        font-size: .8rem; font-weight: 600; cursor: pointer;
+    }
+    .so-autoplay-toggle[hidden] { display: none; }
     @media (max-width: 1199.98px) { .so-track { grid-auto-columns: calc((100% - 2 * 18px) / 3); } }
     @media (max-width: 991.98px) { .so-track { grid-auto-columns: calc((100% - 18px) / 2); } }
     @media (max-width: 575.98px) { .so-track { grid-auto-columns: 84%; } .so-arrow { display: none; } }

@@ -98,6 +98,43 @@
         track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
         window.addEventListener('resize', buildPager);
         buildPager();
+
+        // Autoplay is opt-in (home page only) and never runs with reduced motion or a single page.
+        if (root.dataset.soAutoplay === undefined) return;
+        const zone = root.parentElement;
+        const toggle = zone.querySelector('.so-autoplay-toggle');
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let timer = null, userPaused = false, hoverPaused = false;
+
+        const enabled = function () { return pages() > 1 && !reduced.matches; };
+        const stop = function () { clearInterval(timer); timer = null; };
+        function advance() {
+            const atEnd = position() >= track.scrollWidth - track.clientWidth - 2;
+            const index = atEnd ? 0 : Math.round(position() / pageWidth()) + 1;
+            track.scrollTo({ left: (rtl ? -1 : 1) * index * pageWidth() });
+        }
+        function refresh() {
+            stop();
+            if (toggle) toggle.hidden = !enabled();
+            if (enabled() && !userPaused && !hoverPaused) timer = setInterval(advance, 5000);
+        }
+
+        ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(function (e) {
+            zone.addEventListener(e, function () { hoverPaused = true; refresh(); }, { passive: true });
+        });
+        ['mouseleave', 'focusout', 'touchend'].forEach(function (e) {
+            zone.addEventListener(e, function () { hoverPaused = false; refresh(); }, { passive: true });
+        });
+        if (toggle) toggle.addEventListener('click', function () {
+            userPaused = !userPaused;
+            toggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+            toggle.querySelector('span').textContent = toggle.getAttribute(userPaused ? 'data-play' : 'data-pause');
+            toggle.querySelector('i').className = userPaused ? 'fas fa-play' : 'fas fa-pause';
+            refresh();
+        });
+        window.addEventListener('resize', refresh);
+        if (reduced.addEventListener) reduced.addEventListener('change', refresh);
+        refresh();
     }
 
     function boot() {

@@ -24,7 +24,7 @@
                 </a>
             </div>
 
-            <div class="so-carousel" data-so-carousel>
+            <div class="so-carousel" data-so-carousel data-so-autoplay>
                 <button type="button" class="so-arrow so-arrow-prev" aria-label="{{ __('offers.previous') }}">
                     <i class="fas fa-chevron-left" aria-hidden="true"></i>
                 </button>
@@ -38,6 +38,11 @@
                 </button>
             </div>
             <div class="so-pager" data-label="{{ __('offers.go_to_page', ['page' => ':page']) }}"></div>
+            <button type="button" class="so-autoplay-toggle" aria-pressed="false" hidden
+                    data-pause="{{ __('offers.pause') }}" data-play="{{ __('offers.play') }}">
+                <i class="fas fa-pause" aria-hidden="true"></i>
+                <span>{{ __('offers.pause') }}</span>
+            </button>
         </div>
     </div>
 </section>

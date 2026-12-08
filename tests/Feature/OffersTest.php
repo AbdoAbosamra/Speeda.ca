@@ -177,6 +177,30 @@ class OffersTest extends TestCase
         $this->assertCount(4, Offer::forHomePage());
     }
 
+    public function test_home_offers_rotate_through_all_featured(): void
+    {
+        $a = $this->makeOffer(['title_en' => 'Deal A', 'sort_order' => 1]);
+        $b = $this->makeOffer(['title_en' => 'Deal B', 'sort_order' => 2]);
+        OfferSection::current()->update(['max_items' => 1]);
+
+        $seen = [];
+        for ($i = 0; $i < 30; $i++) {
+            $seen[Offer::forHomePage()->first()->id] = true;
+        }
+
+        $this->assertEqualsCanonicalizing([$a->id, $b->id], array_keys($seen));
+    }
+
+    public function test_home_offers_marks_autoplay_only_on_home(): void
+    {
+        $this->makeOffer();
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('data-so-autoplay', false)
+            ->assertSee(__('offers.pause'));
+        $this->get(route('offers.index'))->assertOk()->assertDontSee('data-so-autoplay', false);
+    }
+
     /* ================================================================== */
     /*  Public pages                                                       */
     /* ================================================================== */

@@ -238,7 +238,7 @@ class Offer extends Model
         return static::live()
             ->where('is_featured', true)
             ->withCardRelations()
-            ->ordered()
+            ->inRandomOrder()
             ->take(max(1, (int) $section->max_items))
             ->get();
     }

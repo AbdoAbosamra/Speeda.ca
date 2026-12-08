@@ -9,6 +9,8 @@ return [
     'view_all' => 'Voir toutes les offres',
     'previous' => 'Offres précédentes',
     'next' => 'Offres suivantes',
+    'pause' => 'Mettre en pause le défilement automatique',
+    'play' => 'Reprendre le défilement automatique',
     'go_to_page' => 'Aller à la page :page',
 
     // Card

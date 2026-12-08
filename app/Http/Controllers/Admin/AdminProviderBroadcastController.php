@@ -53,7 +53,7 @@ class AdminProviderBroadcastController extends Controller
     {
         return view('admin.broadcasts.create', [
             'broadcast' => new ProviderBroadcast(),
-            'audienceCount' => $this->broadcasts->audienceCount(),
+            'audienceCounts' => $this->audienceCounts(),
         ]);
     }
 
@@ -89,7 +89,7 @@ class AdminProviderBroadcastController extends Controller
 
         return view('admin.broadcasts.edit', [
             'broadcast' => $broadcast,
-            'audienceCount' => $this->broadcasts->audienceCount(),
+            'audienceCounts' => $this->audienceCounts(),
         ]);
     }
 
@@ -248,7 +248,7 @@ class AdminProviderBroadcastController extends Controller
             $queued = $this->broadcasts->queue($broadcast);
 
             if ($queued < 1) {
-                ErrorHelper::flashNotification('No eligible providers to send to right now.', 'error');
+                ErrorHelper::flashNotification('No provider matches this audience.', 'error');
 
                 return redirect()->route('admin.broadcasts.edit', $broadcast);
             }
@@ -287,6 +287,14 @@ class AdminProviderBroadcastController extends Controller
         ]);
     }
 
+    private function audienceCounts(): array
+    {
+        return [
+            ProviderBroadcast::AUDIENCE_ALL => $this->broadcasts->audienceCount(ProviderBroadcast::AUDIENCE_ALL),
+            ProviderBroadcast::AUDIENCE_INCOMPLETE => $this->broadcasts->audienceCount(ProviderBroadcast::AUDIENCE_INCOMPLETE),
+        ];
+    }
+
     protected function validateBroadcast(Request $request): array
     {
         $validated = $request->validate([
@@ -295,6 +303,7 @@ class AdminProviderBroadcastController extends Controller
             'body' => ['required', 'string', 'max:200000'],
             'cta_label' => ['nullable', 'string', 'max:80'],
             'cta_url' => ['nullable', 'url', 'max:2048', 'required_with:cta_label'],
+            'audience' => ['sometimes', Rule::in([ProviderBroadcast::AUDIENCE_ALL, ProviderBroadcast::AUDIENCE_INCOMPLETE])],
         ], [
             'cta_url.required_with' => 'A button label needs a button link.',
         ]);

@@ -79,9 +79,13 @@
                 <h2>Audience</h2>
             </div>
 
-            <div class="broadcast-audience">
-                <span class="broadcast-audience-count">{{ number_format($audienceCount) }}</span>
-                <span class="broadcast-audience-label">active provider(s) will receive this</span>
+            @php $audience = old('audience', $broadcast->audience ?: 'all'); @endphp
+            <div class="admin-field">
+                <label><input type="radio" name="audience" value="all" @checked($audience === 'all')>
+                    All providers ({{ number_format($audienceCounts['all']) }})</label>
+                <label><input type="radio" name="audience" value="incomplete" @checked($audience === 'incomplete')>
+                    Incomplete profiles, below 100% ({{ number_format($audienceCounts['incomplete']) }})</label>
+                @error('audience')<small>{{ $message }}</small>@enderror
             </div>
 
             <p class="broadcast-note">
@@ -129,7 +133,7 @@
         <hr class="broadcast-divider">
 
         <form action="{{ route('admin.broadcasts.send', $broadcast) }}" method="POST" class="broadcast-send-row"
-              onsubmit="return confirm('Send this email to {{ number_format($audienceCount) }} providers? This cannot be undone.');">
+              onsubmit="return confirm('Send this email to {{ number_format($audienceCounts[$audience]) }} providers? This cannot be undone.');">
             @csrf
             <label class="admin-field">
                 <span>Type <strong>SEND</strong> to confirm</span>
@@ -138,7 +142,7 @@
             </label>
             <button type="submit" class="admin-btn admin-btn-danger">
                 <i class="fas fa-bullhorn"></i>
-                <span>Send to {{ number_format($audienceCount) }} Providers</span>
+                <span>Send to {{ number_format($audienceCounts[$audience]) }} Providers</span>
             </button>
         </form>
     </div>

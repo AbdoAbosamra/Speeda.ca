@@ -19,7 +19,7 @@
                 'action' => route('admin.broadcasts.store'),
                 'method' => 'POST',
                 'broadcast' => $broadcast,
-                'audienceCount' => $audienceCount,
+                'audienceCounts' => $audienceCounts,
             ])
         </div>
     </div>

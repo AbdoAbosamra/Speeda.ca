@@ -21,12 +21,16 @@ class ProviderBroadcast extends Model
     public const STATUS_SENDING = 'sending';
     public const STATUS_SENT = 'sent';
 
+    public const AUDIENCE_ALL = 'all';
+    public const AUDIENCE_INCOMPLETE = 'incomplete';
+
     protected $fillable = [
         'subject',
         'preheader',
         'body',
         'cta_label',
         'cta_url',
+        'audience',
         'status',
         'created_by',
         'queued_at',

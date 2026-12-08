@@ -30,7 +30,7 @@
                 'action' => route('admin.broadcasts.update', $broadcast),
                 'method' => 'PUT',
                 'broadcast' => $broadcast,
-                'audienceCount' => $audienceCount,
+                'audienceCounts' => $audienceCounts,
             ])
         </div>
     </div>

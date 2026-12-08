@@ -359,7 +359,7 @@
                                 <span class="dash-health-val">{{ number_format($health['partial'] ?? 0) }}</span>
                             </div>
                             <div class="dash-health-row">
-                                <span class="dash-health-lbl">Incomplete</span>
+                                <span class="dash-health-lbl">Not started (0%)</span>
                                 <div class="dash-health-track"><div class="dash-health-fill dash-h-bad" style="width: {{ round((($health['incomplete'] ?? 0) / $hTotal) * 100) }}%;"></div></div>
                                 <span class="dash-health-val">{{ number_format($health['incomplete'] ?? 0) }}</span>
                             </div>

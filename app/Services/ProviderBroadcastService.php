@@ -36,10 +36,13 @@ class ProviderBroadcastService
      * Bounces from dead accounts are the fastest way to wreck a sending
      * domain's reputation, so the filter is intentionally strict.
      */
-    public function recipientQuery(): Builder
+    public function recipientQuery(string $audience = ProviderBroadcast::AUDIENCE_ALL): Builder
     {
         return ServiceProvider::query()
             ->where('is_active', true)
+            // Stored percent on purpose: the live SQL cannot see a deleted photo file.
+            ->when($audience === ProviderBroadcast::AUDIENCE_INCOMPLETE,
+                fn ($query) => $query->where('profile_completion_percent', '<', 100))
             ->whereHas('user', function ($query) {
                 $query->where('is_active', true)
                     ->whereNull('broadcast_opt_out_at')
@@ -50,9 +53,9 @@ class ProviderBroadcastService
             ->with('user:id,name,email');
     }
 
-    public function audienceCount(): int
+    public function audienceCount(string $audience = ProviderBroadcast::AUDIENCE_ALL): int
     {
-        return $this->recipientQuery()->count();
+        return $this->recipientQuery($audience)->count();
     }
 
     /**
@@ -70,7 +73,7 @@ class ProviderBroadcastService
         $seenEmails = [];
         $now = now();
 
-        $this->recipientQuery()->chunkById(500, function ($providers) use (&$rows, &$seenEmails, $broadcast, $now) {
+        $this->recipientQuery($broadcast->audience ?: ProviderBroadcast::AUDIENCE_ALL)->chunkById(500, function ($providers) use (&$rows, &$seenEmails, $broadcast, $now) {
             foreach ($providers as $provider) {
                 $email = mb_strtolower(trim((string) $provider->user?->email));
 

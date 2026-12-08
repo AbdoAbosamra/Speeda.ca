@@ -50,6 +50,11 @@ class ProviderBroadcastTest extends TestCase
 
         $provider->user->update($userAttributes + ['is_active' => true]);
 
+        // The user update above recalculates the stored percent; pin the requested one.
+        if (isset($providerAttributes['profile_completion_percent'])) {
+            ServiceProvider::whereKey($provider->id)->update(['profile_completion_percent' => $providerAttributes['profile_completion_percent']]);
+        }
+
         return $provider->fresh('user');
     }
 
@@ -256,6 +261,71 @@ class ProviderBroadcastTest extends TestCase
 
         $this->assertSame(ProviderBroadcast::STATUS_DRAFT, $broadcast->fresh()->status);
         $this->assertSame(0, ProviderBroadcastRecipient::count());
+    }
+
+    /* ================================================================== */
+    /*  Audience: all / incomplete                                         */
+    /* ================================================================== */
+
+    public function test_incomplete_audience_only_counts_providers_below_100(): void
+    {
+        $this->makeProvider([], ['profile_completion_percent' => 100]);
+        $this->makeProvider([], ['profile_completion_percent' => 66]);
+
+        $service = app(ProviderBroadcastService::class);
+
+        $this->assertSame(1, $service->audienceCount(ProviderBroadcast::AUDIENCE_INCOMPLETE));
+        $this->assertSame(2, $service->audienceCount(ProviderBroadcast::AUDIENCE_ALL));
+    }
+
+    public function test_queue_respects_broadcast_audience(): void
+    {
+        Queue::fake();
+        $this->makeProvider([], ['profile_completion_percent' => 100]);
+        $incomplete = $this->makeProvider([], ['profile_completion_percent' => 66]);
+        $broadcast = $this->draft(['audience' => ProviderBroadcast::AUDIENCE_INCOMPLETE]);
+
+        $this->assertSame(1, app(ProviderBroadcastService::class)->queue($broadcast));
+        $this->assertSame([$incomplete->id], ProviderBroadcastRecipient::pluck('service_provider_id')->all());
+    }
+
+    public function test_incomplete_audience_with_no_recipients_is_not_queued(): void
+    {
+        Queue::fake();
+        $this->actingAs($this->admin);
+        $this->makeProvider([], ['profile_completion_percent' => 100]);
+        $broadcast = $this->draft(['audience' => ProviderBroadcast::AUDIENCE_INCOMPLETE]);
+
+        $this->post(route('admin.broadcasts.send', $broadcast), ['confirm' => 'SEND'])
+            ->assertSessionHas('notification', fn ($n) => str_contains(json_encode($n), 'No provider matches this audience.'));
+
+        $this->assertSame(ProviderBroadcast::STATUS_DRAFT, $broadcast->fresh()->status);
+        $this->assertSame(0, ProviderBroadcastRecipient::count());
+    }
+
+    public function test_admin_form_shows_both_counts(): void
+    {
+        $this->actingAs($this->admin);
+        $this->makeProvider([], ['profile_completion_percent' => 100]);
+        $this->makeProvider([], ['profile_completion_percent' => 66]);
+        $this->makeProvider([], ['profile_completion_percent' => 40]);
+
+        $this->get(route('admin.broadcasts.create'))
+            ->assertOk()
+            ->assertSee('All providers (3)')
+            ->assertSee('Incomplete profiles, below 100% (2)');
+    }
+
+    public function test_audience_is_validated_and_saved(): void
+    {
+        $this->actingAs($this->admin);
+        $data = ['subject' => 'Hi', 'body' => '<p>Hello</p>'];
+
+        $this->post(route('admin.broadcasts.store'), $data + ['audience' => 'nope'])
+            ->assertSessionHasErrors('audience');
+        $this->post(route('admin.broadcasts.store'), $data + ['audience' => 'incomplete']);
+
+        $this->assertSame('incomplete', ProviderBroadcast::first()->audience);
     }
 
     public function test_sending_queues_one_job_per_eligible_provider(): void

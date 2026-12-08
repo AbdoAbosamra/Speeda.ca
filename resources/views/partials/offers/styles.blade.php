@@ -161,6 +161,7 @@
         font-size: .8rem; font-weight: 600; cursor: pointer;
     }
     .so-autoplay-toggle[hidden] { display: none; }
+    .so-autoplay-toggle[aria-pressed="true"] { background: var(--so-blue); color: #fff; }
     @media (max-width: 1199.98px) { .so-track { grid-auto-columns: calc((100% - 2 * 18px) / 3); } }
     @media (max-width: 991.98px) { .so-track { grid-auto-columns: calc((100% - 18px) / 2); } }
     @media (max-width: 575.98px) { .so-track { grid-auto-columns: 84%; } .so-arrow { display: none; } }

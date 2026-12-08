@@ -122,13 +122,16 @@
         ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(function (e) {
             zone.addEventListener(e, function () { hoverPaused = true; refresh(); }, { passive: true });
         });
+        // Derive the state from reality: a stray leave/blur must not leave autoplay stuck paused or resumed.
         ['mouseleave', 'focusout', 'touchend'].forEach(function (e) {
-            zone.addEventListener(e, function () { hoverPaused = false; refresh(); }, { passive: true });
+            zone.addEventListener(e, function (ev) {
+                hoverPaused = zone.matches(':hover') || zone.contains(e === 'focusout' ? ev.relatedTarget : document.activeElement);
+                refresh();
+            }, { passive: true });
         });
         if (toggle) toggle.addEventListener('click', function () {
             userPaused = !userPaused;
             toggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
-            toggle.querySelector('span').textContent = toggle.getAttribute(userPaused ? 'data-play' : 'data-pause');
             toggle.querySelector('i').className = userPaused ? 'fas fa-play' : 'fas fa-pause';
             refresh();
         });

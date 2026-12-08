@@ -38,8 +38,7 @@
                 </button>
             </div>
             <div class="so-pager" data-label="{{ __('offers.go_to_page', ['page' => ':page']) }}"></div>
-            <button type="button" class="so-autoplay-toggle" aria-pressed="false" hidden
-                    data-pause="{{ __('offers.pause') }}" data-play="{{ __('offers.play') }}">
+            <button type="button" class="so-autoplay-toggle" aria-pressed="false" hidden>
                 <i class="fas fa-pause" aria-hidden="true"></i>
                 <span>{{ __('offers.pause') }}</span>
             </button>

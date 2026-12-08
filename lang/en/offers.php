@@ -10,7 +10,6 @@ return [
     'previous' => 'Previous offers',
     'next' => 'Next offers',
     'pause' => 'Pause auto-scroll',
-    'play' => 'Play auto-scroll',
     'go_to_page' => 'Go to page :page',
 
     // Card

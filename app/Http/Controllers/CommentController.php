@@ -164,6 +164,8 @@ class CommentController extends Controller
                 $comment->update([
                     'content' => $validated['content'] ?? $comment->content,
                     'is_active' => false, // Reset approval status on edit
+                    'approved_at' => null, // pending() needs this null, or a rejected comment never returns to review
+                    'rejection_reason' => null,
                 ]);
 
                 Log::info('Comment updated by user', [

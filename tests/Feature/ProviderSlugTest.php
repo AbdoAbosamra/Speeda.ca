@@ -163,6 +163,10 @@ class ProviderSlugTest extends TestCase
         $this->assertSame('omran-car-dealers-2', $b->fresh()->slug);
         $this->assertSame("provider-{$arabic->id}", $arabic->fresh()->slug);
         $this->assertSame('sara-haddad', $blank->fresh()->slug);
+
+        // Re-runnable: column and unique index already there, slugs untouched.
+        $migration->up();
+        $this->assertSame('omran-car-dealers-2', $b->fresh()->slug);
     }
 
     public function test_visitor_tracking_names_pro_and_legacy_pages(): void

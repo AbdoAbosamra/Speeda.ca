@@ -188,6 +188,12 @@ mv -Tf "$PUBLIC_LINK.tmp" "$PUBLIC_LINK"
 SWITCHED=1
 "$PHP_BIN" "$PUBLIC_LINK/artisan" queue:restart --ansi >/dev/null || true
 
+# Migrations ran while the old release served (and HOLD_SWITCH can widen that
+# gap to days): providers it created have no slug, so the new code's profile
+# links would 500. Idempotent; exits non-zero (rollback) if any slug is left NULL.
+log "Backfilling provider links created before the cutover"
+"$PHP_BIN" artisan providers:backfill-links --ansi
+
 # --------------------------------------------------------------- 8. HEALTH ---
 log "Health check: $HEALTH_URL"
 for i in 1 2 3 4 5; do

@@ -238,6 +238,13 @@ class AdminProviderBroadcastController extends Controller
             return redirect()->route('admin.broadcasts.show', $broadcast);
         }
 
+        // The screen may show an audience that was never saved; never mail a different one.
+        if ($request->input('audience', $broadcast->audience) !== $broadcast->audience) {
+            ErrorHelper::flashNotification('Save the draft first: the audience changed.', 'error');
+
+            return redirect()->route('admin.broadcasts.edit', $broadcast);
+        }
+
         if (trim(AdminHtml::toText($broadcast->body)) === '') {
             ErrorHelper::flashNotification('The email body is empty. Write the message before sending.', 'error');
 

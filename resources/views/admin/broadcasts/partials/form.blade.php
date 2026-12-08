@@ -132,9 +132,12 @@
 
         <hr class="broadcast-divider">
 
+        @php $savedAudience = $broadcast->audience ?: 'all'; @endphp
         <form action="{{ route('admin.broadcasts.send', $broadcast) }}" method="POST" class="broadcast-send-row"
-              onsubmit="return confirm('Send this email to {{ number_format($audienceCounts[$audience]) }} providers? This cannot be undone.');">
+              onsubmit="return confirm('Send this email to {{ number_format($audienceCounts[$savedAudience]) }} providers? This cannot be undone.');">
             @csrf
+            {{-- Mirrors the radio so the server can refuse a send whose audience was not saved. --}}
+            <input type="hidden" name="audience" id="broadcast-send-audience" value="{{ $savedAudience }}">
             <label class="admin-field">
                 <span>Type <strong>SEND</strong> to confirm</span>
                 <input type="text" name="confirm" required placeholder="SEND" autocomplete="off">
@@ -142,9 +145,16 @@
             </label>
             <button type="submit" class="admin-btn admin-btn-danger">
                 <i class="fas fa-bullhorn"></i>
-                <span>Send to {{ number_format($audienceCounts[$audience]) }} Providers</span>
+                <span>Send to {{ number_format($audienceCounts[$savedAudience]) }} Providers</span>
             </button>
         </form>
+        <script>
+            document.querySelectorAll('input[name="audience"][type="radio"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    document.getElementById('broadcast-send-audience').value = r.value;
+                });
+            });
+        </script>
     </div>
 @endif
 

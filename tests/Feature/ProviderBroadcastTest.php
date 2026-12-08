@@ -316,6 +316,32 @@ class ProviderBroadcastTest extends TestCase
             ->assertSee('Incomplete profiles, below 100% (2)');
     }
 
+    public function test_send_with_an_unsaved_audience_change_is_refused(): void
+    {
+        Queue::fake();
+        $this->actingAs($this->admin);
+        $this->makeProvider([], ['profile_completion_percent' => 66]);
+        $broadcast = $this->draft(['audience' => ProviderBroadcast::AUDIENCE_ALL]);
+
+        $this->post(route('admin.broadcasts.send', $broadcast), ['confirm' => 'SEND', 'audience' => 'incomplete'])
+            ->assertSessionHas('notification', fn ($n) => str_contains(json_encode($n), 'Save the draft first'));
+
+        $this->assertSame(ProviderBroadcast::STATUS_DRAFT, $broadcast->fresh()->status);
+        $this->assertSame(0, ProviderBroadcastRecipient::count());
+    }
+
+    public function test_send_with_the_matching_audience_still_queues(): void
+    {
+        Queue::fake();
+        $this->actingAs($this->admin);
+        $this->makeProvider([], ['profile_completion_percent' => 66]);
+        $broadcast = $this->draft(['audience' => ProviderBroadcast::AUDIENCE_INCOMPLETE]);
+
+        $this->post(route('admin.broadcasts.send', $broadcast), ['confirm' => 'SEND', 'audience' => 'incomplete']);
+
+        $this->assertSame(1, ProviderBroadcastRecipient::count());
+    }
+
     public function test_audience_is_validated_and_saved(): void
     {
         $this->actingAs($this->admin);

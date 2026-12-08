@@ -79,4 +79,31 @@ class RevealContactTest extends TestCase
             ->assertOk()
             ->assertDontSee('Contact via WhatsApp');
     }
+
+    #[Test]
+    public function test_reveal_contact_404s_for_inactive_provider_or_owner(): void
+    {
+        $inactive = $this->provider('+16135550123');
+        $inactive->update(['is_active' => false]);
+        $this->postJson(route('service-providers.reveal-contact', $inactive))
+            ->assertNotFound()->assertJsonMissingPath('whatsapp_url');
+
+        $ownerOff = $this->provider('+16135550124', '6135550999');
+        $ownerOff->user->update(['is_active' => false]);
+        $this->postJson(route('service-providers.reveal-contact', $ownerOff))
+            ->assertNotFound()->assertJsonMissingPath('whatsapp_url');
+    }
+
+    #[Test]
+    public function test_revealed_session_still_gets_masked_html(): void
+    {
+        $provider = $this->provider('+16135550123');
+
+        $this->postJson(route('service-providers.reveal-contact', $provider))->assertOk();
+        $html = $this->get(route('service-providers.show', $provider))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('16135550123', $html);
+        $this->assertStringNotContainsString('(613) 555-0123', $html);
+        $this->assertStringNotContainsString('wa.me/', $html);
+    }
 }

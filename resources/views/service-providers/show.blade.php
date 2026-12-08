@@ -1017,19 +1017,9 @@
                         <!-- WhatsApp Number (Hidden until button click) -->
                         @php
                             $whatsappDisplay = (string) ($serviceProvider->whatsappDisplay() ?? $serviceProvider->whatsappRawNumber());
-                            if ($isContactRevealed) {
-                                // Show full number if already revealed
-                                $displayWhatsapp = $whatsappDisplay;
-                                $whatsappClass = 'text-success fw-bold';
-                            } else {
-                                // Hide last 3 digits if not revealed
-                                if (strlen($whatsappDisplay) > 3) {
-                                    $displayWhatsapp = substr($whatsappDisplay, 0, -3) . '***';
-                                } else {
-                                    $displayWhatsapp = '***';
-                                }
-                                $whatsappClass = 'text-muted';
-                            }
+                            // Always masked: the full number only arrives via the reveal-contact response.
+                            $displayWhatsapp = strlen($whatsappDisplay) > 3 ? substr($whatsappDisplay, 0, -3) . '***' : '***';
+                            $whatsappClass = 'text-muted';
                         @endphp
                         <div class="contact-item">
                             <div class="d-flex align-items-center">
@@ -1040,10 +1030,8 @@
                                 <div class="flex-grow-1">
                                     <h6 class="mb-1 fw-bold">{{ __('service_provider.whatsapp_number') }}</h6>
                                     <span id="whatsappNumber" class="{{ $whatsappClass }}">{{ $displayWhatsapp }}</span>
-                                    @if(!$isContactRevealed)
-                                        <small class="d-block text-muted" style="font-size: 0.75rem;"><i
-                                                class="fas fa-lock me-1"></i>{{ __('service_provider.contact_reveal_hint') }}</small>
-                                    @endif
+                                    <small class="d-block text-muted" style="font-size: 0.75rem;"><i
+                                            class="fas fa-lock me-1"></i>{{ __('service_provider.contact_reveal_hint') }}</small>
                                 </div>
                             </div>
                         </div>

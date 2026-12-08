@@ -432,6 +432,9 @@ class ServiceProviderController extends Controller
      */
     public function revealContact(Request $request, ServiceProvider $serviceProvider)
     {
+        // Same visibility rule as show(): never hand out a hidden provider's number.
+        abort_if(!$serviceProvider->is_active || !$serviceProvider->user?->is_active, 404);
+
         // Get existing revealed contacts from session
         $revealedContacts = session('revealed_contacts', []);
 

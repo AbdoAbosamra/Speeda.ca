@@ -135,6 +135,7 @@ class ServiceProvider extends Model implements HasMedia
         'views',
         'rating',
         'calculated_rating',
+        'total_reviews',
         'first_review_received_email_sent_at',
         'fifth_review_received_email_sent_at',
     ];
@@ -738,6 +739,7 @@ class ServiceProvider extends Model implements HasMedia
         $this->update([
             'rating' => $stats->total_reviews > 0 ? round($stats->average_rating, 1) : 0,
             'calculated_rating' => $calculatedRating,
+            'total_reviews' => (int) $stats->total_reviews,
         ]);
     }
 

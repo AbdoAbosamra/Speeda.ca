@@ -1478,25 +1478,39 @@
         // carries it, so scrapers reading the HTML get nothing.
         async function revealContactInfo() {
             const providerId = {{ $serviceProvider->id }};
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            if (!csrfToken) return;
             const notify = (m) => (typeof window.showToast === 'function' ? window.showToast(m, 'error') : alert(m));
-            const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken };
+            const refreshMessage = @js(__('service_provider.contact_refresh_page'));
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            // A page left open past the session lifetime holds a dead token (419).
+            const freshToken = async () => {
+                const t = (await (await fetch('/csrf-token', { headers: { 'Accept': 'application/json' } })).json()).token;
+                if (t && meta) meta.setAttribute('content', t);
+                return t;
+            };
+            let csrfToken = meta?.getAttribute('content') || await freshToken().catch(() => null);
             // keepalive lets the request finish after the tab switches to WhatsApp.
-            fetch(`/service-providers/${providerId}/analytics/click`, {
-                method: 'POST', headers, keepalive: true,
-                body: JSON.stringify({ action_type: 'click_whatsapp', source_page: 'provider_profile' }),
-            }).catch(() => {});
+            const post = (url, body) => fetch(url, {
+                method: 'POST', keepalive: true, body: JSON.stringify(body),
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            });
+            post(`/service-providers/${providerId}/analytics/click`, { action_type: 'click_whatsapp', source_page: 'provider_profile' }).catch(() => {});
 
             try {
-                const res = await fetch(`/service-providers/${providerId}/reveal-contact`, {
-                    method: 'POST', headers, keepalive: true, body: JSON.stringify({}),
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    notify(data.message || @js(__('service_provider.contact_limit_reached')));
+                const reveal = () => post(`/service-providers/${providerId}/reveal-contact`, {});
+                let res = await reveal();
+                if (res.status === 419) {
+                    csrfToken = await freshToken();
+                    res = await reveal();
+                }
+                if (res.status === 429) {
+                    notify(@js(__('service_provider.contact_limit_reached')));
                     return;
                 }
+                if (!res.ok) {
+                    notify(refreshMessage);
+                    return;
+                }
+                const data = await res.json().catch(() => ({}));
                 const el = document.getElementById('whatsappNumber');
                 if (el && data.whatsapp_display) {
                     el.textContent = data.whatsapp_display;
@@ -1506,7 +1520,7 @@
                 // Same tab: window.open after an await is blocked on iOS Safari.
                 if (data.whatsapp_url) location.href = data.whatsapp_url;
             } catch (e) {
-                notify(@js(__('service_provider.contact_limit_reached')));
+                notify(refreshMessage);
             }
         }
 

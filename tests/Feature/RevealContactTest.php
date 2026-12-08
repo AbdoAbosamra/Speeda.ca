@@ -6,7 +6,9 @@ use App\Models\Category;
 use App\Models\Location;
 use App\Models\ServiceProvider;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Js;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -105,5 +107,40 @@ class RevealContactTest extends TestCase
         $this->assertStringNotContainsString('16135550123', $html);
         $this->assertStringNotContainsString('(613) 555-0123', $html);
         $this->assertStringNotContainsString('wa.me/', $html);
+    }
+
+    #[Test]
+    public function test_expired_token_retry_with_csrf_token_route_is_accepted(): void
+    {
+        // The test kernel skips CSRF checks; turn them on to exercise the
+        // page's 419 path: stale token rejected, /csrf-token one accepted.
+        $this->app->instance(ValidateCsrfToken::class, new class($this->app, $this->app['encrypter']) extends ValidateCsrfToken
+        {
+            protected function runningUnitTests()
+            {
+                return false;
+            }
+        });
+        $provider = $this->provider('+16135550123');
+        $url = route('service-providers.reveal-contact', $provider);
+
+        $this->startSession();
+        $this->postJson($url, [], ['X-CSRF-TOKEN' => 'expired'])->assertStatus(419);
+
+        $token = $this->getJson('/csrf-token')->assertOk()->json('token');
+        $this->assertNotEmpty($token);
+
+        $this->postJson($url, [], ['X-CSRF-TOKEN' => $token])
+            ->assertOk()
+            ->assertJsonPath('whatsapp_url', $provider->whatsappContactUrl());
+    }
+
+    #[Test]
+    public function test_profile_has_translated_refresh_message(): void
+    {
+        $html = $this->get(route('service-providers.show', $this->provider('+16135550123')))->assertOk()->getContent();
+
+        $this->assertStringContainsString("fetch('/csrf-token'", $html);
+        $this->assertStringContainsString(Js::from(__('service_provider.contact_refresh_page'))->toHtml(), $html);
     }
 }

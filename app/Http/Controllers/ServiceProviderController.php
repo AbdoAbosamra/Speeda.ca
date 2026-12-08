@@ -358,13 +358,6 @@ class ServiceProviderController extends Controller
             // PERFORMANCE: Use cached categories from Redis (24h TTL)
             $categories = app(CategoryCacheService::class)->getTerminalCategories();
 
-            // Format phone number for WhatsApp
-            $formattedNumber = (string) $serviceProvider->whatsappDigits();
-
-            // Check if this user has revealed this provider's contact
-            $isContactRevealed = session()->has('revealed_contacts') &&
-                in_array($serviceProvider->id, session('revealed_contacts', []));
-
             // Get all child categories (all professions) for category dropdown in edit form
             // Must match the categories loaded in profile() method to ensure consistency
             $categories = app(CategoryCacheService::class)->getTerminalCategories();
@@ -406,8 +399,6 @@ class ServiceProviderController extends Controller
                 'locations',
                 'categories',
                 'similarProviders',
-                'formattedNumber',
-                'isContactRevealed',
                 'hasReviewed',
                 'userRating',
                 'galleryImages',

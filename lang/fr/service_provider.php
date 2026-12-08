@@ -101,6 +101,7 @@ J’ai trouvé votre profil sur SPEEDA et j’aimerais en savoir plus sur vos se
 Votre profil SPEEDA : :url",
   'contact_whatsapp' => 'Contacter via WhatsApp',
   'contact_limit_reached' => 'Trop de demandes de contact. Veuillez réessayer plus tard ou ouvrir le profil du prestataire.',
+  'contact_refresh_page' => 'Impossible d’ouvrir WhatsApp. Veuillez actualiser la page et réessayer.',
   'no_description' => 'Aucune description disponible',
   'working_hours' => 'Heures de travail',
   'monday' => 'Lundi',

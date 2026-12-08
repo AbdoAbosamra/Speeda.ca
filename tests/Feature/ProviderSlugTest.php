@@ -44,6 +44,34 @@ class ProviderSlugTest extends TestCase
         $this->assertSame("provider-{$provider->id}", $provider->fresh()->slug);
     }
 
+    public function test_mixed_and_accented_names(): void
+    {
+        $this->assertSame('omran', $this->provider('Omran عمران')->slug);
+        $this->assertSame('cafe-elite', $this->provider('Café Élite')->slug);
+    }
+
+    public function test_id_fallback_does_not_collide_with_a_name_slug(): void
+    {
+        $nextId = $this->provider('Seed Co')->id + 2;
+        $this->provider("Provider {$nextId}");
+        $arabic = $this->provider('عمران');
+        $this->assertSame($nextId, $arabic->id);
+
+        $this->assertSame("provider-{$nextId}-2", $arabic->slug);
+
+        // The backfill takes rows in id order, so it meets the same collision.
+        $migration = require database_path('migrations/2026_12_07_000003_add_slug_to_service_providers.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame("provider-{$nextId}-2", $arabic->fresh()->slug);
+    }
+
+    public function test_slug_is_not_mass_assignable(): void
+    {
+        $this->assertNull((new ServiceProvider)->fill(['slug' => 'bad-slug'])->slug);
+    }
+
     public function test_blank_company_name_uses_user_name(): void
     {
         $provider = $this->provider('', ['user_id' => User::factory()->create(['name' => 'Sara Haddad'])->id]);
@@ -96,6 +124,7 @@ class ProviderSlugTest extends TestCase
     public function test_legacy_link_unknown_id_is_404(): void
     {
         $this->get('/service-providers/999999')->assertNotFound();
+        $this->get('/service-providers/99999999999999999999')->assertNotFound();
     }
 
     public function test_sitemap_and_canonical_use_pro_link(): void

@@ -105,7 +105,7 @@ Route::get('/pro/{serviceProvider:slug}', [ServiceProviderController::class, 'sh
     ->name('service-providers.show');
 
 // Old numeric profile links: 301 to the short link, query string kept.
-Route::get('/service-providers/{id}', function (\Illuminate\Http\Request $request, int $id) {
+Route::get('/service-providers/{id}', function (\Illuminate\Http\Request $request, string $id) {
     $url = route('service-providers.show', \App\Models\ServiceProvider::findOrFail($id));
     $query = $request->server('QUERY_STRING'); // raw: getQueryString() would reorder it
 

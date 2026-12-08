@@ -26,7 +26,7 @@ return new class extends Migration
             ->chunkById(200, function ($rows) {
                 foreach ($rows as $row) {
                     DB::table('service_providers')->where('id', $row->id)->update([
-                        'slug' => ServiceProvider::uniqueSlug($row->company_name ?: $row->user_name, $row->id) ?? "provider-{$row->id}",
+                        'slug' => ServiceProvider::uniqueSlug($row->company_name ?: $row->user_name, $row->id) ?? ServiceProvider::uniqueSlug("provider-{$row->id}", $row->id),
                     ]);
                 }
             }, 'service_providers.id', 'id');

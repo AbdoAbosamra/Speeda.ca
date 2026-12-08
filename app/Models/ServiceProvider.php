@@ -138,7 +138,6 @@ class ServiceProvider extends Model implements HasMedia
         'endorsement_count',
         'first_review_received_email_sent_at',
         'fifth_review_received_email_sent_at',
-        'slug',
     ];
 
     /**
@@ -156,7 +155,7 @@ class ServiceProvider extends Model implements HasMedia
         // Names with no Latin letters give no slug; the id is only known now.
         static::created(function (self $provider) {
             if ($provider->slug === null) {
-                $provider->slug = "provider-{$provider->id}";
+                $provider->slug = static::uniqueSlug("provider-{$provider->id}");
                 $provider->saveQuietly();
             }
         });

@@ -212,7 +212,7 @@
                 @if($isLive || $isAdmin)
                     {{-- One plain link: it counts the click, then opens WhatsApp with a
                          message that names this SPEEDA offer and links to it. No code,
-                         no limit. --}}
+                         no per-offer limit (30/day per IP across all contacts). --}}
                     <a href="{{ route('offers.go', ['slug' => $offer->slug, 'src' => $source]) }}" rel="nofollow"
                         class="so-btn {{ $cta === \App\Models\Offer::CTA_WHATSAPP ? 'so-btn-wa' : 'so-btn-primary' }}">
                         @if($cta === \App\Models\Offer::CTA_WHATSAPP)<i class="fab fa-whatsapp fs-5" aria-hidden="true"></i>@else<i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>@endif

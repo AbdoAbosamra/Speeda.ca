@@ -128,7 +128,8 @@ class OfferController extends Controller
      * "Get this offer on WhatsApp": counts the click, then opens the chat.
      *
      * A plain link, so it works with or without JavaScript and is never
-     * blocked as a popup. No code and no limit: the pre-filled message names
+     * blocked as a popup. No code and no per-offer limit (the
+     * route shares the 30/day contact cap with the profile reveal): the pre-filled message names
      * the offer and links to it on SPEEDA, which is the proof it came from us.
      */
     public function go(Request $request, string $slug): RedirectResponse

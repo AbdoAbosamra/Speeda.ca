@@ -96,7 +96,7 @@ Route::get('/offers/{slug}', [OfferController::class, 'show'])
     ->name('offers.show');
 // "Get this offer on WhatsApp": counts the click and opens the chat.
 Route::get('/offers/{slug}/whatsapp', [OfferController::class, 'go'])
-    ->middleware('throttle:30,1')
+    ->middleware(['throttle:30,1', 'throttle:reveal-contact-daily'])
     ->where('slug', '[a-z0-9-]+')
     ->name('offers.go');
 

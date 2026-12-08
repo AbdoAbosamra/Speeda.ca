@@ -53,9 +53,34 @@ class AppServiceProvider extends ServiceProvider
         // Read-only API (/api/v1): per token, so one client cannot starve another.
         RateLimiter::for('api-v1', fn (Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(60)
             ->by('api-v1:'.($request->user()?->currentAccessToken()?->id ?? $request->ip())));
-        RateLimiter::for('reveal-contact-daily', fn (Request $request) => \Illuminate\Cache\RateLimiting\Limit::perDay(30)
-            ->by($request->ip())
-            ->response(fn () => response()->json(['message' => __('service_provider.contact_limit_reached')], 429)));
+
+        // One 30/day budget per IP for every way to get a provider's WhatsApp:
+        // the profile reveal and the offer button (offers.go) share this key.
+        RateLimiter::for('reveal-contact-daily', function (Request $request) {
+            // An offer click only spends the budget when it really opens WhatsApp
+            // (live offer, WhatsApp CTA); ended offers and profile CTAs are plain links.
+            if ($request->routeIs('offers.go')) {
+                $offer = \App\Models\Offer::where('slug', $request->route('slug'))->first();
+                if (! $offer?->isLive() || $offer->effectiveCta() !== \App\Models\Offer::CTA_WHATSAPP) {
+                    return Limit::none();
+                }
+            }
+
+            return Limit::perDay(30)->by($request->ip())->response(function (Request $request) {
+                $message = __('service_provider.contact_limit_reached');
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 429);
+                }
+
+                // offers.go is a plain link: show the message, never open WhatsApp. Not back():
+                // without a Referer it falls to the session's last URL, offers.go itself (a loop).
+                $to = $request->routeIs('offers.go')
+                    ? redirect()->route('offers.show', $request->route('slug'))
+                    : redirect()->back();
+
+                return $to->with('error', $message);
+            });
+        });
 
         RateLimiter::for('offer-comments', function (Request $request) {
             $ip = hash('sha256', (string) $request->ip());

@@ -336,6 +336,57 @@ class OffersTest extends TestCase
         $this->assertSame(2, $offer->fresh()->claims_count);
     }
 
+    public function test_the_31st_whatsapp_click_in_a_day_is_refused_with_a_message(): void
+    {
+        $offer = $this->makeOffer();
+
+        foreach (range(1, 30) as $i) {
+            $this->get(route('offers.go', $offer->slug))->assertRedirect();
+        }
+        $this->travel(61)->seconds(); // past the per-minute throttle
+
+        $location = $this->get(route('offers.go', $offer->slug))
+            ->assertRedirect(route('offers.show', $offer->slug))
+            ->assertSessionHas('error', __('service_provider.contact_limit_reached'))
+            ->headers->get('Location');
+        $this->assertStringNotContainsString('wa.me', $location);
+
+        $this->get(route('offers.show', $offer->slug))->assertSee(__('service_provider.contact_limit_reached'));
+        $this->getJson(route('offers.go', $offer->slug))->assertStatus(429);
+    }
+
+    public function test_offer_clicks_and_profile_reveals_share_one_daily_budget(): void
+    {
+        $offer = $this->makeOffer();
+
+        foreach (range(1, 25) as $i) {
+            $this->get(route('offers.go', $offer->slug))->assertRedirect();
+        }
+        $this->travel(61)->seconds();
+        foreach (range(1, 5) as $i) {
+            $this->postJson(route('service-providers.reveal-contact', $this->provider))->assertOk();
+        }
+        $this->travel(61)->seconds();
+
+        $this->postJson(route('service-providers.reveal-contact', $this->provider))->assertStatus(429);
+        $this->get(route('offers.go', $offer->slug))->assertRedirect(route('offers.show', $offer->slug));
+    }
+
+    public function test_profile_cta_and_ended_offer_clicks_do_not_spend_the_budget(): void
+    {
+        $profileOffer = $this->makeOffer(['provider' => $this->makeProvider('No Phone Co', null)]);
+        $ended = $this->makeOffer(['ends_at' => now()->subDay()->toDateString()]);
+
+        foreach (range(1, 30) as $i) {
+            $this->get(route('offers.go', $i % 2 ? $profileOffer->slug : $ended->slug))->assertRedirect();
+        }
+        $this->travel(61)->seconds();
+
+        $this->postJson(route('service-providers.reveal-contact', $this->provider))->assertOk();
+        $this->get(route('offers.go', $profileOffer->slug))
+            ->assertRedirect(route('service-providers.show', $profileOffer->serviceProvider));
+    }
+
     public function test_admin_clicks_open_whatsapp_but_are_not_counted(): void
     {
         $offer = $this->makeOffer();

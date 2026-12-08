@@ -156,7 +156,7 @@ class PageHealthTest extends TestCase
         ]);
 
         $pages = [
-            'service-providers/' . $this->provider->id,
+            'pro/'.$this->provider->slug,
             'offers/' . $offer->slug,
             'categories/' . $this->provider->category->slug,
         ];
@@ -171,7 +171,7 @@ class PageHealthTest extends TestCase
         }
         $problems = array_merge(
             $problems,
-            $this->check(['service-providers/' . $this->provider->id], $this->provider->user),
+            $this->check(['pro/'.$this->provider->slug], $this->provider->user),
             $this->check(['admin/offers/' . $offer->slug . '/edit', 'admin/providers/' . $this->provider->id . '/edit'], $this->admin),
         );
 

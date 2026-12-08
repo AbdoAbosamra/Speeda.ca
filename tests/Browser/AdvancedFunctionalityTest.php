@@ -199,7 +199,7 @@ class AdvancedFunctionalityTest extends DuskTestCase
         $this->browse(function (Browser $browser) {
             $serviceProvider = ServiceProvider::factory()->create();
 
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
 
                    // Open contact modal
                    ->click('.contact-modal-btn')
@@ -232,7 +232,7 @@ class AdvancedFunctionalityTest extends DuskTestCase
                 'gallery_images' => json_encode(['img1.jpg', 'img2.jpg', 'img3.jpg'])
             ]);
 
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertVisible('.image-gallery')
 
                    // Open gallery modal
@@ -453,7 +453,7 @@ class AdvancedFunctionalityTest extends DuskTestCase
             $serviceProvider = ServiceProvider::factory()->create();
 
             $browser->loginAs($user)
-                   ->visit("/service-providers/{$serviceProvider->id}")
+                   ->visit("/pro/{$serviceProvider->slug}")
 
                    // Multi-step interaction
                    ->click('.reveal-contact-btn')

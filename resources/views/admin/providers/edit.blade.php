@@ -30,7 +30,7 @@
                 :subtitle="$displayName"
             >
                 <x-slot:actions>
-                    <x-ui.button :href="route('service-providers.show', $provider->id)" variant="secondary" icon="fas fa-arrow-up-right-from-square" class="admin-btn admin-btn-secondary">
+                    <x-ui.button :href="route('service-providers.show', $provider)" variant="secondary" icon="fas fa-arrow-up-right-from-square" class="admin-btn admin-btn-secondary">
                         {{ __('admin.view_public_profile') }}
                     </x-ui.button>
                     <x-ui.button :href="route('admin.provider_activity_monitor.show', $provider->id)" variant="secondary" icon="fas fa-chart-line" class="admin-btn admin-btn-secondary">

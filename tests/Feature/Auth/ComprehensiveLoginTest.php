@@ -83,7 +83,7 @@ class ComprehensiveLoginTest extends TestCase
             'role' => 'service_provider',
         ]);
 
-        $response->assertRedirect(route('service-providers.show', $serviceProvider->id));
+        $response->assertRedirect(route('service-providers.show', $serviceProvider));
         $this->assertAuthenticatedAs($provider);
     }
 

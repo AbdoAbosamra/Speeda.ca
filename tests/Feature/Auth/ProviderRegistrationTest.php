@@ -60,7 +60,7 @@ class ProviderRegistrationTest extends TestCase
         $serviceProvider = ServiceProvider::where('user_id', $user->id)->first();
         $this->assertNotNull($serviceProvider, 'ServiceProvider was not created');
 
-        $response->assertRedirect(route('service-providers.show', $serviceProvider->id, false));
+        $response->assertRedirect(route('service-providers.show', $serviceProvider, false));
     }
 
     public function test_client_registration_does_not_create_profile()

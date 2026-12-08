@@ -194,7 +194,7 @@ class MarkupIntegrityTest extends TestCase
     public function test_record_pages_close_every_tag_they_open(): void
     {
         $pages = [
-            'service-providers/'.$this->provider->id => null,
+            'pro/'.$this->provider->slug => null,
             'admin/providers/'.$this->provider->id.'/edit' => $this->admin,
             'admin/users/'.$this->provider->user_id.'/edit' => $this->admin,
         ];
@@ -211,7 +211,7 @@ class MarkupIntegrityTest extends TestCase
     public function test_the_provider_owner_view_closes_every_tag(): void
     {
         $this->assertPagesAreBalanced(
-            ['service-providers/'.$this->provider->id],
+            ['pro/'.$this->provider->slug],
             $this->provider->user,
             'provider owner'
         );

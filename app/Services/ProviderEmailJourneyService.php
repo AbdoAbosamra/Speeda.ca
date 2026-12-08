@@ -121,7 +121,7 @@ class ProviderEmailJourneyService
 
         try {
             Mail::to($user->email, $provider->company_name ?? $user->name)
-                ->queue(new WelcomeEmail($provider, route('service-providers.show', $provider->id)));
+                ->queue(new WelcomeEmail($provider, route('service-providers.show', $provider)));
 
             ProviderEmailLog::create([
                 'service_provider_id' => $provider->id,
@@ -393,7 +393,7 @@ class ProviderEmailJourneyService
      */
     private function buildMailable(string $type, ServiceProvider $provider): \Illuminate\Mail\Mailable
     {
-        $baseUrl = route('service-providers.show', $provider->id);
+        $baseUrl = route('service-providers.show', $provider);
 
         return match ($type) {
             self::EMAIL_WELCOME       => new WelcomeEmail($provider, $baseUrl),

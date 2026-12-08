@@ -168,13 +168,13 @@ class AdminEmailTemplateController extends Controller
 
         $content = EmailTemplate::resolve($key, [
             'provider_name' => $provider?->company_name ?: ($provider?->user?->name ?: 'Sample Provider'),
-            'dashboard_url' => $provider ? route('service-providers.show', $provider->id) : url('/'),
+            'dashboard_url' => $provider ? route('service-providers.show', $provider) : url('/'),
         ]);
 
         return view('emails.provider.journey', [
             'c' => $content,
             'subject' => $content['subject'],
-            'dashboardUrl' => $provider ? route('service-providers.show', $provider->id) : url('/'),
+            'dashboardUrl' => $provider ? route('service-providers.show', $provider) : url('/'),
             'stats' => $this->previewStats($key),
             'progress' => $this->previewProgress($key),
             // Inert placeholder: the preview should show the opt-out footer

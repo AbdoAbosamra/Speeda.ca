@@ -265,7 +265,7 @@ class OffersTest extends TestCase
     {
         $this->makeOffer(['title_en' => 'Profile Deal']);
 
-        $this->get(route('service-providers.show', $this->provider->id))->assertOk()
+        $this->get(route('service-providers.show', $this->provider))->assertOk()
             ->assertSee('Profile Deal')
             ->assertSee(__('offers.profile_offers_title'));
     }
@@ -293,7 +293,7 @@ class OffersTest extends TestCase
         $provider = $this->makeProvider('No Phone Co', null);
         $offer = $this->makeOffer(['provider' => $provider]);
 
-        $this->get(route('offers.go', $offer->slug))->assertRedirect(route('service-providers.show', $provider->id));
+        $this->get(route('offers.go', $offer->slug))->assertRedirect(route('service-providers.show', $provider));
     }
 
     /* ================================================================== */

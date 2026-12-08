@@ -92,7 +92,7 @@ class ServiceAreaTest extends TestCase
             $this->validPayload($sp, ['service_areas' => [$area1->id, $area2->id]])
         );
 
-        $response->assertRedirect(route('service-providers.show', $sp->id));
+        $response->assertRedirect(route('service-providers.show', $sp));
 
         $this->assertDatabaseHas('service_areas', [
             'service_provider_id' => $sp->id,
@@ -174,7 +174,7 @@ class ServiceAreaTest extends TestCase
         $sp = $this->makeProvider($primary);
 
         $response = $this->actingAs($sp->user)
-            ->from(route('service-providers.show', $sp->id))
+            ->from(route('service-providers.show', $sp))
             ->put(
                 route('service-providers.profile.update', $sp),
                 $this->validPayload($sp, ['service_areas' => [999999]])
@@ -192,7 +192,7 @@ class ServiceAreaTest extends TestCase
         $sp = $this->makeProvider($primary);
 
         $response = $this->actingAs($sp->user)
-            ->from(route('service-providers.show', $sp->id))
+            ->from(route('service-providers.show', $sp))
             ->put(
                 route('service-providers.profile.update', $sp),
                 $this->validPayload($sp, ['service_areas' => [$vancouver->id]])

@@ -221,6 +221,7 @@ class AdminProviderActivityMonitorService
                 sp.id,
                 sp.user_id,
                 sp.company_name,
+                sp.slug,
                 sp.profile_completion_percent,
                 sp.profile_image,
                 sp.created_at,

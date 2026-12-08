@@ -101,7 +101,7 @@ class AuditRegressionTest extends TestCase
             $matched = Route::getRoutes()->match(Request::create('/service-providers/'.$page));
             $this->assertNotSame('service-providers.show', $matched->getName());
         }
-        $this->assertSame('service-providers.show', Route::getRoutes()->match(Request::create('/service-providers/123'))->getName());
+        $this->assertSame('service-providers.legacy', Route::getRoutes()->match(Request::create('/service-providers/123'))->getName());
     }
 
     public function test_endorsement_toggle_repairs_stale_count_without_underflow(): void

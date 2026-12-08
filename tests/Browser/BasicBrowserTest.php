@@ -84,7 +84,7 @@ class BasicBrowserTest extends DuskTestCase
         ]);
 
         $this->browse(function ($browser) use ($serviceProvider) {
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertSee('Test Business')
                    ->assertSee('Web Development')
                    ->click('.reveal-contact-btn')
@@ -93,7 +93,7 @@ class BasicBrowserTest extends DuskTestCase
         });
 
         // HTTP test
-        $response = $this->get("/service-providers/{$serviceProvider->id}");
+        $response = $this->get("/pro/{$serviceProvider->slug}");
         $response->assertStatus(200);
         $response->assertSee('Test Business');
     }
@@ -172,7 +172,7 @@ class BasicBrowserTest extends DuskTestCase
         ]);
 
         $this->browse(function ($browser) use ($serviceProvider) {
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertSee('Reveal Contact Info')
                    ->click('.reveal-contact-btn')
                    ->waitFor('.contact-info')
@@ -214,14 +214,14 @@ class BasicBrowserTest extends DuskTestCase
         $this->browse(function ($browser) use ($user, $serviceProvider) {
             $browser->loginAs($user)
                    ->visit('/service-providers/profile')
-                   ->waitForLocation("/service-providers/{$serviceProvider->id}")
+                   ->waitForLocation("/pro/{$serviceProvider->slug}")
                    ->assertSee($serviceProvider->business_name)
                    ->assertVisible('.edit-profile-section');
         });
 
         // HTTP test
         $response = $this->actingAs($user)->get('/service-providers/profile');
-        $response->assertRedirect("/service-providers/{$serviceProvider->id}");
+        $response->assertRedirect("/pro/{$serviceProvider->slug}");
     }
 
     #[Test]
@@ -246,14 +246,14 @@ class BasicBrowserTest extends DuskTestCase
         ]);
 
         $this->browse(function ($browser) use ($serviceProvider) {
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->click('.reveal-contact-btn')
                    ->waitFor('.whatsapp-btn')
                    ->assertVisible('.whatsapp-btn');
         });
 
         // Test WhatsApp URL generation
-        $response = $this->get("/service-providers/{$serviceProvider->id}");
+        $response = $this->get("/pro/{$serviceProvider->slug}");
         $response->assertStatus(200);
 
         // Verify WhatsApp helper functionality

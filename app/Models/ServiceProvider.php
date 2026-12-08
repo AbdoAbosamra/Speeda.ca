@@ -138,7 +138,53 @@ class ServiceProvider extends Model implements HasMedia
         'endorsement_count',
         'first_review_received_email_sent_at',
         'fifth_review_received_email_sent_at',
+        'slug',
     ];
+
+    /**
+     * The /pro/{slug} link is set once, at creation, and never follows later
+     * name changes, so shared links keep working.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $provider) {
+            if (blank($provider->slug)) {
+                $provider->slug = static::uniqueSlug($provider->company_name ?: $provider->user?->name);
+            }
+        });
+
+        // Names with no Latin letters give no slug; the id is only known now.
+        static::created(function (self $provider) {
+            if ($provider->slug === null) {
+                $provider->slug = "provider-{$provider->id}";
+                $provider->saveQuietly();
+            }
+        });
+    }
+
+    /**
+     * A URL slug from the Latin part of the name (Arabic letters are dropped,
+     * not transliterated), suffixed -2, -3... until unique; null when nothing
+     * is left.
+     */
+    public static function uniqueSlug(?string $name, ?int $ignoreId = null): ?string
+    {
+        $base = Str::limit(Str::slug(preg_replace('/\p{Arabic}+/u', ' ', (string) $name)), 80, '');
+        $base = rtrim($base, '-');
+        if ($base === '') {
+            return null;
+        }
+
+        $slug = $base;
+        $i = 2;
+        while (static::where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . $i++;
+        }
+
+        return $slug;
+    }
 
     /**
      * The attributes that should be cast.
@@ -806,7 +852,7 @@ class ServiceProvider extends Model implements HasMedia
     {
         return __('service_provider.whatsapp_message', [
             'business' => $this->localized_company_name ?: ($this->company_name ?: ($this->user?->name ?: config('app.name'))),
-            'url' => route('service-providers.show', $this->id),
+            'url' => route('service-providers.show', $this),
         ]);
     }
 

@@ -14,7 +14,7 @@
                     </a>
                     {{-- Guarded: an orphaned review (provider removed) used to 500 here. --}}
                     @if($review->serviceProvider)
-                        <a href="{{ route('service-providers.show', $review->serviceProvider->id) }}"
+                        <a href="{{ route('service-providers.show', $review->serviceProvider) }}"
                             class="btn btn-outline-primary rounded-pill px-3" target="_blank" rel="noopener">
                             <i class="fas fa-user me-2"></i>View Provider
                         </a>

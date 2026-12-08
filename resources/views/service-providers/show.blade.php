@@ -761,7 +761,7 @@
                                                     </small>
                                                 </div>
                                                 <div class="d-flex gap-2">
-                                                    <a href="{{ route('service-providers.show', $serviceProvider->id) }}"
+                                                    <a href="{{ route('service-providers.show', $serviceProvider) }}"
                                                         class="btn btn-outline-secondary btn-lg px-4"
                                                         style="border-radius: 12px;">
                                                         <i class="fas fa-times-circle me-2"></i>{{ __('general.cancel') }}
@@ -1171,7 +1171,7 @@
                                             @endif
                                         </div>
 
-                                        <a href="{{ route('service-providers.show', $similar->id) }}"
+                                        <a href="{{ route('service-providers.show', $similar) }}"
                                             class="btn btn-outline-primary btn-sm rounded-pill w-100"
                                             style="transition: var(--transition);"
                                             onmouseover="this.style.transform='translateY(-2px)'"

@@ -168,7 +168,7 @@ class OfferTrackingService
     {
         return match ($offer->effectiveCta()) {
             Offer::CTA_WHATSAPP => $this->whatsappUrl($offer),
-            default => route('service-providers.show', $offer->service_provider_id),
+            default => route('service-providers.show', $offer->serviceProvider),
         };
     }
 }

@@ -255,7 +255,7 @@
                                             @endif
                                         </span>
                                         <div class="pam-provider-copy">
-                                            <a href="{{ route('service-providers.show', $p->id) }}" target="_blank" rel="noopener">{{ $name }}</a>
+                                            <a href="{{ route('service-providers.show', $p->slug) }}" target="_blank" rel="noopener">{{ $name }}</a>
                                             <span>ID {{ $p->id }} · {{ $category }} · {{ $location }}</span>
                                             <small>{{ $p->owner_email ?: 'No owner email' }}</small>
                                         </div>
@@ -346,7 +346,7 @@
                                             <i class="fas fa-chart-line"></i>
                                             <span>Timeline</span>
                                         </a>
-                                        <a href="{{ route('service-providers.show', $p->id) }}" class="pam-icon-action" target="_blank" rel="noopener" title="View public profile">
+                                        <a href="{{ route('service-providers.show', $p->slug) }}" class="pam-icon-action" target="_blank" rel="noopener" title="View public profile">
                                             <i class="fas fa-arrow-up-right-from-square"></i>
                                             <span>Public</span>
                                         </a>

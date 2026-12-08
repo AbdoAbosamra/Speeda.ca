@@ -82,7 +82,7 @@ class MobileResponsiveTest extends DuskTestCase
             $serviceProvider = ServiceProvider::factory()->create();
 
             $browser->resize(375, 667) // Mobile size
-                   ->visit("/service-providers/{$serviceProvider->id}")
+                   ->visit("/pro/{$serviceProvider->slug}")
 
                    // Test swipe gestures (if implemented)
                    ->assertVisible('.image-gallery')
@@ -168,7 +168,7 @@ class MobileResponsiveTest extends DuskTestCase
             ]);
 
             $browser->resize(375, 667)
-                   ->visit("/service-providers/{$serviceProvider->id}")
+                   ->visit("/pro/{$serviceProvider->slug}")
 
                    // Profile should be mobile-optimized
                    ->assertVisible('.mobile-profile')
@@ -309,7 +309,7 @@ class MobileResponsiveTest extends DuskTestCase
                    ->assertVisible('.quick-actions')
 
                    // Pinch to zoom (on images)
-                   ->visit("/service-providers/" . ServiceProvider::first()->id)
+                   ->visit("/pro/" . ServiceProvider::first()->slug)
                    ->pinchZoom('.profile-image', 1.5)
                    ->assertScript('document.querySelector(".profile-image").style.transform.includes("scale")');
         });
@@ -371,7 +371,7 @@ class MobileResponsiveTest extends DuskTestCase
             ]);
 
             $browser->resize(375, 667)
-                   ->visit("/service-providers/{$serviceProvider->id}")
+                   ->visit("/pro/{$serviceProvider->slug}")
 
                    // Should load mobile-optimized images
                    ->assertPresent('img[srcset*="mobile"], img[src*="mobile"], img[loading="lazy"]')
@@ -413,7 +413,7 @@ class MobileResponsiveTest extends DuskTestCase
             $serviceProvider = ServiceProvider::factory()->create();
 
             $browser->resize(375, 667)
-                   ->visit("/service-providers/{$serviceProvider->id}")
+                   ->visit("/pro/{$serviceProvider->slug}")
 
                    // Native share API (if supported)
                    ->click('.share-btn')

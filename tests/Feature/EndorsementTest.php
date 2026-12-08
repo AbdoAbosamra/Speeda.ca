@@ -39,7 +39,7 @@ class EndorsementTest extends TestCase
     private function endorse(User $user, ServiceProvider $provider)
     {
         return $this->actingAs($user)
-            ->from(route('service-providers.show', $provider->id))
+            ->from(route('service-providers.show', $provider))
             ->post(route('endorsements.toggle', $provider));
     }
 

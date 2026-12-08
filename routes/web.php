@@ -99,10 +99,18 @@ Route::get('/offers/{slug}/whatsapp', [OfferController::class, 'go'])
 Route::get('/service-providers', [ServiceProviderController::class, 'index'])
     ->name('service-providers.index');
 
-// Public profile view
-Route::get('/service-providers/{serviceProvider}', [ServiceProviderController::class, 'show'])
-    ->whereNumber('serviceProvider')
+// Public profile view: short link built from the name (spec 2.4)
+Route::get('/pro/{serviceProvider:slug}', [ServiceProviderController::class, 'show'])
+    ->where('serviceProvider', '[a-z0-9-]+')
     ->name('service-providers.show');
+
+// Old numeric profile links: 301 to the short link, query string kept.
+Route::get('/service-providers/{id}', function (\Illuminate\Http\Request $request, int $id) {
+    $url = route('service-providers.show', \App\Models\ServiceProvider::findOrFail($id));
+    $query = $request->server('QUERY_STRING'); // raw: getQueryString() would reorder it
+
+    return redirect()->to($query ? "{$url}?{$query}" : $url, 301);
+})->whereNumber('id')->name('service-providers.legacy');
 
 // Track contact reveal (no auth required, uses session)
 Route::post('/service-providers/{serviceProvider}/reveal-contact', [ServiceProviderController::class, 'revealContact'])
@@ -152,7 +160,7 @@ Route::middleware(['auth'])->prefix('service-providers')->group(function () {
     })->name('service-providers.profile');
 
     // Edit profile (legacy - redirects to show)
-    Route::get('/{serviceProvider}/edit', function ($serviceProvider) {
+    Route::get('/{serviceProvider}/edit', function (\App\Models\ServiceProvider $serviceProvider) {
         return redirect()->route('service-providers.show', $serviceProvider);
     })->name('service-providers.edit');
 

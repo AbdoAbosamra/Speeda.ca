@@ -106,7 +106,7 @@ class SystemAuditTest extends TestCase
         $this->actingAs($this->serviceProviderUser);
 
         // Visit own profile
-        $response = $this->get("/service-providers/{$this->serviceProvider->id}");
+        $response = $this->get("/pro/{$this->serviceProvider->slug}");
 
         $response->assertStatus(200);
 
@@ -129,7 +129,7 @@ class SystemAuditTest extends TestCase
         $this->actingAs($this->clientUser);
 
         // Visit provider profile
-        $response = $this->get("/service-providers/{$this->serviceProvider->id}");
+        $response = $this->get("/pro/{$this->serviceProvider->slug}");
 
         $response->assertStatus(200);
 
@@ -343,7 +343,7 @@ class SystemAuditTest extends TestCase
             'role' => 'service_provider', // Login form now requires a role selection
         ]);
 
-        $response->assertRedirect(route('service-providers.show', $this->serviceProvider->id));
+        $response->assertRedirect(route('service-providers.show', $this->serviceProvider));
         $this->report("Email login: ✅ CORRECT\n");
         // Logout before next test
         $this->post('/logout');
@@ -358,7 +358,7 @@ class SystemAuditTest extends TestCase
             'role' => 'service_provider', // Login form now requires a role selection
         ]);
 
-        $response->assertRedirect(route('service-providers.show', $this->serviceProvider->id));
+        $response->assertRedirect(route('service-providers.show', $this->serviceProvider));
         $this->report("Phone login: ✅ CORRECT\n");
         // Logout before next test
         $this->post('/logout');
@@ -396,7 +396,7 @@ class SystemAuditTest extends TestCase
         $response->assertSee('Profile');
         $this->report("Profile link in navigation: ✅ CORRECT\n");
         // Click profile link
-        $response = $this->get('/service-providers/'.$this->serviceProvider->id);
+        $response = $this->get('/pro/'.$this->serviceProvider->slug);
         $response->assertStatus(200);
 
         // Verify we're on the correct profile
@@ -421,7 +421,7 @@ class SystemAuditTest extends TestCase
             '/register' => 200,
             '/dashboard' => 302, // Redirects to login if not authenticated
             '/service-providers' => 200,
-            "/service-providers/{$this->serviceProvider->id}" => 200,
+            "/pro/{$this->serviceProvider->slug}" => 200,
         ];
 
         foreach ($routes as $route => $expectedStatus) {

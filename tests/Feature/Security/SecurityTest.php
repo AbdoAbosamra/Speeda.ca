@@ -85,7 +85,7 @@ class SecurityTest extends TestCase
 
         // Provider 1 should be able to access their own profile
         $this->actingAs($provider1);
-        $response = $this->get("/service-providers/{$serviceProvider1->id}");
+        $response = $this->get("/pro/{$serviceProvider1->slug}");
         $response->assertStatus(200);
 
         // Provider 1 should NOT be able to update provider 2's profile

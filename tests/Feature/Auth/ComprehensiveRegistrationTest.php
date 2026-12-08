@@ -108,7 +108,7 @@ class ComprehensiveRegistrationTest extends TestCase
 
         $user = User::where('email', 'mike@example.com')->first();
         $this->assertNotNull($user);
-        $response->assertRedirect(route('service-providers.show', $user->serviceProvider->id));
+        $response->assertRedirect(route('service-providers.show', $user->serviceProvider));
 
         $this->assertDatabaseHas('users', [
             'email' => 'mike@example.com',

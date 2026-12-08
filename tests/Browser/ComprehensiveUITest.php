@@ -206,7 +206,7 @@ class ComprehensiveUITest extends DuskTestCase
 
             $browser->loginAs($user)
                    ->visit('/service-providers/profile')
-                   ->waitForLocation("/service-providers/{$serviceProvider->id}")
+                   ->waitForLocation("/pro/{$serviceProvider->slug}")
 
                    // Should see profile information
                    ->assertSee($serviceProvider->business_name)
@@ -217,7 +217,7 @@ class ComprehensiveUITest extends DuskTestCase
 
                    // Test contact information reveal (if not owner)
                    ->logout()
-                   ->visit("/service-providers/{$serviceProvider->id}")
+                   ->visit("/pro/{$serviceProvider->slug}")
                    ->assertSee('Reveal Contact Info')
                    ->click('.reveal-contact-btn')
                    ->waitFor('.contact-info')
@@ -265,7 +265,7 @@ class ComprehensiveUITest extends DuskTestCase
                 'whatsapp_number' => '+15145551234'
             ]);
 
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertSee('WhatsApp')
                    ->click('.whatsapp-btn')
                    ->pause(1000); // Allow WhatsApp link to process
@@ -376,7 +376,7 @@ class ComprehensiveUITest extends DuskTestCase
                 'instagram_url' => 'https://instagram.com/test'
             ]);
 
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertVisible('.social-media-links')
                    ->assertAttribute('.facebook-link', 'href', 'https://facebook.com/test')
                    ->assertAttribute('.instagram-link', 'href', 'https://instagram.com/test');
@@ -393,7 +393,7 @@ class ComprehensiveUITest extends DuskTestCase
             ]);
 
             // Visit as guest
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertSee('Reveal Contact Info')
                    ->assertDontSee('+15145551234')
 
@@ -413,7 +413,7 @@ class ComprehensiveUITest extends DuskTestCase
             $category = Category::factory()->create(['name_en' => 'Auto Services']);
             $serviceProvider = ServiceProvider::factory()->create(['category_id' => $category->id]);
 
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertVisible('.breadcrumb')
                    ->assertSee('Home')
                    ->assertSee('Service Providers')
@@ -489,7 +489,7 @@ class ComprehensiveUITest extends DuskTestCase
                 'gallery_images' => json_encode(['img1.jpg', 'img2.jpg', 'img3.jpg'])
             ]);
 
-            $browser->visit("/service-providers/{$serviceProvider->id}")
+            $browser->visit("/pro/{$serviceProvider->slug}")
                    ->assertVisible('.profile-image')
                    ->assertVisible('.gallery-images')
 

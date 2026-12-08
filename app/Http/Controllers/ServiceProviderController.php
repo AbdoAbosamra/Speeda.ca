@@ -567,7 +567,7 @@ class ServiceProviderController extends Controller
                 return redirect()->route('provider.offers.create')->with('success', __('service_provider.profile_updated_successfully'));
             }
 
-            return redirect()->route('service-providers.show', $serviceProvider->id)
+            return redirect()->route('service-providers.show', $serviceProvider)
                 ->with('success', __('service_provider.profile_updated_successfully'));
 
         } catch (\Exception $e) {
@@ -672,7 +672,7 @@ class ServiceProviderController extends Controller
         try {
             if (!auth()->check() || auth()->id() !== $serviceProvider->user_id) {
                 ErrorHelper::flashNotification(__('service_provider.unauthorized_access'), 'error');
-                return redirect()->route('service-providers.show', $serviceProvider->id);
+                return redirect()->route('service-providers.show', $serviceProvider);
             }
 
             $media = $this->resolveGalleryMedia($serviceProvider, $mediaId);
@@ -683,7 +683,7 @@ class ServiceProviderController extends Controller
             ErrorHelper::flashNotification(__('service_provider.gallery_image_deleted'), 'success');
 
             return redirect()
-                ->route('service-providers.show', $serviceProvider->id)
+                ->route('service-providers.show', $serviceProvider)
                 ->with('success', __('service_provider.gallery_image_deleted'));
         } catch (\Exception $e) {
             Log::error('Gallery image delete failed', [
@@ -696,7 +696,7 @@ class ServiceProviderController extends Controller
             $error = ErrorHelper::handle($e, __('service_provider.gallery_upload_failed'));
             ErrorHelper::flashNotification($error['message'], $error['type']);
 
-            return redirect()->route('service-providers.show', $serviceProvider->id);
+            return redirect()->route('service-providers.show', $serviceProvider);
         }
     }
 
@@ -705,7 +705,7 @@ class ServiceProviderController extends Controller
         try {
             if (!auth()->check() || auth()->id() !== $serviceProvider->user_id) {
                 ErrorHelper::flashNotification(__('service_provider.unauthorized_access'), 'error');
-                return redirect()->route('service-providers.show', $serviceProvider->id);
+                return redirect()->route('service-providers.show', $serviceProvider);
             }
 
             $request->validate([
@@ -725,7 +725,7 @@ class ServiceProviderController extends Controller
             ErrorHelper::flashNotification(__('service_provider.gallery_image_replaced'), 'success');
 
             return redirect()
-                ->route('service-providers.show', $serviceProvider->id)
+                ->route('service-providers.show', $serviceProvider)
                 ->with('success', __('service_provider.gallery_image_replaced'));
         } catch (\Exception $e) {
             Log::error('Gallery image replace failed', [
@@ -738,7 +738,7 @@ class ServiceProviderController extends Controller
             $error = ErrorHelper::handle($e, __('service_provider.gallery_upload_failed'));
             ErrorHelper::flashNotification($error['message'], $error['type']);
 
-            return redirect()->route('service-providers.show', $serviceProvider->id);
+            return redirect()->route('service-providers.show', $serviceProvider);
         }
     }
 

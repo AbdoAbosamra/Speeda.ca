@@ -71,7 +71,7 @@ class AdminEmailJourneyController extends Controller
             abort(404, 'No active provider found for preview.');
         }
 
-        $dashboardUrl = route('service-providers.show', $provider->id);
+        $dashboardUrl = route('service-providers.show', $provider);
 
         $view = match ($type) {
             'welcome'       => 'emails.provider.welcome',

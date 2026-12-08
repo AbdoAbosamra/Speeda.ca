@@ -216,7 +216,7 @@ class AuthService
         if ($user->role === 'service_provider') {
             $serviceProvider = ServiceProvider::where('user_id', $user->id)->first();
             if ($serviceProvider) {
-                return route('service-providers.show', $serviceProvider->id);
+                return route('service-providers.show', $serviceProvider);
             }
             return route('dashboard');
         }

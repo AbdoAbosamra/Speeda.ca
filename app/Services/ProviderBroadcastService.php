@@ -143,7 +143,7 @@ class ProviderBroadcastService
     public function dashboardUrl(?ServiceProvider $provider = null): string
     {
         if ($provider) {
-            return route('service-providers.show', $provider->id);
+            return route('service-providers.show', $provider);
         }
 
         return route('home');

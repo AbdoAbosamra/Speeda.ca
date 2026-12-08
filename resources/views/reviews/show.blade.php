@@ -8,7 +8,7 @@
                 <p class="text-muted mb-0">{{ $review->client->name ?? __('reviews.anonymous') }}</p>
             </div>
 
-            <a href="{{ route('service-providers.show', $review->serviceProvider->id) }}" class="btn btn-outline-secondary rounded-pill">
+            <a href="{{ route('service-providers.show', $review->serviceProvider) }}" class="btn btn-outline-secondary rounded-pill">
                 <i class="fas fa-arrow-left me-2"></i>{{ __('general.back') }}
             </a>
         </div>

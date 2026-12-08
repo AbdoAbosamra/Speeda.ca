@@ -193,6 +193,8 @@ class VisitorTrackingService
             $path === 'login' => 'Login Page',
             $path === 'csrf-token' => 'Form Security Check',
             $path === 'admin/visitors/live-count' => 'Admin Live Visitors Counter',
+            Str::startsWith($path, 'pro/') => $this->providerName(ServiceProvider::with('user')->where('slug', Str::after($path, 'pro/'))->first()),
+            // Old numeric links, kept so earlier visitor rows still get names.
             Str::startsWith($path, 'service-providers/') => $this->serviceProviderPageName($path),
             Str::startsWith($path, 'blogs/') => $this->blogPostPageName($path),
             Str::startsWith($path, 'categories/') => $this->categoryPageName($path),
@@ -203,10 +205,12 @@ class VisitorTrackingService
     private function serviceProviderPageName(string $path): string
     {
         $id = (int) Str::after($path, 'service-providers/');
-        $provider = $id > 0
-            ? ServiceProvider::with('user')->find($id)
-            : null;
 
+        return $this->providerName($id > 0 ? ServiceProvider::with('user')->find($id) : null);
+    }
+
+    private function providerName(?ServiceProvider $provider): string
+    {
         if ($provider) {
             $name = $provider->localized_company_name ?: $provider->user?->name;
 

@@ -129,7 +129,7 @@
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="breadcrumb breadcrumb-custom mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}"><i class="fas fa-home me-1"></i>{{ __('general.home') }}</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('service-providers.show', $serviceProvider->id) }}"><i class="fas fa-user me-1"></i>{{ __('service_provider.my_profile') }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('service-providers.show', $serviceProvider) }}"><i class="fas fa-user me-1"></i>{{ __('service_provider.my_profile') }}</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ __('service_provider.analytics_dashboard') }}</li>
             </ol>
         </nav>
@@ -148,7 +148,7 @@
                 <a href="{{ route('service-providers.analytics.export-pdf') }}" class="btn btn-outline-danger rounded-pill px-3">
                     <i class="fas fa-file-pdf me-2"></i>{{ __('service_provider.export_pdf') }}
                 </a>
-                <a href="{{ route('service-providers.show', $serviceProvider->id) }}" class="btn btn-outline-secondary rounded-pill px-3">
+                <a href="{{ route('service-providers.show', $serviceProvider) }}" class="btn btn-outline-secondary rounded-pill px-3">
                     <i class="fas fa-arrow-left me-2"></i>{{ __('service_provider.back_to_profile') }}
                 </a>
             </div>
@@ -235,7 +235,7 @@
 
         {{-- Back Button --}}
         <div class="text-center mt-3 mb-5">
-            <a href="{{ route('service-providers.show', $serviceProvider->id) }}" class="btn btn-outline-secondary rounded-pill px-4">
+            <a href="{{ route('service-providers.show', $serviceProvider) }}" class="btn btn-outline-secondary rounded-pill px-4">
                 <i class="fas fa-arrow-left me-2"></i>{{ __('service_provider.back_to_profile') }}
             </a>
         </div>

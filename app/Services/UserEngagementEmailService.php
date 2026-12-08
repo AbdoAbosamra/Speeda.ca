@@ -193,7 +193,7 @@ class UserEngagementEmailService
 
         DB::afterCommit(function () use ($provider, $providerEmail, $receivedCount) {
             try {
-                $profileUrl = route('service-providers.show', $provider->id) . '#reviews';
+                $profileUrl = route('service-providers.show', $provider) . '#reviews';
 
                 $mailable = $receivedCount >= 5
                     ? new FifthReviewReceivedEmail($provider, $profileUrl)

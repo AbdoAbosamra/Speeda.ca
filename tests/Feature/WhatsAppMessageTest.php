@@ -57,7 +57,7 @@ class WhatsAppMessageTest extends TestCase
     #[Test]
     public function test_service_provider_page_loads_with_whatsapp_button()
     {
-        $response = $this->get(route('service-providers.show', $this->serviceProvider->id));
+        $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
         $response->assertSee('Contact via WhatsApp');
@@ -67,7 +67,7 @@ class WhatsAppMessageTest extends TestCase
     #[Test]
     public function test_whatsapp_message_contains_business_name()
     {
-        $response = $this->get(route('service-providers.show', $this->serviceProvider->id));
+        $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
         $response->assertSee($this->serviceProvider->company_name);
@@ -76,7 +76,7 @@ class WhatsAppMessageTest extends TestCase
         $url = $this->serviceProvider->fresh()->whatsappContactUrl();
         $text = rawurldecode(substr($url, strpos($url, '?text=') + 6));
         $this->assertStringContainsString($this->serviceProvider->company_name, $text);
-        $this->assertStringContainsString(route('service-providers.show', $this->serviceProvider->id), $text);
+        $this->assertStringContainsString(route('service-providers.show', $this->serviceProvider), $text);
         $response->assertSee(e($url), false);
     }
 
@@ -93,7 +93,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => '+16138649118',
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
         // Check that phone number is present in some form
@@ -112,7 +112,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => null, // No WhatsApp number
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
         // Should fallback to phone
@@ -144,7 +144,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => '+16138649118',
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
 
@@ -167,7 +167,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => '+16138649118',
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
 
@@ -187,7 +187,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => '+1 (613) 864-9118', // Contains spaces and parens
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
         // The page should load without errors
@@ -199,7 +199,7 @@ class WhatsAppMessageTest extends TestCase
     {
         app()->setLocale('en');
 
-        $response = $this->get(route('service-providers.show', $this->serviceProvider->id));
+        $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
         $response->assertSee(rawurlencode('I found your profile on SPEEDA'), false);
@@ -233,7 +233,7 @@ class WhatsAppMessageTest extends TestCase
         ]);
 
         foreach ($providers as $provider) {
-            $response = $this->get(route('service-providers.show', $provider->id));
+            $response = $this->get(route('service-providers.show', $provider));
 
             $response->assertStatus(200);
             $response->assertSee('revealContactInfo');
@@ -249,7 +249,7 @@ class WhatsAppMessageTest extends TestCase
     #[Test]
     public function test_whatsapp_button_reveals_contact_info()
     {
-        $response = $this->get(route('service-providers.show', $this->serviceProvider->id));
+        $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
 
@@ -272,7 +272,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => null,
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
         // Should handle Egyptian format correctly
@@ -282,7 +282,7 @@ class WhatsAppMessageTest extends TestCase
     #[Test]
     public function test_whatsapp_error_handling_when_translations_missing()
     {
-        $response = $this->get(route('service-providers.show', $this->serviceProvider->id));
+        $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
         // The link works without JavaScript: the URL is built on the server.

@@ -269,7 +269,7 @@
                         </button>
                     </form>
 
-                    <a href="{{ route('service-providers.show', $provider->id) }}" class="pad-btn pad-btn-ghost" target="_blank" rel="noopener">
+                    <a href="{{ route('service-providers.show', $provider) }}" class="pad-btn pad-btn-ghost" target="_blank" rel="noopener">
                         <i class="fas fa-arrow-up-right-from-square"></i> Public Profile
                     </a>
                     <a href="{{ route('admin.provider_activity_monitor.index') }}" class="pad-btn pad-btn-ghost">

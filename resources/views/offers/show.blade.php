@@ -5,7 +5,7 @@
 
 @push('json-ld')
     <script type="application/ld+json">{!! \App\Support\SafeJsonLd::encode([
-        '@context' => 'https://schema.org',
+        '@@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => __('offers.breadcrumb_home'), 'item' => route('home')],

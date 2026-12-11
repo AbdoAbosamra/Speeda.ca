@@ -107,7 +107,7 @@ class SeoMetaTest extends TestCase
             ->assertSee('hreflang="ar" href="' . route('offers.show', $offer->slug) . '?lang=ar"', false)
             ->assertSee('hreflang="x-default"', false)
             ->assertSee('<meta property="og:image" content="' . asset('images/og-home.jpg') . '"', false)
-            ->assertSee('"@type":"BreadcrumbList"', false);
+            ->assertSee('{"@context":"https://schema.org","@type":"BreadcrumbList"', false);
 
         $this->assertFileExists(public_path('images/og-home.jpg'));
     }
@@ -132,7 +132,7 @@ class SeoMetaTest extends TestCase
         $this->get(route('service-providers.show', $provider))
             ->assertOk()
             ->assertSee('<meta name="description" content="' . e(__('seo.provider_default_description', ['name' => 'Maple Plumbing'])) . '"', false)
-            ->assertSee('"@type":"LocalBusiness"', false)
+            ->assertSee('{"@context":"https://schema.org","@type":"LocalBusiness"', false)
             ->assertDontSee('og:image" content="/', false);
     }
 }

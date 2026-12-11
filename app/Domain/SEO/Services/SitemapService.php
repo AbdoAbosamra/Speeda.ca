@@ -4,6 +4,7 @@ namespace App\Domain\SEO\Services;
 
 use App\Models\Category;
 use App\Models\CategorySeoSetting;
+use App\Models\CommunityRequest;
 use App\Models\Location;
 use App\Support\ListingUrl;
 use App\Support\MergedCategoryFilters;
@@ -61,6 +62,7 @@ class SitemapService
                 ['name' => 'service-providers.index', 'priority' => 0.9, 'freq' => Url::CHANGE_FREQUENCY_DAILY],
                 ['name' => 'blogs.index', 'priority' => 0.8, 'freq' => Url::CHANGE_FREQUENCY_DAILY],
                 ['name' => 'offers.index', 'priority' => 0.8, 'freq' => Url::CHANGE_FREQUENCY_DAILY],
+                ['name' => 'requests.index', 'priority' => 0.8, 'freq' => Url::CHANGE_FREQUENCY_DAILY],
                 ['name' => 'about-us', 'priority' => 0.7, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY],
                 ['name' => 'help-center', 'priority' => 0.6, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY],
                 ['name' => 'legal-affairs', 'priority' => 0.5, 'freq' => Url::CHANGE_FREQUENCY_MONTHLY],
@@ -182,6 +184,18 @@ class SitemapService
                         $locales,
                         $offer->updated_at
                     ));
+                    $urlCount++;
+                }
+            });
+
+            // 7. Community requests worth a Google result. One URL each, no
+            // alternates: a request exists only in the language it was written in.
+            CommunityRequest::indexable()->withMax('publicReplies', 'updated_at')->chunk(100, function ($requests) use ($sitemap, &$urlCount) {
+                foreach ($requests as $request) {
+                    $sitemap->add(Url::create(route('requests.show', $request))
+                        ->setPriority(0.6)
+                        ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
+                        ->setLastModificationDate(\Illuminate\Support\Carbon::parse($request->public_replies_max_updated_at)));
                     $urlCount++;
                 }
             });

@@ -459,6 +459,7 @@ class ServiceProviderController extends Controller
                 'message' => 'Contact revealed',
                 'whatsapp_url' => $serviceProvider->whatsappContactUrl(),
                 'whatsapp_display' => $serviceProvider->whatsappDisplay(),
+                'tel_url' => ($tel = \App\Support\WhatsApp::digits($serviceProvider->phone)) ? "tel:+{$tel}" : null,
             ]);
         }
 

@@ -12,8 +12,10 @@ use App\Services\CommunityRequestService;
 use App\Services\EmailCodeService;
 use App\Services\LocationCacheService;
 use App\Support\SignupLocations;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
 /**
@@ -30,6 +32,115 @@ class CommunityRequestController extends Controller
         private EmailCodeService $codes,
         private SeoMetaService $seo,
     ) {
+    }
+
+    private const PER_PAGE = 18;
+
+    /* ==================== Reading ==================== */
+
+    public function index(Request $request): View
+    {
+        $filters = array_filter([
+            'category' => $request->integer('category') ?: null,
+            'location' => $request->integer('location') ?: null,
+        ]);
+        $filtered = fn (Builder $query) => $query
+            ->when($filters['category'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
+            ->when($filters['location'] ?? null, fn ($q, $id) => $q->where('location_id', $id));
+
+        $requests = $filtered(CommunityRequest::visible())
+            ->with(['category', 'location'])
+            ->withCount('publicReplies')
+            ->orderByRaw("CASE WHEN status = 'approved' THEN 0 ELSE 1 END")
+            ->latest('id')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        // A thin page (few real answers) is for people, not for Google.
+        $thin = $requests->isEmpty() || ($filters && $filtered(CommunityRequest::indexable())->count() < 5);
+        $page = $requests->currentPage();
+
+        $this->seo->applyPage(
+            __('requests.meta_title'),
+            __('requests.meta_description'),
+            route('requests.index', $filters + ($page > 1 ? ['page' => $page] : [])),
+            null,
+            $thin ? 'noindex, follow' : 'index, follow',
+        );
+
+        // Only choices that lead somewhere.
+        $used = CommunityRequest::visible()->get(['category_id', 'location_id']);
+
+        return view('requests.index', [
+            'requests' => $requests,
+            'filters' => $filters,
+            'categories' => Category::whereIn('id', $used->pluck('category_id')->unique())->get()->sortBy->localized_name,
+            'cities' => Location::whereIn('id', $used->pluck('location_id')->unique())->get()->sortBy->localized_name,
+        ]);
+    }
+
+    public function show(Request $request, string $key): View|RedirectResponse
+    {
+        $item = CommunityRequest::withTrashed()->with(['category', 'location'])->findOrFail((int) $key);
+
+        abort_if($item->trashed(), 410);
+        abort_unless($item->isPublic(), 404);
+        // Closed long ago and nobody answered: gone for good.
+        abort_unless(CommunityRequest::visible()->whereKey($item->id)->exists(), 410);
+
+        if ($key !== $item->getRouteKey()) {
+            $query = $request->server('QUERY_STRING');
+
+            return redirect()->to(route('requests.show', $item) . ($query ? "?{$query}" : ''), 301);
+        }
+
+        $replies = $item->publicReplies()
+            ->with(['serviceProvider' => fn ($q) => $q->with(['user', 'category', 'location'])->withCount('activeReviews')])
+            ->oldest('id')
+            ->get();
+        $indexable = CommunityRequest::indexable()->whereKey($item->id)->exists();
+
+        $this->seo->applyPage(
+            $item->excerpt(60) . ' · ' . $item->heading(),
+            $item->excerpt(150) . ' ' . trans_choice('requests.replies_count', $replies->count(), ['count' => $replies->count()]),
+            route('requests.show', $item),
+            null,
+            $indexable ? 'index, follow' : 'noindex, follow',
+            // One language only: a translated menu is not a translated page.
+            false,
+        );
+
+        $provider = $request->user()?->serviceProvider;
+
+        return view('requests.show', [
+            'item' => $item,
+            'replies' => $replies,
+            'indexable' => $indexable,
+            'htmlLang' => $item->locale,
+            'suggested' => $this->requests->suggestedProviders($item, $replies->pluck('service_provider_id')->all()),
+            'listingUrl' => $this->requests->listingUrl($item),
+            'ownerUrl' => $item->user_id && $item->user_id === $request->user()?->id ? $this->requests->ownerUrl($item) : null,
+            'canReply' => $provider?->is_active && $item->isOpen() && $item->user_id !== $provider->user_id,
+            'ownReply' => $provider ? $item->replies()->withTrashed()->where('service_provider_id', $provider->id)->first() : null,
+        ]);
+    }
+
+    /** The customer's own page: signed link from an email, no login. */
+    public function owner(CommunityRequest $communityRequest): View
+    {
+        $this->seo->applyPage(__('requests.owner_title'), null, route('requests.index'), null, 'noindex, nofollow', false);
+
+        return view('requests.owner', [
+            'item' => $communityRequest->load(['category', 'location'])->loadCount('publicReplies'),
+            'closeUrl' => URL::temporarySignedRoute('requests.close', now()->addDays(30), $communityRequest),
+        ]);
+    }
+
+    public function close(CommunityRequest $communityRequest): RedirectResponse
+    {
+        $this->requests->close($communityRequest);
+
+        return redirect()->to($this->requests->ownerUrl($communityRequest))->with('success', __('requests.owner_close_done'));
     }
 
     /* ==================== Posting ==================== */

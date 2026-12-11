@@ -12,6 +12,7 @@
                 <ul class="footer-links">
                     <li><a href="{{ route('about-us') }}">{{ __('home.about_us') }}</a></li>
                     <li><a href="{{ route('service-providers.index') }}">{{ __('service_provider.browse_providers') }}</a></li>
+                    <li><a href="{{ route('requests.index') }}">{{ __('requests.page_title') }}</a></li>
                     <li><a href="{{ route('blogs.index') }}">{{ __('blog.blog') }}</a></li>
                     <li><a href="{{ route('help-center') }}">{{ __('home.help_center') }}</a></li>
                 </ul>

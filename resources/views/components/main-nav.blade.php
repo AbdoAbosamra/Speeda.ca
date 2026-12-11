@@ -275,6 +275,9 @@
                 <a class="sp-link" href="{{ route('offers.index') }}" role="menuitem" @if(request()->routeIs('offers.*')) aria-current="page" @endif>
                     <i class="fas fa-tag" aria-hidden="true"></i> {{ __('offers.nav_offers') }}
                 </a>
+                <a class="sp-link" href="{{ route('requests.index') }}" role="menuitem" @if(request()->routeIs('requests.*')) aria-current="page" @endif>
+                    <i class="fas fa-comments" aria-hidden="true"></i> {{ __('requests.nav') }}
+                </a>
             </div>
 
             <div class="sp-actions">
@@ -355,6 +358,9 @@
                     </div>
 
                     @if($provider)
+                        <a href="{{ route('provider.requests.index') }}" class="sp-btn" @if(request()->routeIs('provider.requests.*')) aria-current="page" @endif>
+                            <i class="far fa-comments" aria-hidden="true"></i> {{ __('requests.for_you_title') }}
+                        </a>
                         <a href="{{ route('service-providers.show', $provider) }}" class="sp-btn sp-btn--primary text-white" @if(request()->url() === route('service-providers.show', $provider)) aria-current="page" @endif>
                             <i class="fas fa-id-card" aria-hidden="true"></i> {{ __('general.my_profile') }}
                         </a>

@@ -108,6 +108,22 @@ Route::controller(\App\Http\Controllers\CommunityRequestController::class)->pref
     Route::post('/verify', 'confirm')->middleware('throttle:community-code')->name('confirm');
     Route::post('/verify/resend', 'resend')->middleware('throttle:community-code')->name('resend');
     Route::get('/thanks', 'thanks')->name('thanks');
+
+    Route::get('/', 'index')->name('index');
+    Route::get('/{key}', 'show')->where('key', '[0-9]+(?:-[a-z0-9-]*)?')->name('show');
+
+    // The customer's own page, reached from emails without a login. Switching
+    // the language adds ?lang=, which must not break the signature.
+    Route::middleware(\Illuminate\Routing\Middleware\ValidateSignature::absolute('lang'))->group(function () {
+        Route::get('/{communityRequest}/manage', 'owner')->name('owner');
+        // Closing is a POST: mail programs open links on their own.
+        Route::post('/{communityRequest}/close', 'close')->name('close');
+    });
+});
+
+Route::middleware('auth')->controller(\App\Http\Controllers\ProviderRequestController::class)->group(function () {
+    Route::get('/my-requests', 'index')->name('provider.requests.index');
+    Route::post('/requests/{communityRequest}/reply', 'reply')->middleware('throttle:community-post')->name('requests.reply');
 });
 
 // ==================== SERVICE PROVIDERS - PUBLIC ====================

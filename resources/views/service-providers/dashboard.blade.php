@@ -145,6 +145,9 @@
                 </div>
             </div>
             <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ route('provider.requests.index') }}" class="btn btn-outline-primary rounded-pill px-3">
+                    <i class="far fa-comments me-1"></i>{{ __('requests.for_you_title') }}
+                </a>
                 <a href="{{ route('service-providers.analytics.export-pdf') }}" class="btn btn-outline-danger rounded-pill px-3">
                     <i class="fas fa-file-pdf me-2"></i>{{ __('service_provider.export_pdf') }}
                 </a>

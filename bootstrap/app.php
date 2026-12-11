@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // authenticity here, so CSRF has nothing to add.
         $middleware->validateCsrfTokens(except: [
             'email/unsubscribe/*',
+            'requests/unsubscribe/*',
         ]);
 
         $middleware->alias([

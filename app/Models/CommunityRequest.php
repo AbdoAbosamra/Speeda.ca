@@ -73,6 +73,7 @@ class CommunityRequest extends Model
     public static function forgetAdminCounts(): void
     {
         Cache::forget('admin_pending_requests');
+        Cache::forget('admin_pending_request_replies');
         Cache::forget('admin_dash_action_center');
     }
 

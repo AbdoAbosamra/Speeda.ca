@@ -813,6 +813,19 @@ class ServiceProvider extends Model implements HasMedia
      * ===================================================================== */
 
     /**
+     * Spoken languages as ar/en/fr (old rows hold full names like "Arabic").
+     *
+     * @return array<int, string>
+     */
+    public function languageCodes(): array
+    {
+        return array_values(array_unique(array_intersect(
+            array_map(fn ($l) => mb_substr(mb_strtolower((string) $l), 0, 2), $this->languages ?: []),
+            ['ar', 'en', 'fr'],
+        )));
+    }
+
+    /**
      * The number to chat on: the WhatsApp number, else the phone.
      */
     public function whatsappRawNumber(): ?string

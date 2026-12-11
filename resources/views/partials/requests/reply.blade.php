@@ -4,10 +4,6 @@
     $name = $provider->localized_company_name ?? $provider->user->name;
     $reviews = (int) $provider->active_reviews_count;
     $profile = route('service-providers.show', $provider);
-    // Old rows hold full names, newer ones codes.
-    $languages = collect($provider->languages ?: [])
-        ->map(fn ($l) => ['ar' => 'arabic', 'en' => 'english', 'fr' => 'french'][mb_substr(mb_strtolower((string) $l), 0, 2)] ?? null)
-        ->filter()->unique();
 @endphp
 <article class="cr-reply" id="reply-{{ $reply->id }}">
     <div class="cr-reply-head">
@@ -23,8 +19,8 @@
             </span>
             <div class="cr-chips">
                 <span class="cr-chip">{{ __('requests.badge_provider') }}</span>
-                @foreach($languages as $language)
-                    <span class="cr-chip cr-chip--lang">{{ __('service_provider.' . $language) }}</span>
+                @foreach($provider->languageCodes() as $code)
+                    <span class="cr-chip cr-chip--lang">{{ __('service_provider.' . ['ar' => 'arabic', 'en' => 'english', 'fr' => 'french'][$code]) }}</span>
                 @endforeach
             </div>
         </div>

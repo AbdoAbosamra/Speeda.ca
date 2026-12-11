@@ -15,6 +15,7 @@ use App\Support\SignupLocations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
@@ -141,6 +142,20 @@ class CommunityRequestController extends Controller
         $this->requests->close($communityRequest);
 
         return redirect()->to($this->requests->ownerUrl($communityRequest))->with('success', __('requests.owner_close_done'));
+    }
+
+    /**
+     * Guests' opt-out from request emails (accounts use email.unsubscribe).
+     * GET only shows the button: mail scanners open links on their own.
+     */
+    public function unsubscribe(Request $request, string $hash): View
+    {
+        if ($request->isMethod('post')) {
+            DB::table('community_email_suppressions')->insertOrIgnore(['email_hash' => $hash]);
+        }
+        $this->seo->applyPage(__('requests.unsubscribe_title'), null, route('requests.index'), null, 'noindex, nofollow', false);
+
+        return view('requests.unsubscribe', ['done' => $request->isMethod('post')]);
     }
 
     /* ==================== Posting ==================== */

@@ -19,7 +19,7 @@ final class ContactText
 
     public static function mask(string $text): string
     {
-        return preg_replace([self::EMAIL, self::PHONE], '•••', $text) ?? '';
+        return preg_replace([self::EMAIL, self::PHONE, self::LINK], '•••', $text) ?? '';
     }
 
     public static function containsContact(string $text): bool

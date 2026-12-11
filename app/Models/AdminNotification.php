@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class AdminNotification extends Model
@@ -92,6 +95,39 @@ class AdminNotification extends Model
         }
 
         return !$this->targetServiceProviders()->exists();
+    }
+
+    /**
+     * A bell notification for one provider only. Skipped (never broadcast)
+     * when per-provider targeting is unavailable, and never fails its caller.
+     *
+     * @param  callable(string $locale): array{0: string, 1: string}  $copy  title and message
+     */
+    public static function tell(?ServiceProvider $provider, User $admin, callable $copy): void
+    {
+        if (! $provider || ! self::supportsProviderTargeting()) {
+            return;
+        }
+
+        try {
+            $fields = [];
+            foreach (['ar', 'en', 'fr'] as $locale) {
+                [$fields['title_'.$locale], $fields['message_'.$locale]] = $copy($locale);
+            }
+
+            DB::transaction(function () use ($fields, $admin, $provider) {
+                $notification = self::create($fields + [
+                    'target_type' => 'provider_only',
+                    'created_by' => $admin->id,
+                    'expires_at' => now()->addDays(30),
+                ]);
+                $notification->targetServiceProviders()->sync([$provider->id]);
+            });
+
+            Cache::forget("nav_notifications_{$provider->user_id}");
+        } catch (\Throwable $e) {
+            Log::warning('Provider notification failed', ['provider_id' => $provider->id, 'error' => $e->getMessage()]);
+        }
     }
 
     /**

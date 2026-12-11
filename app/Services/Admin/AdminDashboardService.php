@@ -3,6 +3,8 @@
 namespace App\Services\Admin;
 
 use App\Models\Comment;
+use App\Models\CommunityRequest;
+use App\Models\CommunityRequestReply;
 use App\Models\Offer;
 use App\Models\OfferComment;
 use App\Models\OfferEvent;
@@ -91,6 +93,16 @@ class AdminDashboardService
                     'key' => 'pending_offers', 'label' => 'Provider offers awaiting approval',
                     'count' => $pendingOffers, 'route' => route('admin.offers.index', ['status' => Offer::STATUS_PENDING]),
                     'icon' => 'fa-tags', 'tone' => 'amber',
+                ],
+                [
+                    'key' => 'pending_requests', 'label' => 'Community requests awaiting approval',
+                    'count' => CommunityRequest::pending()->count(), 'route' => route('admin.requests.index'),
+                    'icon' => 'fa-hand', 'tone' => 'amber',
+                ],
+                [
+                    'key' => 'pending_request_replies', 'label' => 'Request replies awaiting approval',
+                    'count' => CommunityRequestReply::pending()->count(), 'route' => route('admin.requests.replies'),
+                    'icon' => 'fa-reply', 'tone' => 'amber',
                 ],
                 [
                     'key' => 'pending_reviews', 'label' => 'Reviews awaiting approval',

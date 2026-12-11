@@ -116,6 +116,7 @@ Route::controller(\App\Http\Controllers\CommunityRequestController::class)->pref
     // the language adds ?lang=, which must not break the signature.
     Route::middleware(\Illuminate\Routing\Middleware\ValidateSignature::absolute('lang'))->group(function () {
         Route::get('/{communityRequest}/manage', 'owner')->name('owner');
+        Route::match(['get', 'post'], '/unsubscribe/{hash}', 'unsubscribe')->where('hash', '[a-f0-9]{64}')->name('unsubscribe');
         // Closing is a POST: mail programs open links on their own.
         Route::post('/{communityRequest}/close', 'close')->name('close');
     });
@@ -474,6 +475,20 @@ Route::middleware(['auth', 'admin', 'admin.locale', 'throttle:120,1'])->prefix('
     Route::patch('/offers/{offer}/toggle', [App\Http\Controllers\Admin\AdminOfferController::class, 'toggle'])->name('offers.toggle');
     Route::patch('/offers/{offer}/feature', [App\Http\Controllers\Admin\AdminOfferController::class, 'feature'])->name('offers.feature');
     Route::delete('/offers/{offer}', [App\Http\Controllers\Admin\AdminOfferController::class, 'destroy'])->name('offers.destroy');
+
+    // Community requests (customers' requests, providers' replies, emails)
+    Route::controller(App\Http\Controllers\Admin\AdminCommunityRequestController::class)->prefix('requests')->name('requests.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/bulk', 'bulk')->name('bulk');
+        Route::get('/replies', 'replies')->name('replies');
+        Route::post('/replies/bulk', 'bulkReplies')->name('replies.bulk');
+        Route::patch('/replies/{reply}', 'decideReply')->name('replies.decide');
+        Route::delete('/replies/{reply}', 'destroyReply')->name('replies.destroy');
+        Route::get('/{communityRequest}', 'show')->name('show');
+        Route::patch('/{communityRequest}', 'decide')->name('decide');
+        Route::delete('/{communityRequest}', 'destroy')->name('destroy');
+        Route::post('/{communityRequest}/email', 'email')->name('email');
+    });
 
     // Notifications Management
     Route::post('/notifications/bulk', [App\Http\Controllers\Admin\AdminNotificationController::class, 'bulk'])->name('notifications.bulk');

@@ -61,7 +61,17 @@
         const { reveal, revealMode, revealSource } = button.dataset;
         window.gtag?.('event', (revealMode === 'call' ? 'call_click_from_' : 'whatsapp_click_from_') + revealSource);
         button.disabled = true;
-        await window.speedaReveal(reveal, { mode: revealMode, source: revealSource });
+        await window.speedaReveal(reveal, {
+            mode: revealMode, source: revealSource,
+            // A computer often has no phone app: show the number too.
+            onData: (data) => {
+                if (revealMode !== 'call' || !data.tel_url) return;
+                const number = document.createElement('bdi');
+                number.dir = 'ltr';
+                number.textContent = data.tel_url.replace('tel:', '');
+                button.replaceChildren(button.querySelector('i'), ' ', number);
+            },
+        });
         button.disabled = false;
     });
 </script>

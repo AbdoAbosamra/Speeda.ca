@@ -360,7 +360,7 @@
 
         @include('partials.requests.styles')
         <section class="home-section so-scope pb-0">
-            <div class="container">@include('partials.requests.cta', ['title' => __('requests.post_yours')])</div>
+            <div class="container">@include('partials.requests.cta')</div>
         </section>
 
         <!-- Toronto Expansion Card Section -->

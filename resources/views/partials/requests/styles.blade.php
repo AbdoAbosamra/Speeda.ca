@@ -9,6 +9,8 @@
     .cr-field .form-control, .cr-field .form-select { border-radius: 12px; padding: .75rem .9rem; border-color: #cbd5e1; }
     .cr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 575.98px) { .cr-row { grid-template-columns: 1fr; } }
+    /* dir="auto" reads an empty box as left-to-right: let the hint follow the page. */
+    .cr-field textarea:placeholder-shown { direction: inherit; }
     .cr-code { font-size: 1.9rem; font-weight: 800; letter-spacing: .45em; text-align: center; padding: .8rem !important; }
 
     .cr-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: cr; }

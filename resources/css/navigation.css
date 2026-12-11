@@ -782,6 +782,16 @@
         @media (max-width: 1200px) { .sp-nav__inner { gap: var(--space-6); } }
         @media (max-width: 992px) { .sp-user__name, .sp-user__email { max-width: 100px; } }
 
+        /* Laptops: five links plus the account buttons need the room. */
+        @media (min-width: 769px) and (max-width: 1399.98px) {
+            .sp-nav__inner { padding-inline: var(--space-5); gap: var(--space-4); }
+            .sp-nav__links { gap: var(--space-3); }
+            .sp-nav__menu { gap: 0; }
+            .sp-link { padding-inline: var(--space-3); font-size: 0.875rem; }
+            .sp-user { padding: var(--space-1); }
+            .sp-user__details { display: none; }
+        }
+
         @media (max-width: 768px) {
             .sp-nav__inner {
                 flex-wrap: wrap;

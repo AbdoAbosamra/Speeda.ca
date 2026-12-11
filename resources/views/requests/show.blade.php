@@ -59,7 +59,7 @@
             <article class="so-panel p-4 d-grid gap-3">
                 <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
                     <span class="cr-state {{ $open ? '' : 'cr-state--off' }}">{{ $open ? __('requests.status_open') : __('requests.status_closed') }}</span>
-                    <span class="so-fine">{{ __('requests.posted_by', ['name' => $item->publicName()]) }} · <time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->diffForHumans() }}</time></span>
+                    <span class="so-fine"><bdi>{{ __('requests.posted_by', ['name' => $item->publicName()]) }}</bdi> · <time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->diffForHumans() }}</time></span>
                 </div>
                 <h1>{{ $item->heading() }}</h1>
                 <p class="cr-body" dir="auto" lang="{{ $item->locale }}">{!! nl2br(e($item->publicBody())) !!}</p>

@@ -90,7 +90,7 @@ return [
     'share_title' => 'Partager cette demande',
     'share_whatsapp' => 'WhatsApp',
     'share_facebook' => 'Facebook',
-    'post_yours' => 'Besoin d’un service aussi ?',
+    'post_yours' => 'Besoin d’un service ?',
     'manage_yours' => 'Gérer votre demande',
 
     // Owner page

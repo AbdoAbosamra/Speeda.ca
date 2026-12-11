@@ -1,7 +1,7 @@
 {{-- "Post your request" band. $query pre-fills the service and city. --}}
 <div class="cr-cta">
     <div>
-        <b>{{ $title ?? __('requests.post_yours') }}</b>
+        <b>{{ __('requests.post_yours') }}</b>
         <span class="so-fine">{{ __('requests.post_cta_hint') }}</span>
     </div>
     <a href="{{ route('requests.create', $query ?? []) }}" class="so-btn so-btn-primary">

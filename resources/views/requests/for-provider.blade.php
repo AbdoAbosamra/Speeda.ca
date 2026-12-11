@@ -5,13 +5,12 @@
 <div class="container so-scope pb-5 d-grid gap-4">
     <header>
         <h1 class="h3 fw-bold mb-1">{{ __('requests.for_you_title') }}</h1>
-        <p class="so-fine">{{ __('requests.for_you_subtitle') }}</p>
+        <p class="so-fine">{{ __('requests.for_you_subtitle') }} <a href="{{ route('requests.index') }}">{{ __('requests.view_all') }}</a></p>
     </header>
 
     @if($requests->isEmpty())
         <div class="so-panel p-5 text-center">
-            <p class="mb-3">{{ __('requests.for_you_empty') }}</p>
-            <a href="{{ route('requests.index') }}" class="so-btn so-btn-ghost">{{ __('requests.view_all') }}</a>
+            <p class="mb-0">{{ __('requests.for_you_empty') }}</p>
         </div>
     @else
         <div class="cr-list">

@@ -7,7 +7,7 @@
     </div>
     <p dir="auto" lang="{{ $item->locale }}">{{ $item->excerpt(180) }}</p>
     <footer>
-        <span>{{ $item->publicName() }} · {{ $item->created_at->diffForHumans() }}</span>
+        <span><bdi>{{ $item->publicName() }}</bdi> · {{ $item->created_at->diffForHumans() }}</span>
         <b>{{ trans_choice('requests.replies_count', $replies, ['count' => $replies]) }}</b>
     </footer>
 </article>

@@ -31,6 +31,7 @@ class EmailCodeService
     private const MAX_TRIES = 5;
     private const TRUST_DAYS = 90;
     private const PER_EMAIL_HOURLY = 3;
+    private const PER_EMAIL_DAILY = 6;
     private const PER_IP_HOURLY = 10;
     // Protects the mailbox's reputation, whatever a botnet does.
     private const SITE_HOURLY = 100;
@@ -39,18 +40,19 @@ class EmailCodeService
     public function send(string $email, string $ip): array
     {
         $email = self::normalize($email);
-        $key = hash('sha256', $email);
+        $key = hash('sha256', self::inbox($email));
 
         if (RateLimiter::tooManyAttempts("email-code-wait:{$key}", 1)) {
             return ['status' => self::WAIT, 'token' => null];
         }
 
         foreach ([
-            "email-code:{$key}" => self::PER_EMAIL_HOURLY,
-            "email-code-ip:{$ip}" => self::PER_IP_HOURLY,
-            'email-code-site' => self::SITE_HOURLY,
-        ] as $limiter => $max) {
-            if (RateLimiter::hit($limiter, 3600) > $max) {
+            "email-code-ip:{$ip}" => [self::PER_IP_HOURLY, 3600],
+            "email-code:{$key}" => [self::PER_EMAIL_HOURLY, 3600],
+            "email-code-day:{$key}" => [self::PER_EMAIL_DAILY, 86400],
+            'email-code-site' => [self::SITE_HOURLY, 3600],
+        ] as $limiter => [$max, $seconds]) {
+            if (RateLimiter::hit($limiter, $seconds) > $max) {
                 return ['status' => self::LIMIT, 'token' => null];
             }
         }
@@ -112,6 +114,17 @@ class EmailCodeService
     public static function normalize(string $email): string
     {
         return mb_strtolower(trim($email));
+    }
+
+    /** Aliases of one mailbox (a+1@, and Gmail's dots) share its limits. */
+    private static function inbox(string $email): string
+    {
+        [$name, $domain] = array_pad(explode('@', $email, 2), 2, '');
+        $name = explode('+', $name)[0];
+
+        return in_array($domain, ['gmail.com', 'googlemail.com'], true)
+            ? str_replace('.', '', $name) . '@gmail.com'
+            : "{$name}@{$domain}";
     }
 
     private function hash(string $email, string $code): string

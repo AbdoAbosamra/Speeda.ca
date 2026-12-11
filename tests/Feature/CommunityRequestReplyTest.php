@@ -122,4 +122,32 @@ class CommunityRequestReplyTest extends TestCase
         $this->postJson(route('service-providers.reveal-contact', $this->provider))
             ->assertOk()->assertJsonPath('tel_url', 'tel:+16135550123');
     }
+
+    public function test_logging_in_to_reply_comes_back_to_the_request(): void
+    {
+        $page = route('requests.show', $this->item);
+        $login = route('requests.reply.login', $this->item);
+
+        $this->get($page)->assertOk()->assertSee($login, false);
+        $this->get($login)->assertRedirect(route('login') . '?tab=login');
+        $this->assertSame($page, session('url.intended'));
+        $this->actingAs($this->provider->user()->first())->get($login)->assertRedirect($page);
+    }
+
+    public function test_a_customer_can_contact_several_providers_in_one_minute(): void
+    {
+        $id = $this->provider->id;
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson("/service-providers/{$id}/analytics/click", ['action_type' => 'click_whatsapp', 'source_page' => 'request']);
+            $this->postJson("/service-providers/{$id}/reveal-contact")->assertOk();
+        }
+    }
+
+    public function test_replying_is_limited_per_provider_not_per_network(): void
+    {
+        for ($i = 0; $i < 22; $i++) {
+            $this->send("I can come tomorrow at {$i}.")->assertStatus(302);
+            $this->travel(1)->minutes();
+        }
+    }
 }

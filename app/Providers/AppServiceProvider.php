@@ -100,6 +100,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('community-minute:'.$request->ip()),
             Limit::perDay(20)->by('community-day:'.$request->ip()),
         ]);
+        RateLimiter::for('community-reply', fn (Request $request) => [
+            Limit::perMinute(10)->by('community-reply-minute:'.$request->user()?->id),
+            Limit::perDay(100)->by('community-reply-day:'.$request->user()?->id),
+        ]);
         RateLimiter::for('community-code', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
 
         Password::defaults(function () {

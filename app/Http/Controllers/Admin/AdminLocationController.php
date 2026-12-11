@@ -181,6 +181,11 @@ class AdminLocationController extends Controller
                 return redirect()->back();
             }
 
+            if ($this->hasRequests($location)) {
+                ErrorHelper::flashNotification(__('admin.location_has_requests'), 'error');
+                return redirect()->back();
+            }
+
             return DB::transaction(function () use ($location) {
                 $cityName = $location->city;
 
@@ -202,6 +207,12 @@ class AdminLocationController extends Controller
             ErrorHelper::flashNotification($error['message'], $error['type']);
             return redirect()->back();
         }
+    }
+
+    /** Deleted requests count too: their rows still point at the city. */
+    private function hasRequests(Location $location): bool
+    {
+        return \App\Models\CommunityRequest::withTrashed()->where('location_id', $location->id)->exists();
     }
 
     /**
@@ -292,6 +303,9 @@ class AdminLocationController extends Controller
                 }
                 if ((int) ($location->service_providers_count ?? 0) > 0) {
                     return __('admin.bulk_reason_has_providers');
+                }
+                if ($this->hasRequests($location)) {
+                    return __('admin.bulk_reason_has_requests');
                 }
                 if ($location->image && Storage::disk('public')->exists($location->image)) {
                     Storage::disk('public')->delete($location->image);

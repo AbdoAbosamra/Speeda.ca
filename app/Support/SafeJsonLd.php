@@ -19,7 +19,9 @@ final class SafeJsonLd
     public static function harden(string $html): string
     {
         return preg_replace_callback(
-            '#(<script type="application/ld\+json">)(.*?)(</script>)#s',
+            // To the last </script> on the line: the package prints each block on
+            // one line, and the text itself may hold a "</script>".
+            '#(<script type="application/ld\+json">)(.*)(</script>)\s*$#m',
             fn (array $m) => $m[1] . self::escape($m[2]) . $m[3],
             $html
         ) ?? $html;

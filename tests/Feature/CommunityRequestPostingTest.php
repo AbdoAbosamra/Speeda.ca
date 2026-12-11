@@ -108,7 +108,7 @@ class CommunityRequestPostingTest extends TestCase
 
     public function test_a_confirmed_account_posts_directly_under_its_own_name_and_email(): void
     {
-        $user = User::factory()->client()->create(['name' => 'Omar Ali']);
+        $user = User::factory()->client()->create(['name' => 'Omar Ali', 'google_id' => 'g1']);
 
         $this->actingAs($user)->post(route('requests.store'), $this->data())->assertRedirect(route('requests.thanks'));
 
@@ -207,5 +207,51 @@ class CommunityRequestPostingTest extends TestCase
     {
         $this->get(route('requests.verify'))->assertRedirect(route('requests.create'));
         $this->post(route('requests.confirm'), ['code' => '123456'])->assertRedirect(route('requests.create'));
+    }
+
+    public function test_registering_as_a_provider_does_not_prove_the_email(): void
+    {
+        $this->post('/register', [
+            'name' => 'Not Sara', 'email' => 'sara@example.com', 'role' => 'service_provider',
+            'profession' => $this->category->id, 'city' => $this->city->city, 'mobile' => '+15145550123',
+            'password' => 'Secret-pass-1', 'password_confirmation' => 'Secret-pass-1', 'terms' => '1',
+        ])->assertSessionHasNoErrors();
+        $this->assertNotNull(User::where('email', 'sara@example.com')->sole()->email_verified_at);
+
+        $this->post(route('requests.store'), $this->data())->assertRedirect(route('requests.verify'));
+        $this->assertSame(0, CommunityRequest::count());
+    }
+
+    public function test_aliases_of_one_inbox_share_its_limit(): void
+    {
+        foreach (['sara@gmail.com', 'sa.ra@gmail.com', 'sara+1@gmail.com', 'S.ara+2@googlemail.com'] as $email) {
+            $this->post(route('requests.store'), $this->data(['email' => $email]));
+            $this->travel(2)->minutes();
+        }
+        Mail::assertSent(CommunityRequestCode::class, 3);
+    }
+
+    public function test_one_inbox_gets_six_codes_a_day(): void
+    {
+        for ($i = 0; $i < 8; $i++) {
+            app(EmailCodeService::class)->send('sara@example.com', "10.0.0.{$i}");
+            $this->travel(1)->hours();
+        }
+        Mail::assertSent(CommunityRequestCode::class, 6);
+    }
+
+    public function test_text_around_a_less_than_sign_is_kept_and_harmless(): void
+    {
+        $body = 'My budget is <500$ before Friday "><script>alert(1)</script> thanks';
+        $this->actingAs(User::factory()->client()->create(['google_id' => 'g1']))
+            ->post(route('requests.store'), $this->data(['body' => $body]))->assertRedirect(route('requests.thanks'));
+
+        $request = CommunityRequest::sole();
+        $this->assertSame($body, $request->body);
+        $request->update(['status' => 'approved', 'closes_at' => now()->addDays(9)]);
+        foreach ([route('requests.show', $request), route('requests.index')] as $url) {
+            $this->get($url)->assertOk()
+                ->assertDontSee('alert(1)</script>', false)->assertDontSee(' "><script', false);
+        }
     }
 }

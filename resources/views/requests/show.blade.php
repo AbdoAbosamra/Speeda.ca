@@ -76,7 +76,7 @@
             @elseif($canReply)
                 <section class="so-panel p-4">@include('partials.requests.reply-form', ['reply' => $ownReply])</section>
             @elseif($open && ! auth()->check())
-                <p class="so-fine px-1"><a href="{{ route('login') }}" rel="nofollow">{{ __('requests.reply_login') }}</a></p>
+                <p class="so-fine px-1"><a href="{{ route('requests.reply.login', $item) }}" rel="nofollow">{{ __('requests.reply_login') }}</a></p>
             @endif
 
             <section class="so-panel p-4" aria-labelledby="cr-replies">

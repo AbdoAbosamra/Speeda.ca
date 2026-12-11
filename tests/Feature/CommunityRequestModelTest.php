@@ -44,6 +44,13 @@ class CommunityRequestModelTest extends TestCase
             $this->assertTrue(ContactText::containsContact("call {$contact}"), $contact);
         }
 
+        foreach (['613/555/0123', '613–555–0123', '613_555_0123', '６１３５５５０１２３', 'bit.ly/abc', 'evil.xyz/login'] as $contact) {
+            $this->assertSame('call •••, ok', ContactText::mask("call {$contact}, ok"), $contact);
+        }
+        foreach (['2026-12-25 10:00', '25/12/2026 at 10', '24/7, 100/150 dollars', 'plumbing and/or heating'] as $fine) {
+            $this->assertFalse(ContactText::containsContact("on {$fine} ok"), $fine);
+        }
+
         $this->assertSame('on 2026-12-25 for $1500', ContactText::mask('on 2026-12-25 for $1500'));
         $this->assertFalse(ContactText::containsContact('on 2026-12-25 for $1500, 2 rooms. Thanks'));
         foreach (['https://x.y/z', 'www.site.fr', 'Mysite.ca', 'wa.me/1613'] as $link) {

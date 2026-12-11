@@ -31,6 +31,7 @@
     <form method="POST" action="{{ $action }}" x-ref="bulkForm" class="d-none">
         @csrf
         <input type="hidden" name="bulk_action" x-ref="bulkAction">
+        <input type="hidden" name="seen_at" value="{{ now()->timestamp }}">
         <div x-ref="bulkIds"></div>
     </form>
 

@@ -108,7 +108,8 @@ class CommunityRequestService
                 throw ValidationException::withMessages(['body' => __('requests.reply_providers_only')]);
             }
 
-            $reply = CommunityRequestReply::withTrashed()->firstOrNew([
+            // Read after any approval still being saved, or it would publish this text.
+            $reply = CommunityRequestReply::withTrashed()->lockForUpdate()->firstOrNew([
                 'community_request_id' => $locked->id,
                 'service_provider_id' => $provider->id,
             ]);

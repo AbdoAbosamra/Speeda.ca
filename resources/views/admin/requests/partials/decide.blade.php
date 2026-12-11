@@ -4,6 +4,7 @@
         <form method="POST" action="{{ $decide }}">
             @csrf @method('PATCH')
             <input type="hidden" name="decision" value="approved">
+            <input type="hidden" name="seen_at" value="{{ now()->timestamp }}">
             <button type="submit" class="admin-icon-action oc-approve"><i class="fas fa-check"></i><span>Approve</span></button>
         </form>
     @endif
@@ -13,6 +14,7 @@
             <form method="POST" action="{{ $decide }}">
                 @csrf @method('PATCH')
                 <input type="hidden" name="decision" value="rejected">
+                <input type="hidden" name="seen_at" value="{{ now()->timestamp }}">
                 <label class="ao-label" for="reason-{{ $model->getTable() }}-{{ $model->id }}">Reason (the person will read it)</label>
                 <textarea id="reason-{{ $model->getTable() }}-{{ $model->id }}" name="reason" rows="3" maxlength="500" required dir="auto" class="form-control"></textarea>
                 <button type="submit" class="admin-btn admin-btn-secondary mt-2">Reject</button>

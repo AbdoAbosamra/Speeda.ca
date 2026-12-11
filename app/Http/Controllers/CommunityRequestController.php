@@ -176,7 +176,10 @@ class CommunityRequestController extends Controller
         $data = $this->validated($request, $user);
         $email = $user?->email ?? $data['email'];
 
-        if ($user?->email_verified_at || $this->codes->isTrusted($request, $email)) {
+        // Only Google proves an address: registering as a provider stamps
+        // email_verified_at without checking anything.
+        $proven = $user?->google_id && $user->email_verified_at;
+        if ($proven || $this->codes->isTrusted($request, $email)) {
             return $this->publish($data, $user);
         }
 
@@ -279,10 +282,10 @@ class CommunityRequestController extends Controller
 
     private function validated(Request $request, ?User $user): array
     {
-        // Validate the text we store, so markup-only input cannot pass.
+        // Kept as typed ("under <500$"): every view and email escapes it.
         foreach (['body', 'author_name'] as $field) {
             if (is_string($request->input($field))) {
-                $request->merge([$field => trim(strip_tags($request->input($field)))]);
+                $request->merge([$field => trim($request->input($field))]);
             }
         }
 

@@ -122,9 +122,12 @@ Route::controller(\App\Http\Controllers\CommunityRequestController::class)->pref
     });
 });
 
+// "Log in to reply": the login page brings the provider back to the request.
+Route::get('/requests/{communityRequest}/reply', [\App\Http\Controllers\ProviderRequestController::class, 'login'])->name('requests.reply.login');
+
 Route::middleware('auth')->controller(\App\Http\Controllers\ProviderRequestController::class)->group(function () {
     Route::get('/my-requests', 'index')->name('provider.requests.index');
-    Route::post('/requests/{communityRequest}/reply', 'reply')->middleware('throttle:community-post')->name('requests.reply');
+    Route::post('/requests/{communityRequest}/reply', 'reply')->middleware('throttle:community-reply')->name('requests.reply');
 });
 
 // ==================== SERVICE PROVIDERS - PUBLIC ====================
@@ -169,7 +172,8 @@ Route::get('/service-providers/{id}', function (\Illuminate\Http\Request $reques
 
 // Track contact reveal (no auth required, uses session)
 Route::post('/service-providers/{serviceProvider}/reveal-contact', [ServiceProviderController::class, 'revealContact'])
-    ->middleware(['throttle:5,1', 'throttle:reveal-contact-daily'])
+    // Its own prefix: unnamed throttles all count in one bucket per visitor.
+    ->middleware(['throttle:5,1,reveal', 'throttle:reveal-contact-daily'])
     ->name('service-providers.reveal-contact');
 
 // Track provider analytics click events (same-origin relative endpoint used by profile page)

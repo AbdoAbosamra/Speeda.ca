@@ -179,7 +179,7 @@ class AdminCommunityRequestController extends Controller
             return true;
         }
 
-        return $this->applyDecision($model, CommunityRequestReview::APPROVE, null) ?: 'Cannot be approved from its current state';
+        return $this->applyDecision($model, CommunityRequestReview::APPROVE, null) ?: 'already decided, or its text changed: read it again';
     }
 
     /* ==================== Shared ==================== */
@@ -193,7 +193,7 @@ class AdminCommunityRequestController extends Controller
 
         $done = $this->applyDecision($model, $data['decision'], $data['reason'] ?? null);
         ErrorHelper::flashNotification(
-            $done ? ($data['decision'] === CommunityRequestReview::APPROVE ? 'Approved and now public.' : 'Rejected. It is not public.') : 'This was already decided.',
+            $done ? ($data['decision'] === CommunityRequestReview::APPROVE ? 'Approved and now public.' : 'Rejected. It is not public.') : 'Not saved: this was already decided, or its text changed. Please read it again.',
             $done ? 'success' : 'warning',
         );
 
@@ -204,7 +204,7 @@ class AdminCommunityRequestController extends Controller
     {
         $done = $model instanceof CommunityRequest
             ? $this->review->decideRequest($model, $decision, auth()->user(), $reason)
-            : $this->review->decideReply($model, $decision, auth()->user(), $reason);
+            : $this->review->decideReply($model, $decision, auth()->user(), $reason, request()->integer('seen_at') ?: null);
 
         if ($done) {
             $this->logAction($decision === CommunityRequestReview::APPROVE ? 'approve' : 'reject', $model, array_filter(['reason' => $reason]), $this->label($model));
@@ -215,8 +215,10 @@ class AdminCommunityRequestController extends Controller
 
     private function remove(Model $model): void
     {
-        // Never the customer's email in the log ($hidden keeps it out of toArray).
-        $this->logAction('delete', $model, ['deleted' => $model->toArray()], $this->label($model));
+        // The log is kept for good: no names, emails or free text in it.
+        $this->logAction('delete', $model, ['deleted' => array_filter($model->only(
+            'id', 'status', 'category_id', 'location_id', 'community_request_id', 'service_provider_id',
+        ))], $this->label($model));
         $model->delete();
     }
 

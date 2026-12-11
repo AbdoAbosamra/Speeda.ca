@@ -71,11 +71,12 @@ class CommunityRequestReview
         });
     }
 
-    public function decideReply(CommunityRequestReply $reply, string $decision, User $admin, ?string $reason = null): bool
+    /** @param  int|null  $seenAt  when the admin's page was opened: text edited since was never read */
+    public function decideReply(CommunityRequestReply $reply, string $decision, User $admin, ?string $reason = null, ?int $seenAt = null): bool
     {
-        $decided = DB::transaction(function () use ($reply, $decision, $admin, $reason) {
+        $decided = DB::transaction(function () use ($reply, $decision, $admin, $reason, $seenAt) {
             $locked = CommunityRequestReply::whereKey($reply->id)->lockForUpdate()->first();
-            if (! $this->canDecide($locked, $decision)) {
+            if (! $this->canDecide($locked, $decision) || ($seenAt && $locked->updated_at->timestamp > $seenAt)) {
                 return false;
             }
 

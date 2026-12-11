@@ -92,15 +92,4 @@
 </div>
 @endsection
 
-@push('scripts')
-<script>
-    // One tap, one request: a slow connection must not post twice.
-    document.querySelector('[data-cr-form]')?.addEventListener('submit', function () {
-        this.querySelector('[type=submit]').disabled = true;
-    });
-    window.addEventListener('pageshow', function () {
-        const button = document.querySelector('[data-cr-form] [type=submit]');
-        if (button) button.disabled = false;
-    });
-</script>
-@endpush
+@include('partials.requests.submit-once')

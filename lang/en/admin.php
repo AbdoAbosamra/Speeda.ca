@@ -54,6 +54,7 @@ return [
     'location_deleted_successfully' => 'Location :city deleted successfully',
     'confirm_delete_location' => 'Are you sure you want to delete this location?',
     'location_has_providers' => 'Cannot delete location: :count service provider(s) are associated with it',
+    'location_has_requests' => 'Cannot delete location: customer requests are associated with it. You can leave it deactivated.',
     'cannot_delete_active_location' => 'Cannot delete active location. Please deactivate it first.',
     'no_locations' => 'No Locations',
 
@@ -432,6 +433,7 @@ return [
     'bulk_reason_last_admin' => 'would leave no active admin',
     'bulk_reason_has_children' => 'has sub-categories',
     'bulk_reason_has_providers' => 'still linked to providers',
+    'bulk_reason_has_requests' => 'linked to customer requests',
     'bulk_reason_must_deactivate_first' => 'must be deactivated first',
     'bulk_reason_already_published' => 'already published',
     'bulk_reason_already_draft' => 'already a draft',

@@ -37,7 +37,7 @@ class ProviderRequestController extends Controller
         $provider = $this->provider($request);
         abort_unless($communityRequest->isPublic(), 404);
 
-        $request->merge(['body' => trim(strip_tags((string) $request->input('body')))]);
+        $request->merge(['body' => trim((string) $request->input('body'))]);
         $data = $request->validate([
             'body' => ['required', 'string', 'min:10', 'max:' . CommunityRequestReply::MAX_LENGTH, function ($attribute, $value, $fail) {
                 if (ContactText::containsContact($value)) {
@@ -51,6 +51,17 @@ class ProviderRequestController extends Controller
         return redirect()->back()
             ->with('success', __('requests.reply_sent'))
             ->with('community_replied', true);
+    }
+
+    public function login(CommunityRequest $communityRequest): RedirectResponse
+    {
+        $page = route('requests.show', $communityRequest);
+        if (auth()->check()) {
+            return redirect()->to($page);
+        }
+        session()->put('url.intended', $page);
+
+        return redirect()->to(route('login') . '?tab=login');
     }
 
     private function provider(Request $request): ServiceProvider

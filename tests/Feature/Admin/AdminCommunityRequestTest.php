@@ -142,4 +142,43 @@ class AdminCommunityRequestTest extends TestCase
 
         $this->post(route('admin.requests.bulk'), ['bulk_action' => 'reject', 'ids' => $pending->modelKeys()])->assertSessionHasErrors('bulk_action');
     }
+
+    public function test_a_reply_edited_after_the_page_opened_must_be_read_again(): void
+    {
+        $opened = now()->timestamp;
+        $reply = $this->reply();
+        $this->travel(5)->seconds();
+        $reply->update(['body' => 'Something the admin has not read.']);
+
+        $this->patch(route('admin.requests.replies.decide', $reply), ['decision' => 'approved', 'seen_at' => $opened]);
+        $this->assertSame('pending', $reply->fresh()->status);
+
+        $this->post(route('admin.requests.replies.bulk'), ['bulk_action' => 'approve', 'ids' => [$reply->id], 'seen_at' => $opened]);
+        $this->assertSame('pending', $reply->fresh()->status);
+
+        $this->get(route('admin.requests.replies'))->assertSee('name="seen_at"', false);
+        $this->patch(route('admin.requests.replies.decide', $reply), ['decision' => 'approved', 'seen_at' => now()->timestamp]);
+        $this->assertSame('approved', $reply->fresh()->status);
+    }
+
+    public function test_deleting_keeps_no_personal_details_in_the_log(): void
+    {
+        $item = CommunityRequest::factory()->create(['author_name' => 'Sara Nasser', 'body' => 'Call me on 613-555-0123 about my sink.']);
+        $this->delete(route('admin.requests.destroy', $item));
+
+        $log = json_encode(AdminLog::latest('id')->first()->toArray());
+        $this->assertStringNotContainsString('Nasser', $log);
+        $this->assertStringNotContainsString('555', $log);
+    }
+
+    public function test_a_city_with_requests_is_not_deleted(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public')->put('locations/city.jpg', 'x');
+        $city = \App\Models\Location::factory()->create(['is_active' => false, 'image' => 'locations/city.jpg']);
+        CommunityRequest::factory()->create(['location_id' => $city->id])->delete();
+
+        $this->delete(route('admin.locations.delete', $city));
+        $this->assertNotNull($city->fresh());
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists('locations/city.jpg');
+    }
 }

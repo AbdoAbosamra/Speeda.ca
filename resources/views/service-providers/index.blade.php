@@ -286,6 +286,16 @@
             {{ $serviceProviders->links('components.global-pagination') }}
         @endif
 
+        @if($selectedCategory)
+            @include('partials.requests.styles')
+            <div class="so-scope mt-4">
+                @if($communityRequests->isNotEmpty())
+                    @include('partials.requests.latest', ['requests' => $communityRequests])
+                @endif
+                @include('partials.requests.cta', ['query' => ['category_id' => $selectedCategory->id]])
+            </div>
+        @endif
+
         {{-- SEO content written in Admin › Categories › SEO Settings. Server-rendered so search engines read it. --}}
         @if(!empty($listing['seo']['seo_content']))
             <section class="category-seo-content" aria-label="{{ $heading }}">

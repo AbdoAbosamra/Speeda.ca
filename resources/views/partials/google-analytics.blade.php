@@ -22,6 +22,8 @@
             'verification.*',
             'google.*',
             'email.unsubscribe',
+            'requests.owner',
+            'requests.unsubscribe',
             'service-providers.analytics.export-pdf',
         )
         && ! (auth()->check() && auth()->user()->isAdmin());

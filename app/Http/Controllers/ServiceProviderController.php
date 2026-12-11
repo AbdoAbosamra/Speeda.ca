@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ErrorHelper;
 use App\Http\Requests\UpdateServiceProviderProfileRequest;
 use App\Models\Category;
+use App\Models\CommunityRequest;
 use App\Models\Location;
 use App\Models\Review;
 use App\Models\ServiceProvider;
@@ -214,7 +215,19 @@ class ServiceProviderController extends Controller
             ];
         }
 
-        return view('service-providers.index', compact('serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'listing'));
+        // What people are asking for in this service (and city).
+        $communityRequests = $selectedCategory
+            ? CommunityRequest::open()
+                ->with(['category', 'location'])
+                ->withCount('publicReplies')
+                ->whereIn('category_id', $selectedCategory->descendantAndSelfIds())
+                ->when($activeLocationIds, fn ($q, $ids) => $q->whereIn('location_id', $ids))
+                ->latest('id')
+                ->take(3)
+                ->get()
+            : collect();
+
+        return view('service-providers.index', compact('communityRequests', 'serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'listing'));
     }
 
     public function show(Request $request, ServiceProvider $serviceProvider, \App\Domain\SEO\Services\SeoMetaService $seoService)

@@ -358,6 +358,11 @@
             </div>
         </section>
 
+        @include('partials.requests.styles')
+        <section class="home-section so-scope pb-0">
+            <div class="container">@include('partials.requests.cta', ['title' => __('requests.post_yours')])</div>
+        </section>
+
         <!-- Toronto Expansion Card Section -->
         <section class="expansion-banner-section py-2">
             <div class="container">
@@ -524,6 +529,10 @@
         </section>
 
         {{-- Local Offers (ads), directly below Explore Services. --}}
+        @if($communityRequests->count() >= 6)
+            @include('partials.requests.latest', ['requests' => $communityRequests])
+        @endif
+
         @if(isset($homeOffers) && $homeOffers->isNotEmpty())
             @include('partials.offers.home-section')
         @endif

@@ -136,6 +136,10 @@ class EmailUnsubscribeTest extends TestCase
                 // Carries the link through its own constructor argument, and is
                 // covered by ProviderBroadcastTest.
                 \App\Mail\Provider\BroadcastEmail::class,
+                // Same, covered by CommunityRequestEmailTest.
+                \App\Mail\CommunityRequestMail::class,
+                // Transactional: the code somebody just asked for.
+                \App\Mail\CommunityRequestCode::class,
             ],
         );
 

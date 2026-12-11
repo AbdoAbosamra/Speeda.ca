@@ -11,3 +11,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>window.gtag?.('event', 'post_request');</script>
+@endpush

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\SEO\Services\SeoMetaService;
 use App\Models\Category;
+use App\Models\CommunityRequest;
 use App\Models\HomeVideo;
 use App\Models\Offer;
 use App\Models\OfferSection;
@@ -79,6 +80,14 @@ class HomeController extends Controller
         $homeOffers = Offer::forHomePage($offerSection);
         $offerLiveCount = $homeOffers->isNotEmpty() ? Offer::live()->count() : 0;
 
-        return view('home', compact('categories', 'locationClusters', 'providerStats', 'featuredProviders', 'latestBlogPosts', 'siteTestimonials', 'homeVideo', 'offerSection', 'homeOffers', 'offerLiveCount'));
+        // Shown only when there are enough open requests to look alive.
+        $communityRequests = CommunityRequest::open()
+            ->with(['category', 'location'])
+            ->withCount('publicReplies')
+            ->latest('id')
+            ->take(6)
+            ->get();
+
+        return view('home', compact('communityRequests', 'categories', 'locationClusters', 'providerStats', 'featuredProviders', 'latestBlogPosts', 'siteTestimonials', 'homeVideo', 'offerSection', 'homeOffers', 'offerLiveCount'));
     }
 }

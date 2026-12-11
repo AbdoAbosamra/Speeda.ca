@@ -426,6 +426,7 @@
                             <ul class="bullet-list">
                                 <li>History of completed services or requests.</li>
                                 <li>Ratings, reviews, and comments exchanged between users.</li>
+                                <li>Community requests: your first name, the first letter of your family name, your city and the text of your request are public. Your email is never shown. We delete your name and email 12 months after the request ends.</li>
                                 <li>Transaction history and notifications.</li>
                             </ul>
                         </div>
@@ -730,6 +731,7 @@
                             <ul class="bullet-list">
                                 <li>سجل الخدمات أو الطلبات المكتملة.</li>
                                 <li>التقييمات والمراجعات والتعليقات المتبادلة بين المستخدمين.</li>
+                                <li>طلبات المجتمع: يظهر للجميع اسمك الأول والحرف الأول من اسم عائلتك ومدينتك ونص طلبك. لا يظهر بريدك الإلكتروني لأحد، ونحذف اسمك وبريدك بعد 12 شهراً من انتهاء الطلب.</li>
                                 <li>سجل المعاملات والإشعارات.</li>
                             </ul>
                         </div>
@@ -1040,6 +1042,7 @@
                             <ul class="bullet-list">
                                 <li>Historique des services complétés ou des demandes.</li>
                                 <li>Évaluations, avis et commentaires échangés entre utilisateurs.</li>
+                                <li>Demandes de la communauté : votre prénom, la première lettre de votre nom, votre ville et le texte de votre demande sont publics. Votre courriel n'est jamais affiché. Nous supprimons votre nom et votre courriel 12 mois après la fin de la demande.</li>
                                 <li>Historique des transactions et notifications.</li>
                             </ul>
                         </div>

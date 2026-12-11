@@ -24,7 +24,7 @@ class CommunityRequestPostingTest extends TestCase
     {
         parent::setUp();
         Mail::fake();
-        $this->category = Category::factory()->create();
+        $this->category = Category::factory()->create(['parent_id' => Category::factory()->section()->create()->id]);
         $this->city = Location::factory()->montreal()->create();
     }
 
@@ -183,18 +183,16 @@ class CommunityRequestPostingTest extends TestCase
 
     public function test_bad_input_is_refused(): void
     {
-        Category::factory()->create(['parent_id' => $this->category->id]);
+        $branch = Category::factory()->create(['parent_id' => $this->category->id]);
         $hidden = Location::factory()->inactive()->create();
         $bad = [
             'website' => 'http://spam',
             'author_name' => 'SPEEDA Support',
             'email' => 'nope',
-            'category_id' => $this->category->id,
+            'category_id' => $branch->id,
             'location_id' => $hidden->id,
             'body' => '<b></b>',
         ];
-        $this->category = Category::factory()->create();
-
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         foreach ($bad as $field => $value) {
             $this->post(route('requests.store'), $this->data([$field => $value]))->assertSessionHasErrors($field);

@@ -11,10 +11,12 @@ use App\Services\CategoryCacheService;
 use App\Services\CommunityRequestService;
 use App\Services\EmailCodeService;
 use App\Services\LocationCacheService;
+use App\Support\MergedCategoryFilters;
 use App\Support\SignupLocations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
@@ -166,7 +168,10 @@ class CommunityRequestController extends Controller
 
         return view('requests.create', $this->choices() + [
             // "Change my request" on the code page comes back here.
-            'draft' => $request->session()->get(self::DRAFT, []) + $request->only('category_id', 'location_id'),
+            'draft' => $request->session()->get(self::DRAFT, []) + [
+                'category_id' => $this->mainServiceId($request->integer('category_id') ?: null),
+                'location_id' => $request->integer('location_id'),
+            ],
         ]);
     }
 
@@ -297,7 +302,7 @@ class CommunityRequestController extends Controller
             }],
             'email' => $user ? ['exclude'] : ['required', 'string', 'max:255', app()->runningUnitTests() ? 'email:rfc' : 'email:rfc,dns'],
             'category_id' => ['required', 'integer', function ($attribute, $value, $fail) {
-                if (! Category::terminal()->whereKey($value)->exists()) {
+                if (! $this->services()->contains('id', (int) $value)) {
                     $fail(__('requests.category_invalid'));
                 }
             }],
@@ -325,11 +330,40 @@ class CommunityRequestController extends Controller
         return $data + ['locale' => app()->getLocale()];
     }
 
-    /** Same services and cities providers register under. */
+    /**
+     * The main services, as in the "All Categories" list on the providers
+     * page. A request reaches every provider under the one chosen.
+     */
+    private function services(): Collection
+    {
+        [$others, $services] = MergedCategoryFilters::apply(app(CategoryCacheService::class)->getFilterGroups())
+            // A merged option has no row of its own: its first member stands for it.
+            ->each(fn (Category $option) => $option->id ??= MergedCategoryFilters::membersOf($option->slug)->first()?->id)
+            ->partition(fn (Category $option) => strcasecmp($option->name_en ?: $option->name, 'Others') === 0);
+
+        // Every section has its own "Others"; the general one is ordered first.
+        return $services->concat($others->sortBy('sort_order')->take(1));
+    }
+
+    /** The main service that covers a category a link asked for. */
+    private function mainServiceId(?int $categoryId): ?int
+    {
+        $ids = $this->services()->pluck('id');
+        for ($category = Category::find($categoryId); $category; $category = $category->parent) {
+            $id = MergedCategoryFilters::membersOf((string) $category->slug)->first()?->id ?? $category->id;
+            if ($ids->contains($id)) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    /** The main services, and the cities providers register under. */
     private function choices(): array
     {
         return [
-            'categoryGroups' => app(CategoryCacheService::class)->getGroupedTerminalCategories(),
+            'services' => $this->services(),
             'cityGroups' => SignupLocations::groupActiveLocations(app(LocationCacheService::class)->getActiveLocations()),
         ];
     }

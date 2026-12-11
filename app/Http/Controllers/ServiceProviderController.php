@@ -216,18 +216,19 @@ class ServiceProviderController extends Controller
         }
 
         // What people are asking for in this service (and city).
-        $communityRequests = $selectedCategory
+        $requestCategory = $selectedCategory ?? MergedCategoryFilters::membersOf((string) $request->input('category'))->first();
+        $communityRequests = $requestCategory
             ? CommunityRequest::open()
                 ->with(['category', 'location'])
                 ->withCount('publicReplies')
-                ->whereIn('category_id', $selectedCategory->descendantAndSelfIds())
+                ->whereIn('category_id', app(\App\Services\CommunityRequestService::class)->relatedCategoryIds($requestCategory))
                 ->when($activeLocationIds, fn ($q, $ids) => $q->whereIn('location_id', $ids))
                 ->latest('id')
                 ->take(3)
                 ->get()
             : collect();
 
-        return view('service-providers.index', compact('communityRequests', 'serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'listing'));
+        return view('service-providers.index', compact('communityRequests', 'requestCategory', 'serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'listing'));
     }
 
     public function show(Request $request, ServiceProvider $serviceProvider, \App\Domain\SEO\Services\SeoMetaService $seoService)

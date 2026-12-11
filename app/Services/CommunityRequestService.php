@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\CommunityRequest;
 use App\Models\CommunityRequestReply;
 use App\Models\ServiceProvider;
 use App\Models\User;
+use App\Support\MergedCategoryFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -77,17 +79,25 @@ class CommunityRequestService
 
     /* ==================== Providers ==================== */
 
+    /**
+     * The services whose requests concern this one: itself, its branches, and
+     * the main service above it, where customers post.
+     */
+    public function relatedCategoryIds(Category $category): array
+    {
+        $ids = $category->descendantAndSelfIds();
+        for ($parent = $category, $level = 0; $parent && $level < 5; $parent = Category::find($parent->parent_id), $level++) {
+            array_push($ids, $parent->id, ...MergedCategoryFilters::membersOf((string) $parent->slug)->pluck('id'));
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     /** Open requests in the provider's service and areas. */
     public function openFor(ServiceProvider $provider): Builder
     {
-        // A request in a parent category reaches the providers below it.
-        $categories = [];
-        for ($category = $provider->category; $category && count($categories) < 5; $category = $category->parent) {
-            $categories[] = $category->id;
-        }
-
         return CommunityRequest::open()
-            ->whereIn('category_id', $categories)
+            ->whereIn('category_id', $provider->category ? $this->relatedCategoryIds($provider->category) : [])
             ->whereIn('location_id', [$provider->location_id, ...$provider->serviceAreaLocationIds()])
             ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $provider->user_id));
     }
@@ -138,7 +148,7 @@ class CommunityRequestService
         return ServiceProvider::publiclyVisible()
             ->with(['user', 'category', 'location'])
             ->withCount('activeReviews')
-            ->whereIn('category_id', $request->category->descendantAndSelfIds())
+            ->whereIn('category_id', $request->providerCategoryIds())
             ->availableInLocations([$request->location_id])
             ->whereKeyNot($exceptIds)
             ->orderByDesc('calculated_rating')
@@ -154,6 +164,6 @@ class CommunityRequestService
         $key = collect(array_keys($clusters->getPublicFilterClusters()))
             ->first(fn ($key) => in_array($request->location_id, $clusters->getClusterIdsByKey($key)));
 
-        return route('service-providers.index', ['category' => $request->category->slug, 'location' => $key ?? $request->location_id]);
+        return route('service-providers.index', ['category' => $request->service()->slug, 'location' => $key ?? $request->location_id]);
     }
 }

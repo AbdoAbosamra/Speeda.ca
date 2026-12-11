@@ -286,13 +286,13 @@
             {{ $serviceProviders->links('components.global-pagination') }}
         @endif
 
-        @if($selectedCategory)
+        @if($requestCategory)
             @include('partials.requests.styles')
             <div class="so-scope mt-4">
                 @if($communityRequests->isNotEmpty())
                     @include('partials.requests.latest', ['requests' => $communityRequests])
                 @endif
-                @include('partials.requests.cta', ['query' => ['category_id' => $selectedCategory->id]])
+                @include('partials.requests.cta', ['query' => ['category_id' => $requestCategory->id]])
             </div>
         @endif
 

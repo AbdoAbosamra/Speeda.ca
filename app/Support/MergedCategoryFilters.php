@@ -113,21 +113,56 @@ class MergedCategoryFilters
                 continue; // nothing to merge in this environment
             }
 
-            $option = new Category();
-            $option->id = null;
-            $option->slug = $key;
-            $option->name = $group['name'];
-            $option->name_en = $group['name_en'];
-            $option->name_ar = $group['name_ar'];
-            $option->name_fr = $group['name_fr'];
-            $option->is_section = false;
-
-            $options->push($option);
+            $options->push(static::option($key, $group));
         }
 
         return $options->sortBy(fn ($category) => $category->translated_name)
             ->sortBy(fn ($category) => $category->isOthers())
             ->values();
+    }
+
+    /**
+     * What visitors see a category listed as: its merged option, or itself.
+     */
+    public static function optionFor(Category $category): Category
+    {
+        foreach (static::groups() as $key => $group) {
+            if (in_array($category->slug, $group['slugs'], true)) {
+                return static::option($key, $group);
+            }
+        }
+
+        return $category;
+    }
+
+    /**
+     * Every category merged under this filter key or with this member's slug.
+     * Empty when the category stands alone.
+     */
+    public static function membersOf(string $slug): Collection
+    {
+        foreach (static::groups() as $key => $group) {
+            if ($slug === $key || in_array($slug, $group['slugs'], true)) {
+                return static::memberCategories($group['slugs']);
+            }
+        }
+
+        return collect();
+    }
+
+    /** The synthetic category that stands for a merged group in a list. */
+    protected static function option(string $key, array $group): Category
+    {
+        $option = new Category();
+        $option->id = null;
+        $option->slug = $key;
+        $option->name = $group['name'];
+        $option->name_en = $group['name_en'];
+        $option->name_ar = $group['name_ar'];
+        $option->name_fr = $group['name_fr'];
+        $option->is_section = false;
+
+        return $option;
     }
 
     /**
@@ -140,6 +175,7 @@ class MergedCategoryFilters
         return Category::query()
             ->where('is_active', true)
             ->whereIn('slug', $slugs)
+            ->orderBy('id')
             ->get();
     }
 }

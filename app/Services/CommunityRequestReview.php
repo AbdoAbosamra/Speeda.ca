@@ -204,7 +204,7 @@ class CommunityRequestReview
         return $this->broadcasts
             ->recipientQuery($audience === 'incomplete' ? ProviderBroadcast::AUDIENCE_INCOMPLETE : ProviderBroadcast::AUDIENCE_ALL)
             ->when($audience === 'matching', fn ($q) => $q
-                ->whereIn('category_id', $request->category->descendantAndSelfIds())
+                ->whereIn('category_id', $request->providerCategoryIds())
                 ->availableInLocations([$request->location_id]))
             ->when($request->user_id, fn ($q, $id) => $q->where('user_id', '!=', $id))
             ->whereNotIn('user_id', CommunityRequestNotification::where('community_request_id', $request->id)->select('user_id'))

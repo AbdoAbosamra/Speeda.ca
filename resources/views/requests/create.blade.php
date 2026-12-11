@@ -28,12 +28,8 @@
                         <label for="cr-category">{{ __('requests.field_category') }}</label>
                         <select id="cr-category" name="category_id" required class="form-select @error('category_id') is-invalid @enderror">
                             <option value="">{{ __('requests.choose') }}</option>
-                            @foreach($categoryGroups as $group => $categories)
-                                <optgroup label="{{ $group }}">
-                                    @foreach($categories as $category)
-                                        <option value="{{ $category->id }}" @selected((int) old('category_id', $draft['category_id'] ?? 0) === $category->id)>{{ $category->localized_name }}</option>
-                                    @endforeach
-                                </optgroup>
+                            @foreach($services as $service)
+                                <option value="{{ $service->id }}" @selected((int) old('category_id', $draft['category_id'] ?? 0) === $service->id)>{{ $service->localized_name }}</option>
                             @endforeach
                         </select>
                         @error('category_id')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror

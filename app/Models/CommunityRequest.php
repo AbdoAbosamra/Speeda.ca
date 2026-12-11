@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ContactText;
+use App\Support\MergedCategoryFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -58,7 +59,7 @@ class CommunityRequest extends Model
         // Latin slug from the category and city, fixed for life: shared links
         // must survive a later rename.
         static::creating(function (self $request) {
-            $category = $request->category;
+            $category = $request->service();
             $request->slug = Str::limit(Str::slug(implode(' ', [
                 $category?->name_en ?: $category?->name,
                 $request->location?->city,
@@ -204,11 +205,26 @@ class CommunityRequest extends Model
         return Str::limit(Str::squish($this->publicBody()), $length);
     }
 
+    /** The service as the site lists it ("Renovation and Construction" stands for several). */
+    public function service(): ?Category
+    {
+        return $this->category ? MergedCategoryFilters::optionFor($this->category) : null;
+    }
+
+    /** Every service whose providers this request is for: the chosen one and all its branches. */
+    public function providerCategoryIds(): array
+    {
+        $members = MergedCategoryFilters::membersOf((string) $this->category->slug);
+
+        return ($members->isEmpty() ? collect([$this->category]) : $members)
+            ->flatMap(fn (Category $category) => $category->descendantAndSelfIds())->unique()->values()->all();
+    }
+
     /** "Plumbing in Laval", in the reader's language. */
     public function heading(): string
     {
         return __('requests.heading', [
-            'category' => $this->category?->localized_name,
+            'category' => $this->service()?->localized_name,
             'city' => $this->location?->localized_name,
         ]);
     }

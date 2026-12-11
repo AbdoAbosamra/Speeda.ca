@@ -18,7 +18,7 @@
             <select name="category" class="form-select" aria-label="{{ __('requests.field_category') }}">
                 <option value="">{{ __('requests.all_services') }}</option>
                 @foreach($categories as $category)
-                    <option value="{{ $category->id }}" @selected(($filters['category'] ?? null) === $category->id)>{{ $category->localized_name }}</option>
+                    <option value="{{ $category->id }}" @selected(($filters['category'] ?? null) === $category->id)>{{ \App\Support\MergedCategoryFilters::optionFor($category)->localized_name }}</option>
                 @endforeach
             </select>
             <select name="location" class="form-select" aria-label="{{ __('requests.field_city') }}">

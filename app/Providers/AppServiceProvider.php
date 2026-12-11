@@ -95,6 +95,13 @@ class AppServiceProvider extends ServiceProvider
             return $limits;
         });
 
+        // Named, so they do not share one counter with every other unnamed throttle.
+        RateLimiter::for('community-post', fn (Request $request) => [
+            Limit::perMinute(5)->by('community-minute:'.$request->ip()),
+            Limit::perDay(20)->by('community-day:'.$request->ip()),
+        ]);
+        RateLimiter::for('community-code', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
+
         Password::defaults(function () {
             return Password::min(8);
         });

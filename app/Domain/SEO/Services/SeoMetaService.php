@@ -34,11 +34,12 @@ class SeoMetaService
      * Full meta for a page that has no builder: title, description, canonical,
      * one alternate per language, Open Graph and Twitter. The canonical is
      * passed in (a route URL), never read from the visitor's query string.
+     * $alternates false: the content exists in one language only.
      */
-    public function applyPage(string $title, ?string $description, string $canonical, ?string $image = null, string $robots = 'index, follow'): void
+    public function applyPage(string $title, ?string $description, string $canonical, ?string $image = null, string $robots = 'index, follow', bool $alternates = true): void
     {
         $hreflangs = [];
-        foreach (array_keys(config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []])) as $locale) {
+        foreach ($alternates ? array_keys(config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []])) : [] as $locale) {
             $hreflangs[$locale] = $canonical . (str_contains($canonical, '?') ? '&' : '?') . 'lang=' . $locale;
         }
 

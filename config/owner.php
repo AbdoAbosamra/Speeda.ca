@@ -42,4 +42,15 @@ return [
     |
     */
     'offers_whatsapp' => env('SPEEDA_OFFERS_WHATSAPP', '+16138649118'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Postal address in email footers
+    |--------------------------------------------------------------------------
+    |
+    | Canada's anti-spam law (CASL) asks for the sender's mailing address in
+    | every non-essential email. Left out of the footer while empty.
+    |
+    */
+    'postal_address' => env('SPEEDA_POSTAL_ADDRESS'),
 ];

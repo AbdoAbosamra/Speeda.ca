@@ -100,6 +100,16 @@ Route::get('/offers/{slug}/whatsapp', [OfferController::class, 'go'])
     ->where('slug', '[a-z0-9-]+')
     ->name('offers.go');
 
+// ==================== COMMUNITY REQUESTS ====================
+Route::controller(\App\Http\Controllers\CommunityRequestController::class)->prefix('requests')->name('requests.')->group(function () {
+    Route::get('/new', 'create')->name('create');
+    Route::post('/', 'store')->middleware('throttle:community-post')->name('store');
+    Route::get('/verify', 'verify')->name('verify');
+    Route::post('/verify', 'confirm')->middleware('throttle:community-code')->name('confirm');
+    Route::post('/verify/resend', 'resend')->middleware('throttle:community-code')->name('resend');
+    Route::get('/thanks', 'thanks')->name('thanks');
+});
+
 // ==================== SERVICE PROVIDERS - PUBLIC ====================
 // Provider list: /services, /services/{category}, /services/{category}/{city}.
 Route::get('/services/{category?}/{city?}', [ServiceProviderController::class, 'listing'])

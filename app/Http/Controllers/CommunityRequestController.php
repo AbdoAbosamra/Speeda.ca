@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Domain\SEO\Services\SeoMetaService;
+use App\Models\Category;
+use App\Models\CommunityRequest;
+use App\Models\Location;
+use App\Models\User;
+use App\Services\CategoryCacheService;
+use App\Services\CommunityRequestService;
+use App\Services\EmailCodeService;
+use App\Services\LocationCacheService;
+use App\Support\SignupLocations;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Public side of Community Requests: the list, one request, posting (with the
+ * email code) and the customer's own signed page.
+ */
+class CommunityRequestController extends Controller
+{
+    /** Session key: the request waiting for its email code. */
+    private const DRAFT = 'community_draft';
+
+    public function __construct(
+        private CommunityRequestService $requests,
+        private EmailCodeService $codes,
+        private SeoMetaService $seo,
+    ) {
+    }
+
+    /* ==================== Posting ==================== */
+
+    public function create(Request $request): View
+    {
+        $this->seo->applyPage(__('requests.create_title'), __('requests.create_subtitle'), route('requests.create'));
+
+        return view('requests.create', $this->choices() + [
+            // "Change my request" on the code page comes back here.
+            'draft' => $request->session()->get(self::DRAFT, []) + $request->only('category_id', 'location_id'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $data = $this->validated($request, $user);
+        $email = $user?->email ?? $data['email'];
+
+        if ($user?->email_verified_at || $this->codes->isTrusted($request, $email)) {
+            return $this->publish($data, $user);
+        }
+
+        // Kept even when the code is refused, so nothing typed is lost.
+        $old = $request->session()->get(self::DRAFT, []);
+        $request->session()->put(self::DRAFT, $data + ['email' => $email]
+            // Same email, edited text: the code already sent still works.
+            + (($old['email'] ?? null) === $email ? array_intersect_key($old, ['token' => 1]) : []));
+
+        return $this->sendCode($request, $email) ?? redirect()->route('requests.verify');
+    }
+
+    public function verify(Request $request): View|RedirectResponse
+    {
+        $draft = $this->draft($request);
+        if (! $draft) {
+            return redirect()->route('requests.create');
+        }
+
+        $this->seo->applyPage(__('requests.verify_title'), null, route('requests.verify'), null, 'noindex, nofollow', false);
+
+        return view('requests.verify', ['email' => $draft['email']]);
+    }
+
+    public function confirm(Request $request): RedirectResponse
+    {
+        $draft = $this->draft($request);
+        if (! $draft) {
+            return redirect()->route('requests.create');
+        }
+
+        // Arabic and Persian keyboards type their own digits.
+        $code = preg_replace('/\D/', '', strtr((string) $request->input('code'), array_combine(
+            mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'),
+            [...range(0, 9), ...range(0, 9)],
+        )));
+
+        if (! $this->codes->check($draft['token'], $draft['email'], $code)) {
+            return redirect()->route('requests.verify')->withErrors(['code' => __('requests.code_wrong')]);
+        }
+
+        return $this->publish($draft, $request->user())->withCookie($this->codes->trustCookie($draft['email']));
+    }
+
+    public function resend(Request $request): RedirectResponse
+    {
+        $draft = $this->draft($request);
+        if (! $draft) {
+            return redirect()->route('requests.create');
+        }
+
+        return $this->sendCode($request, $draft['email'])
+            ?? redirect()->route('requests.verify')->with('success', __('requests.code_sent'));
+    }
+
+    public function thanks(Request $request): View|RedirectResponse
+    {
+        if (! $request->session()->has('community_posted')) {
+            return redirect()->route('requests.create');
+        }
+
+        $this->seo->applyPage(__('requests.thanks_title'), null, route('requests.thanks'), null, 'noindex, nofollow', false);
+
+        return view('requests.thanks');
+    }
+
+    private function publish(array $data, ?User $user): RedirectResponse
+    {
+        $this->requests->publish($data, $user);
+        session()->forget(self::DRAFT);
+
+        return redirect()->route('requests.thanks')->with('community_posted', true);
+    }
+
+    /** Null when the code is on its way, else the page that explains why not. */
+    private function sendCode(Request $request, string $email): ?RedirectResponse
+    {
+        $result = $this->codes->send($email, (string) $request->ip());
+
+        if ($result['status'] === EmailCodeService::SENT) {
+            $request->session()->put(self::DRAFT . '.token', $result['token']);
+
+            return null;
+        }
+
+        // A code already on its way still works: stay on its page.
+        $page = $this->draft($request) ? 'requests.verify' : 'requests.create';
+
+        return redirect()->route($page)->with('error', __('requests.code_' . $result['status']));
+    }
+
+    /** The waiting request, only when it belongs to the person asking. */
+    private function draft(Request $request): ?array
+    {
+        $draft = $request->session()->get(self::DRAFT);
+        $email = $request->user()?->email;
+
+        return isset($draft['token']) && (! $email || $email === $draft['email']) ? $draft : null;
+    }
+
+    private function validated(Request $request, ?User $user): array
+    {
+        // Validate the text we store, so markup-only input cannot pass.
+        foreach (['body', 'author_name'] as $field) {
+            if (is_string($request->input($field))) {
+                $request->merge([$field => trim(strip_tags($request->input($field)))]);
+            }
+        }
+
+        $data = $request->validate([
+            'author_name' => $user ? ['exclude'] : ['required', 'string', 'min:2', 'max:60', function ($attribute, $value, $fail) {
+                if (CommunityRequest::isReservedName($value)) {
+                    $fail(__('requests.name_reserved'));
+                }
+            }],
+            'email' => $user ? ['exclude'] : ['required', 'string', 'max:255', app()->runningUnitTests() ? 'email:rfc' : 'email:rfc,dns'],
+            'category_id' => ['required', 'integer', function ($attribute, $value, $fail) {
+                if (! Category::terminal()->whereKey($value)->exists()) {
+                    $fail(__('requests.category_invalid'));
+                }
+            }],
+            'location_id' => ['required', 'integer', function ($attribute, $value, $fail) {
+                if (! SignupLocations::supports(Location::where('is_active', true)->whereKey($value)->value('city'))) {
+                    $fail(__('requests.city_invalid'));
+                }
+            }],
+            'body' => ['required', 'string', 'min:20', 'max:2000'],
+            // Honeypot: hidden from people, filled in by spam bots.
+            'website' => ['nullable', 'max:0'],
+        ], [], [
+            'author_name' => __('requests.field_name'),
+            'email' => __('requests.field_email'),
+            'category_id' => __('requests.field_category'),
+            'location_id' => __('requests.field_city'),
+            'body' => __('requests.field_body'),
+        ]);
+
+        unset($data['website']);
+        if (isset($data['email'])) {
+            $data['email'] = EmailCodeService::normalize($data['email']);
+        }
+
+        return $data + ['locale' => app()->getLocale()];
+    }
+
+    /** Same services and cities providers register under. */
+    private function choices(): array
+    {
+        return [
+            'categoryGroups' => app(CategoryCacheService::class)->getGroupedTerminalCategories(),
+            'cityGroups' => SignupLocations::groupActiveLocations(app(LocationCacheService::class)->getActiveLocations()),
+        ];
+    }
+}

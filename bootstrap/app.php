@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'check.user.status' => \App\Http\Middleware\CheckUserStatus::class,
             // Pins the admin panel to English regardless of site language.
             'admin.locale' => \App\Http\Middleware\ForceAdminLocale::class,
+            'api.read' => \App\Http\Middleware\EnsureApiReadToken::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -65,7 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Handle authentication exceptions
         $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
-            if ($request->expectsJson()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
 

@@ -354,6 +354,9 @@ Route::middleware(['auth', 'admin', 'admin.locale', 'throttle:120,1'])->prefix('
 
     // Locations
     Route::get('/locations', [AdminLocationController::class, 'locations'])->name('locations');
+    Route::get('/api-tokens', [App\Http\Controllers\Admin\AdminApiTokenController::class, 'index'])->name('api-tokens.index');
+    Route::post('/api-tokens', [App\Http\Controllers\Admin\AdminApiTokenController::class, 'store'])->name('api-tokens.store');
+    Route::delete('/api-tokens/{token}', [App\Http\Controllers\Admin\AdminApiTokenController::class, 'destroy'])->name('api-tokens.destroy');
     Route::post('/locations/bulk', [AdminLocationController::class, 'bulkLocations'])->name('locations.bulk');
     Route::post('/locations', [AdminLocationController::class, 'storeLocation'])->name('locations.store');
     Route::put('/locations/{location}', [AdminLocationController::class, 'updateLocation'])->name('locations.update');

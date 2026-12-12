@@ -20,6 +20,29 @@ In progress in the working tree, not yet committed:
   (same routes and behaviour).
 - Docs consolidated into `docs/`. Old reports moved to `_Project_Docs/archive/`.
 
+## 2026-12-12: Short links, read-only API and total visits
+
+Deploy with `RUN_MIGRATIONS=true` (provider slugs, `slug_redirects`). After the
+cutover, run `php artisan categories:tidy-slugs` (dry run), then with `--apply`
+once the list looks right. After a week without rollback, set
+`LISTING_REDIRECT_STATUS=301` in `.env` and run `php artisan config:cache`.
+
+**Added**
+- Provider profiles at `/pro/{name}`; old `/service-providers/{id}` links 301 there.
+- Provider list at `/services`, `/services/{category}` and
+  `/services/{category}/{city}`. Old `?category=…&location=…` and
+  `/categories/{slug}` links redirect once, keeping search, page and lang.
+- `slug_redirects`: a renamed category or provider slug keeps redirecting.
+  Admins can change a provider's link on its edit page.
+- `categories:tidy-slugs`: readable slugs for `roofer-95`, `others-N` and the like.
+- Read-only API `/api/v1/categories`, `/regions`, `/coverage` with tokens from
+  Admin › API tokens. See `docs/API.md`.
+- Admin dashboard: Total Visits (today, this month, all time) next to unique visitors.
+
+**Changed**
+- Canonical and hreflang of list pages use the new links; page 2 and later are
+  canonical to themselves; the merged renovation group is one page in the sitemap.
+
 ## 2026-10-13: Local Offers, security and SEO pass
 
 Deploy with `RUN_MIGRATIONS=true` (five new migrations).

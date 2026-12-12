@@ -50,6 +50,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Read-only API (/api/v1): per token, so one client cannot starve another.
+        RateLimiter::for('api-v1', fn (Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(60)
+            ->by('api-v1:'.($request->user()?->currentAccessToken()?->id ?? $request->ip())));
+
         RateLimiter::for('offer-comments', function (Request $request) {
             $ip = hash('sha256', (string) $request->ip());
             $limits = [

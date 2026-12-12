@@ -536,6 +536,11 @@
                         <div class="admin-command-content"><h3>Policies & Privacy</h3><p>Edit legal pages, terms, and privacy content.</p></div>
                         <i class="fas fa-arrow-right admin-command-arrow"></i>
                     </a>
+                    <a href="{{ route('admin.api-tokens.index') }}" class="admin-command-card">
+                        <span class="admin-command-icon admin-command-violet"><i class="fas fa-key"></i></span>
+                        <div class="admin-command-content"><h3>API tokens</h3><p>Read-only keys for n8n and apps.</p></div>
+                        <i class="fas fa-arrow-right admin-command-arrow"></i>
+                    </a>
                     <a href="{{ route('admin.visitors') }}" class="admin-command-card">
                         <span class="admin-command-icon admin-command-indigo"><i class="fas fa-chart-line"></i></span>
                         <div class="admin-command-content"><h3>Visitor Analytics</h3><p>Privacy-safe traffic & top pages.</p></div>

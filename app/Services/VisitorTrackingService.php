@@ -186,7 +186,7 @@ class VisitorTrackingService
 
         return match (true) {
             $path === '/' => 'Homepage',
-            $path === 'service-providers' => 'Service Providers Directory',
+            $path === 'service-providers', $path === 'services' => 'Service Providers Directory',
             $path === 'categories' => 'Categories Directory',
             $path === 'blogs' => 'Blog',
             $path === 'register' => 'Sign Up / Login Page',
@@ -198,6 +198,7 @@ class VisitorTrackingService
             Str::startsWith($path, 'service-providers/') => $this->serviceProviderPageName($path),
             Str::startsWith($path, 'blogs/') => $this->blogPostPageName($path),
             Str::startsWith($path, 'categories/') => $this->categoryPageName($path),
+            Str::startsWith($path, 'services/') => $this->listingPageName($path),
             default => $this->humanizePath($path),
         };
     }
@@ -244,6 +245,15 @@ class VisitorTrackingService
         return $category
             ? 'Category: ' . $category->localized_name
             : 'Category: ' . Str::title(str_replace('-', ' ', $slug));
+    }
+
+    /** /services/{category}/{city}: "Category: Plumbing" or "Category: Plumbing – ottawa". */
+    private function listingPageName(string $path): string
+    {
+        [$slug, $city] = array_pad(explode('/', Str::after($path, 'services/'), 2), 2, null);
+        $name = $this->categoryPageName('categories/'.$slug);
+
+        return $city ? $name.' – '.Str::title(str_replace('-', ' ', $city)) : $name;
     }
 
     private function humanizePath(string $path): string

@@ -59,6 +59,32 @@
                 </div>
             </section>
 
+            {{-- ===================== SITE VISITS ===================== --}}
+            <section class="admin-section-block">
+                <div class="admin-section-heading">
+                    <div>
+                        <p class="admin-section-eyebrow">All Traffic</p>
+                        <h2 class="admin-section-title">Total Visits</h2>
+                    </div>
+                    <a href="{{ route('admin.visitors') }}" class="dash-link">Visitor analytics <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="dash-visits-grid">
+                    @foreach([
+                        ['Today', 'visitsToday', 'visitorsToday'],
+                        ['This month', 'visitsThisMonth', 'visitorsThisMonth'],
+                        ['All time', 'totalVisits', 'totalVisitors'],
+                    ] as [$label, $visitsKey, $uniqueKey])
+                        <div class="dash-visits-card">
+                            <span class="dash-visits-label">{{ $label }}</span>
+                            <strong class="dash-visits-val">{{ number_format($stats[$visitsKey] ?? 0) }}</strong>
+                            <span class="dash-visits-foot">total visits, from <b>{{ number_format($stats[$uniqueKey] ?? 0) }}</b> unique visitors</span>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="dash-visits-note">Counts the same person every time they come back. Pages opened within 5 minutes count as one visit; admins are not counted.</p>
+            </section>
+
             {{-- ===================== ACTION CENTER ===================== --}}
             <section class="admin-section-block">
                 <div class="admin-section-heading">
@@ -230,15 +256,15 @@
                             <strong class="dash-mini-val live-count">{{ $stats['liveVisitors'] ?? 0 }}</strong>
                         </div>
                         <div class="dash-mini-card">
-                            <span class="dash-mini-label">Today</span>
+                            <span class="dash-mini-label">Unique today</span>
                             <strong class="dash-mini-val">{{ number_format($stats['visitorsToday'] ?? 0) }}</strong>
                         </div>
                         <div class="dash-mini-card">
-                            <span class="dash-mini-label">This month</span>
+                            <span class="dash-mini-label">Unique this month</span>
                             <strong class="dash-mini-val">{{ number_format($stats['visitorsThisMonth'] ?? 0) }}</strong>
                         </div>
                         <div class="dash-mini-card">
-                            <span class="dash-mini-label">All time</span>
+                            <span class="dash-mini-label">Unique all time</span>
                             <strong class="dash-mini-val">{{ number_format($stats['totalVisitors'] ?? 0) }}</strong>
                         </div>
                     </div>
@@ -541,6 +567,12 @@
     <style>
         .dash-pending-total{background:#fef2f2;color:#b91c1c;font-weight:800;padding:.3rem .9rem;border-radius:99px;font-size:.85rem;}
         .dash-allclear{background:#ecfdf5;color:#047857;font-weight:800;padding:.3rem .9rem;border-radius:99px;font-size:.85rem;}
+        .dash-visits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+        .dash-visits-card{background:linear-gradient(135deg,#1d4ed8,#4338ca);color:#fff;border-radius:16px;padding:1.3rem 1.5rem;box-shadow:0 8px 24px -12px rgba(29,78,216,.6);}
+        .dash-visits-label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+        .dash-visits-val{display:block;font-size:2.4rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;}
+        .dash-visits-foot{font-size:.85rem;}
+        .dash-visits-note{font-size:.8rem;color:#64748b;margin:.7rem 0 0;}
         .dash-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;}
         .dash-action-card{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1rem 1.1rem;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .15s ease,box-shadow .15s ease;}
         .dash-action-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px -12px rgba(15,23,42,.35);}

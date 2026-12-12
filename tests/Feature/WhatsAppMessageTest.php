@@ -122,7 +122,7 @@ class WhatsAppMessageTest extends TestCase
     #[Test]
     public function test_whatsapp_url_format_is_correct()
     {
-        $response = $this->get(route('service-providers.show', $this->serviceProvider->id));
+        $response = $this->get(route('service-providers.show', $this->serviceProvider));
 
         $response->assertStatus(200);
 
@@ -301,7 +301,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => '+16138649118',
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertStatus(200);
         // "&" is percent-encoded inside the message, so it cannot cut the URL short.
@@ -320,7 +320,7 @@ class WhatsAppMessageTest extends TestCase
             'whatsapp_number' => null,
         ]);
 
-        $response = $this->get(route('service-providers.show', $sp->id));
+        $response = $this->get(route('service-providers.show', $sp));
 
         $response->assertSee('href="https://wa.me/16138649118?text=', false);
         $response->assertDontSee('wa.me/206138649118', false);

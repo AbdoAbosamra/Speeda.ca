@@ -99,11 +99,19 @@ class AdminDashboardController extends Controller
                 // counters (active/total categories & locations, total users,
                 // active notifications, new users today, 7/30/365-day visitors) were
                 // computed on every page load and never rendered.
+                $canadaNow = Carbon::now(config('app.timezone', 'America/Toronto'));
+                $today = $this->visitCounts($canadaNow->copy()->startOfDay(), $canadaNow->copy()->endOfDay());
+                $thisMonth = $this->visitCounts($canadaNow->copy()->startOfMonth(), $canadaNow->copy()->endOfMonth());
+                $allTime = $this->visitCounts();
+
                 $stats = [
                     'liveVisitors' => $visitorStats['live_visitors'] ?? 0,
-                    'visitorsToday' => $this->getVisitorsToday(),
-                    'visitorsThisMonth' => $this->getVisitorsThisMonth(),
-                    'totalVisitors' => $visitorStats['total_visitors'] ?? 0,
+                    'visitsToday' => $today['visits'],
+                    'visitsThisMonth' => $thisMonth['visits'],
+                    'totalVisits' => $allTime['visits'],
+                    'visitorsToday' => $today['unique'],
+                    'visitorsThisMonth' => $thisMonth['unique'],
+                    'totalVisitors' => $allTime['unique'],
                     'totalProviders' => ServiceProvider::count(),
                     'totalClients' => User::where('role', 'client')->count(),
                     'totalBlogs' => Post::count(),
@@ -185,41 +193,23 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Get visitors for today
+     * Every recorded visit next to the distinct visitors behind them, without
+     * admins. TrackVisitor merges one visitor's pages within 5 minutes into one visit.
+     *
+     * @return array{visits: int, unique: int}
      */
-    private function getVisitorsToday(): int
+    private function visitCounts(?Carbon $from = null, ?Carbon $to = null): array
     {
-        $canadaNow = Carbon::now(config('app.timezone', 'America/Toronto'));
-
-        return (int) Visitor::whereBetween('visited_at', [
-                $canadaNow->copy()->startOfDay(),
-                $canadaNow->copy()->endOfDay(),
-            ])
+        $row = Visitor::query()
+            ->when($from && $to, fn ($q) => $q->whereBetween('visited_at', [$from, $to]))
             ->where(function ($q) {
                 $q->whereNull('user_id')
                   ->orWhereDoesntHave('user', fn ($q) => $q->where('role', 'admin'));
             })
-            ->selectRaw($this->uniqueVisitorExpression() . ' as aggregate')
-            ->value('aggregate');
-    }
+            ->selectRaw('COUNT(*) as visits, ' . $this->uniqueVisitorExpression() . ' as unique_visitors')
+            ->first();
 
-    /**
-     * Get visitors for the current Canadian calendar month.
-     */
-    private function getVisitorsThisMonth(): int
-    {
-        $canadaNow = Carbon::now(config('app.timezone', 'America/Toronto'));
-
-        return (int) Visitor::whereBetween('visited_at', [
-                $canadaNow->copy()->startOfMonth(),
-                $canadaNow->copy()->endOfMonth(),
-            ])
-            ->where(function ($q) {
-                $q->whereNull('user_id')
-                  ->orWhereDoesntHave('user', fn ($q) => $q->where('role', 'admin'));
-            })
-            ->selectRaw($this->uniqueVisitorExpression() . ' as aggregate')
-            ->value('aggregate');
+        return ['visits' => (int) $row->visits, 'unique' => (int) $row->unique_visitors];
     }
 
     /**

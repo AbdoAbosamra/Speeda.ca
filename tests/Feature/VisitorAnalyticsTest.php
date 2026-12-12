@@ -135,4 +135,23 @@ class VisitorAnalyticsTest extends TestCase
         // Should count as 1 unique visitor (because of 5-minute deduplication)
         $this->assertGreaterThan(0, $stats['total_visitors']);
     }
+
+    public function test_dashboard_shows_total_visits_next_to_unique_visitors(): void
+    {
+        $visit = fn (string $ip, $at, ?int $userId = null) => \App\Models\Visitor::create([
+            'ip_hash' => $ip, 'user_agent_hash' => 'ua', 'path' => '/', 'user_id' => $userId, 'visited_at' => $at,
+        ]);
+        // One person three times today, another once a year ago, and an admin who is never counted.
+        $visit('a', now());
+        $visit('a', now());
+        $visit('a', now());
+        $visit('b', now()->subYear());
+        $visit('c', now(), $this->admin->id);
+
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSeeInOrder(['Total Visits', 'Today', '3', 'This month', '3', 'All time', '4'])
+            ->assertViewHas('stats', fn ($stats) => [$stats['visitsToday'], $stats['visitorsToday']] === [3, 1]
+                && [$stats['visitsThisMonth'], $stats['visitorsThisMonth']] === [3, 1]
+                && [$stats['totalVisits'], $stats['totalVisitors']] === [4, 2]);
+    }
 }

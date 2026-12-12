@@ -72,6 +72,7 @@
                 <div class="dash-visits-grid">
                     @foreach([
                         ['Today', 'visitsToday', 'visitorsToday'],
+                        ['This week', 'visitsThisWeek', 'visitorsThisWeek'],
                         ['This month', 'visitsThisMonth', 'visitorsThisMonth'],
                         ['All time', 'totalVisits', 'totalVisitors'],
                     ] as [$label, $visitsKey, $uniqueKey])
@@ -82,7 +83,27 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="dash-visits-note">Counts the same person every time they come back. Pages opened within 5 minutes count as one visit; admins are not counted.</p>
+                <p class="dash-visits-note">Counts the same person every time they come back. Pages opened within 5 minutes count as one visit; admins are not counted. Weeks run Sunday to Saturday and months from the 1st, Toronto time; each starts again from zero.</p>
+
+                <div class="dash-visits-history">
+                    @foreach(['Visits by month' => $visitsByMonth ?? [], 'Visits by week (Sunday – Saturday)' => $visitsByWeek ?? []] as $title => $rows)
+                        <div class="dash-panel">
+                            <h3 class="dash-panel-title">{{ $title }}</h3>
+                            <table class="dash-visits-table">
+                                <thead><tr><th>Period</th><th>Visits</th><th>Unique visitors</th></tr></thead>
+                                <tbody>
+                                    @foreach($rows as $row)
+                                        <tr>
+                                            <td>{{ $row['label'] }}@if($row['current']) <span class="dash-visits-now">so far</span>@endif</td>
+                                            <td>{{ number_format($row['visits']) }}</td>
+                                            <td>{{ number_format($row['unique']) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endforeach
+                </div>
             </section>
 
             {{-- ===================== ACTION CENTER ===================== --}}
@@ -376,13 +397,13 @@
                             </div>
                             <div class="dash-wa-cell">
                                 <span class="dash-wa-num">{{ number_format($weeklyWhatsappClicks ?? 0) }}</span>
-                                <span class="dash-wa-lbl">Last 7 days</span>
-                                <span class="dash-wa-trend">{!! $trend($weeklyWhatsappTrend ?? 0, 'vs prev 7d') !!}</span>
+                                <span class="dash-wa-lbl">This week (from Sunday)</span>
+                                <span class="dash-wa-trend">{!! $trend($weeklyWhatsappTrend ?? 0, 'vs last week so far') !!}</span>
                             </div>
                             <div class="dash-wa-cell">
                                 <span class="dash-wa-num">{{ number_format($monthlyWhatsappClicks ?? 0) }}</span>
-                                <span class="dash-wa-lbl">Last 30 days</span>
-                                <span class="dash-wa-trend">{!! $trend($monthlyWhatsappTrend ?? 0) !!}</span>
+                                <span class="dash-wa-lbl">This month (from the 1st)</span>
+                                <span class="dash-wa-trend">{!! $trend($monthlyWhatsappTrend ?? 0, 'vs last month so far') !!}</span>
                             </div>
                             <div class="dash-wa-cell">
                                 <span class="dash-wa-num" style="font-size:1.05rem;">{{ ($mostClickedCategory ?? false) ? $mostClickedCategory['name'] : 'N/A' }}</span>
@@ -578,6 +599,12 @@
         .dash-visits-val{display:block;font-size:2.4rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;}
         .dash-visits-foot{font-size:.85rem;}
         .dash-visits-note{font-size:.8rem;color:#64748b;margin:.7rem 0 0;}
+        .dash-visits-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-top:1rem;}
+        .dash-visits-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;}
+        .dash-visits-table th{text-align:start;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:#64748b;padding:.4rem .5rem;border-bottom:1px solid #e2e8f0;}
+        .dash-visits-table td{padding:.45rem .5rem;border-bottom:1px solid #f1f5f9;}
+        .dash-visits-table td:not(:first-child),.dash-visits-table th:not(:first-child){text-align:end;}
+        .dash-visits-now{font-size:.7rem;font-weight:700;color:#4338ca;background:#eef2ff;border-radius:99px;padding:.1rem .45rem;margin-inline-start:.3rem;}
         .dash-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;}
         .dash-action-card{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1rem 1.1rem;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:transform .15s ease,box-shadow .15s ease;}
         .dash-action-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px -12px rgba(15,23,42,.35);}

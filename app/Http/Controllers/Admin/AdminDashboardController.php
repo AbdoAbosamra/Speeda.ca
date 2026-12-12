@@ -55,16 +55,20 @@ class AdminDashboardController extends Controller
 
                 $dailyWhatsappTrend = $this->percentageChange($dailyWhatsappClicks, $yesterdayWhatsappClicks);
 
-                // Rolling 7-day window vs the previous 7-day window (equal length =
-                // a fair comparison; avoids the "partial current week vs full last
-                // week" distortion that always reads negative early in the period).
-                $weeklyWhatsappClicks = $this->whatsappClicksBetween($now->copy()->subDays(7), $now);
-                $lastWeekWhatsappClicks = $this->whatsappClicksBetween($now->copy()->subDays(14), $now->copy()->subDays(7));
+                // Calendar week (Sunday 00:00 to now) and calendar month (the 1st to now),
+                // each compared with the previous period up to the same point, so the
+                // trend is fair on day one instead of "1 day vs a full week".
+                $weekStart = $now->copy()->startOfWeek(Carbon::SUNDAY);
+                $weeklyWhatsappClicks = $this->whatsappClicksBetween($weekStart, $now);
+                $lastWeekWhatsappClicks = $this->whatsappClicksBetween($weekStart->copy()->subWeek(), $now->copy()->subWeek());
                 $weeklyWhatsappTrend = $this->percentageChange($weeklyWhatsappClicks, $lastWeekWhatsappClicks);
 
-                // Rolling 30-day window vs the previous 30-day window.
-                $monthlyWhatsappClicks = $this->whatsappClicksBetween($now->copy()->subDays(30), $now);
-                $lastMonthWhatsappClicks = $this->whatsappClicksBetween($now->copy()->subDays(60), $now->copy()->subDays(30));
+                $monthStart = $now->copy()->startOfMonth();
+                $monthlyWhatsappClicks = $this->whatsappClicksBetween($monthStart, $now);
+                $lastMonthWhatsappClicks = $this->whatsappClicksBetween(
+                    $monthStart->copy()->subMonthNoOverflow(),
+                    $now->copy()->subMonthNoOverflow()
+                );
                 $monthlyWhatsappTrend = $this->percentageChange($monthlyWhatsappClicks, $lastMonthWhatsappClicks);
 
                 $totalWhatsappClicks = $this->whatsappClicksBetween(null, null);
@@ -101,15 +105,36 @@ class AdminDashboardController extends Controller
                 // computed on every page load and never rendered.
                 $canadaNow = Carbon::now(config('app.timezone', 'America/Toronto'));
                 $today = $this->visitCounts($canadaNow->copy()->startOfDay(), $canadaNow->copy()->endOfDay());
+                $thisWeek = $this->visitCounts(
+                    $canadaNow->copy()->startOfWeek(Carbon::SUNDAY),
+                    $canadaNow->copy()->endOfWeek(Carbon::SATURDAY)
+                );
                 $thisMonth = $this->visitCounts($canadaNow->copy()->startOfMonth(), $canadaNow->copy()->endOfMonth());
                 $allTime = $this->visitCounts();
+
+                // Closed calendar periods, newest first, each counted on its own (no overlap).
+                $visitsByMonth = [];
+                for ($i = 0; $i < 12; $i++) {
+                    $start = $canadaNow->copy()->startOfMonth()->subMonthsNoOverflow($i);
+                    $visitsByMonth[] = ['label' => $start->format('F Y'), 'current' => $i === 0]
+                        + $this->visitCounts($start, $start->copy()->endOfMonth());
+                }
+                $visitsByWeek = [];
+                for ($i = 0; $i < 8; $i++) {
+                    $start = $canadaNow->copy()->startOfWeek(Carbon::SUNDAY)->subWeeks($i);
+                    $end = $start->copy()->endOfWeek(Carbon::SATURDAY);
+                    $visitsByWeek[] = ['label' => $start->format('M j') . ' – ' . $end->format('M j'), 'current' => $i === 0]
+                        + $this->visitCounts($start, $end);
+                }
 
                 $stats = [
                     'liveVisitors' => $visitorStats['live_visitors'] ?? 0,
                     'visitsToday' => $today['visits'],
+                    'visitsThisWeek' => $thisWeek['visits'],
                     'visitsThisMonth' => $thisMonth['visits'],
                     'totalVisits' => $allTime['visits'],
                     'visitorsToday' => $today['unique'],
+                    'visitorsThisWeek' => $thisWeek['unique'],
                     'visitorsThisMonth' => $thisMonth['unique'],
                     'totalVisitors' => $allTime['unique'],
                     'totalProviders' => ServiceProvider::count(),
@@ -122,6 +147,8 @@ class AdminDashboardController extends Controller
 
                 return compact(
                     'stats',
+                    'visitsByMonth',
+                    'visitsByWeek',
                     'dailyWhatsappClicks',
                     'dailyWhatsappTrend',
                     'weeklyWhatsappClicks',

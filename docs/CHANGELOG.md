@@ -38,6 +38,11 @@ once the list looks right. After a week without rollback, set
 - Read-only API `/api/v1/categories`, `/regions`, `/coverage` with tokens from
   Admin › API tokens. See `docs/API.md`.
 - Admin dashboard: Total Visits (today, this month, all time) next to unique visitors.
+- Admin dashboard counts by calendar period, Toronto time: weeks run Sunday to
+  Saturday and months from the 1st, and each starts again from zero. Adds a
+  "This week" card and tables of the last 12 months and 8 weeks. WhatsApp
+  "This week" and "This month" replace "Last 7 / 30 days"; their trend compares
+  with the previous period up to the same point.
 
 **Changed**
 - Canonical and hreflang of list pages use the new links; page 2 and later are

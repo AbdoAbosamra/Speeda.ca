@@ -154,4 +154,38 @@ class VisitorAnalyticsTest extends TestCase
                 && [$stats['visitsThisMonth'], $stats['visitorsThisMonth']] === [3, 1]
                 && [$stats['totalVisits'], $stats['totalVisitors']] === [4, 2]);
     }
+
+    public function test_weeks_and_months_are_calendar_periods_that_restart_from_zero(): void
+    {
+        // Tuesday 5 Jan 2027: the week began Sunday 3 Jan, the month on the 1st.
+        \Carbon\Carbon::setTestNow(\Carbon\Carbon::parse('2027-01-05 10:00', 'America/Toronto'));
+        $visit = fn (string $ip, string $at) => \App\Models\Visitor::create([
+            'ip_hash' => $ip, 'user_agent_hash' => 'ua', 'path' => '/', 'visited_at' => $at,
+        ]);
+        $visit('a', '2026-12-31 12:00:00'); // December, last week
+        $visit('b', '2027-01-02 23:59:00'); // January, last week (Saturday night)
+        $visit('c', '2027-01-03 00:00:00'); // January, this week (Sunday morning)
+        $visit('d', '2027-01-05 09:00:00'); // today
+
+        $provider = \App\Models\ServiceProvider::factory()->create();
+        $click = fn (string $at) => \Illuminate\Support\Facades\DB::table('analytics')->insert([
+            'provider_id' => $provider->id, 'action_type' => 'click_whatsapp', 'session_hash' => 's', 'ip_address' => 'hash:s', 'created_at' => $at, 'updated_at' => $at,
+        ]);
+        $click('2026-12-30 12:00:00'); // last month and last week: in neither "this" period
+        $click('2027-01-04 12:00:00'); // this week and this month
+
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('Visits by month')
+            ->assertViewHas('stats', fn ($s) => [$s['visitsThisWeek'], $s['visitsThisMonth']] === [2, 3])
+            ->assertViewHas('visitsByMonth', fn ($m) => [$m[0]['label'], $m[0]['visits'], $m[0]['current']] === ['January 2027', 3, true]
+                && [$m[1]['label'], $m[1]['visits'], $m[1]['current']] === ['December 2026', 1, false]
+                && count($m) === 12)
+            ->assertViewHas('visitsByWeek', fn ($w) => [$w[0]['label'], $w[0]['visits']] === ['Jan 3 – Jan 9', 2]
+                && [$w[1]['label'], $w[1]['visits']] === ['Dec 27 – Jan 2', 2]
+                && count($w) === 8)
+            ->assertViewHas('weeklyWhatsappClicks', 1)
+            ->assertViewHas('monthlyWhatsappClicks', 1);
+
+        \Carbon\Carbon::setTestNow();
+    }
 }

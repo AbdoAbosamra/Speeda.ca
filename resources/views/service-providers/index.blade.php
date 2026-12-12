@@ -398,20 +398,25 @@
                     params.delete('search');
                 }
 
-                if (locationFilter.value) {
-                    params.set('location', locationFilter.value);
-                } else {
-                    params.delete('location');
-                }
+                // Category and city go in the path: /services/{category}/{city}.
+                params.delete('category');
+                params.delete('location');
+                let path = @json(route('service-providers.index'));
+                const citySlug = @json(\App\Services\LocationClusterService::CITY_SLUGS)[locationFilter.value];
 
                 if (categoryFilter.value) {
-                    params.set('category', categoryFilter.value);
-                } else {
-                    params.delete('category');
+                    path += '/' + encodeURIComponent(categoryFilter.value);
+                    if (citySlug) {
+                        path += '/' + citySlug;
+                    }
+                }
+                if (locationFilter.value && !(categoryFilter.value && citySlug)) {
+                    params.set('location', locationFilter.value);
                 }
 
                 // تحديث URL وإعادة التحميل
-                window.location.href = `${window.location.pathname}?${params.toString()}`;
+                const qs = params.toString();
+                window.location.href = qs ? `${path}?${qs}` : path;
             }
 
             // البحث مع تأخير

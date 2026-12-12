@@ -77,7 +77,7 @@ class CategorySeoSettingsTest extends TestCase
         \Illuminate\Support\Facades\Facade::clearResolvedInstances();
         app()->setLocale('en');
 
-        return $this->get(route('service-providers.index', $query))->assertOk();
+        return $this->get(\App\Support\ListingUrl::fromQuery($query))->assertOk();
     }
 
     /** Visible text (body only, scripts and styles removed) of a response. */
@@ -164,7 +164,7 @@ class CategorySeoSettingsTest extends TestCase
         $ar->assertSee('<title>خدمات تنظيف قريبة منك | SPEEDA</title>', false);
         $ar->assertSee('<h1 class="mb-2">خدمات التنظيف المحلية</h1>', false);
         // Each language version is canonical to itself so Google can index it.
-        $ar->assertSee('<link rel="canonical" href="'.route('service-providers.index', ['category' => 'cleaning-services']).'&lang=ar">', false);
+        $ar->assertSee('<link rel="canonical" href="'.route('service-providers.index', ['category' => 'cleaning-services']).'?lang=ar">', false);
         // Arabic has no content of its own: the English content is not shown instead.
         $ar->assertDontSee('Why hire a cleaner');
     }
@@ -176,7 +176,7 @@ class CategorySeoSettingsTest extends TestCase
         $this->saveSeo('all', ['seo_title_en' => 'Cleaning Services | SPEEDA', 'h1_en' => 'Cleaning Services']);
         $this->saveSeo('cluster_ottawa', ['seo_title_en' => 'Cleaning Services in Ottawa | SPEEDA', 'seo_content_en' => 'Ottawa cleaning text.']);
 
-        $ottawaUrl = route('service-providers.index', ['category' => 'cleaning-services', 'location' => 'cluster_ottawa']);
+        $ottawaUrl = \App\Support\ListingUrl::fromQuery(['category' => 'cleaning-services', 'location' => 'cluster_ottawa']);
         $ottawa = $this->page(['category' => 'cleaning-services', 'location' => 'cluster_ottawa']);
         $ottawa->assertSee('<title>Cleaning Services in Ottawa | SPEEDA</title>', false);
         // H1 left empty for Ottawa: falls back to the all-cities H1.
@@ -245,7 +245,7 @@ class CategorySeoSettingsTest extends TestCase
             $original === null ? @unlink($path) : file_put_contents($path, $original);
         }
 
-        $this->assertStringContainsString('/service-providers?category=cleaning-services&amp;location=cluster_ottawa</loc>', $xml);
+        $this->assertStringContainsString('/services/cleaning-services/ottawa</loc>', $xml);
         $this->assertStringNotContainsString('location=cluster_gatineau', $xml);
     }
 

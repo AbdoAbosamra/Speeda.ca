@@ -546,6 +546,8 @@ return [
     'remove_consent_proof' => 'حذف الإثبات المرفق',
     'provider_section_photo' => 'الصورة الشخصية',
     'admin_only_field' => 'للأدمن فقط',
+    'provider_link' => 'رابط الصفحة',
+    'provider_link_hint' => 'حروف إنجليزية صغيرة وأرقام وشرطات فقط. الرابط القديم يظل يحوّل إلى الجديد.',
     'category_admin_hint' => 'مقدم الخدمة لا يقدر يغيّر مهنته بعد التسجيل (إلا لو كانت أخرى). الأدمن يقدر يصلّحها هنا.',
     'services_offered' => 'الخدمات المقدّمة',
     'services_offered_placeholder' => 'سباكة، صيانة، تركيب',

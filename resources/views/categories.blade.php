@@ -552,13 +552,13 @@
                                                     <ul class="list-unstyled mb-0">
                                                         @foreach($category->children as $child)
                                                             <li class="py-2 border-bottom border-light">
-                                                                <a href="{{ route('service-providers.index', array_filter(['category' => $child->slug, 'location' => $selectedCity?->id])) }}" class="text-decoration-none text-secondary d-flex align-items-center subcategory-link transition-all hover-primary">
+                                                                <a href="{{ \App\Support\ListingUrl::fromQuery(array_filter(['category' => $child->slug, 'location' => $selectedCity?->id])) }}" class="text-decoration-none text-secondary d-flex align-items-center subcategory-link transition-all hover-primary">
                                                                     <span class="me-2 text-primary" style="font-size: 0.6rem;">●</span> {{ $child->translated_name }}
                                                                 </a>
                                                             </li>
                                                         @endforeach
                                                         <li class="py-2 mt-1">
-                                                           <a href="{{ route('service-providers.index', array_filter(['category' => $category->slug, 'location' => $selectedCity?->id])) }}" class="text-primary fw-bold text-decoration-none d-flex align-items-center">
+                                                           <a href="{{ \App\Support\ListingUrl::fromQuery(array_filter(['category' => $category->slug, 'location' => $selectedCity?->id])) }}" class="text-primary fw-bold text-decoration-none d-flex align-items-center">
                                                                 {{ __('general.view_all') ?? 'View All' }} <i class="fas fa-arrow-right ms-2 rtl-flip small"></i>
                                                            </a>
                                                         </li>
@@ -567,7 +567,7 @@
                                             </div>
                                         @else
                                             <!-- Direct Link if no subcategories -->
-                                            <a href="{{ route('service-providers.index', array_filter(['category' => $category->slug, 'location' => $selectedCity?->id])) }}"
+                                            <a href="{{ \App\Support\ListingUrl::fromQuery(array_filter(['category' => $category->slug, 'location' => $selectedCity?->id])) }}"
                                                class="btn btn-light w-100 text-start d-flex justify-content-between align-items-center rounded-3 p-3 fw-medium text-decoration-none"
                                                style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
                                                 <span class="text-dark">{{ $category->translated_name }}</span>

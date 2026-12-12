@@ -392,13 +392,13 @@ class Category extends Model
         if ($this->isSubcategory() && $this->parent) {
             $breadcrumbs[] = [
                 'name' => $this->parent->name,
-                'url' => route('categories.show', $this->parent),
+                'url' => route('service-providers.index', ['category' => $this->parent->slug]),
             ];
         }
 
         $breadcrumbs[] = [
             'name' => $this->name,
-            'url' => route('categories.show', $this),
+            'url' => route('service-providers.index', ['category' => $this->slug]),
         ];
 
         return $breadcrumbs;
@@ -440,6 +440,13 @@ class Category extends Model
             $counter = 1;
             while (static::where('slug', $category->slug)->where('id', '!=', $category->id)->exists()) {
                 $category->slug = $originalSlug.'-'.$counter++;
+            }
+        });
+
+        // A renamed slug keeps redirecting: /services/<old> lands on the new link.
+        static::updated(function (self $category) {
+            if ($category->wasChanged('slug')) {
+                SlugRedirect::remember(SlugRedirect::CATEGORY, $category->getOriginal('slug'), $category->slug, $category->id);
             }
         });
     }

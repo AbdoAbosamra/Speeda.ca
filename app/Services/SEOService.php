@@ -78,7 +78,7 @@ class SEOService
                 __('seo.category_keywords'),
             ])),
             'og_type' => 'website',
-            'canonical' => route('service-providers.index', ['category' => $category->slug]),
+            'canonical' => \App\Support\ListingUrl::fromQuery(['category' => $category->slug]),
         ];
     }
 
@@ -197,7 +197,7 @@ class SEOService
             'url' => config('app.url'),
             'potentialAction' => [
                 '@type' => 'SearchAction',
-                'target' => config('app.url') . '/service-providers?search={search_term_string}',
+                'target' => route('service-providers.index').'?search={search_term_string}',
                 'query-input' => 'required name=search_term_string',
             ],
         ];

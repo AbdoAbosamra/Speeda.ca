@@ -18,6 +18,7 @@ use App\Services\CategoryCacheService;
 use App\Services\FacebookConversionService;
 use App\Services\LocationCacheService;
 use App\Services\LocationClusterService;
+use App\Support\ListingUrl;
 use App\Support\MergedCategoryFilters;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -26,15 +27,47 @@ class ServiceProviderController extends Controller
     /**
      * Display a listing of service providers (public index page)
      */
-    public function index(Request $request, \App\Domain\SEO\Services\SeoMetaService $seoService)
+    /**
+     * /services/{category?}/{city?}: puts the path back into the filters the
+     * list reads (category, location) and sends every other spelling of the
+     * same page (query filters, old or renamed slugs, capitals) to its link.
+     */
+    public function listing(Request $request, \App\Domain\SEO\Services\SeoMetaService $seoService, ?string $category = null, ?string $city = null)
     {
-        if ($request->input('category') === 'construction-services') {
-            $redirectParams = $request->query();
-            $redirectParams['category'] = 'renovation-construction';
+        $status = (int) config('seo.listing_redirect_status');
+        $params = $request->query();
+        $query = $params;
 
-            return redirect()->route('service-providers.index', $redirectParams)->setStatusCode(301);
+        if ($category !== null) {
+            $params['category'] = ListingUrl::categorySlug(strtolower($category));
+            abort_if($params['category'] === null, 404);
         }
 
+        if ($city !== null) {
+            $clusterKey = LocationClusterService::clusterForCitySlug(strtolower($city));
+            abort_if($clusterKey === null, 404);
+            $params['location'] = $clusterKey;
+        }
+
+        // Query filters win over the path, as the old ?category= link did.
+        $params = array_merge($params, array_intersect_key($query, array_flip(['category', 'location'])));
+        $target = ListingUrl::fromQuery($params);
+        $canonical = Request::create($target); // path and sorted query only: host and scheme may differ behind the proxy
+        if ($canonical->getPathInfo() !== $request->getPathInfo() || $canonical->getQueryString() !== $request->getQueryString()) {
+            return redirect()->to($target, $status);
+        }
+
+        $pathKeys = array_keys(array_filter(['category' => $category, 'location' => $city]));
+        foreach ($pathKeys as $key) {
+            $request->query->set($key, $params[$key]);
+        }
+        $request->attributes->set('listing_path_keys', $pathKeys);
+
+        return $this->index($request, $seoService);
+    }
+
+    public function index(Request $request, \App\Domain\SEO\Services\SeoMetaService $seoService)
+    {
         // Resolve category if requested
         $selectedCategory = null;
         if ($request->filled('category')) {
@@ -153,7 +186,8 @@ class ServiceProviderController extends Controller
             ->orderByDesc('views')
             ->orderBy('created_at')
             ->paginate(12)
-            ->withQueryString();
+            // The path already carries category and city (see listing()).
+            ->appends(\Illuminate\Support\Arr::except($request->query(), array_merge(['page'], $request->attributes->get('listing_path_keys', []))));
 
         // PERFORMANCE: Use cached categories from Redis (24h TTL)
         // Merge the configured categories (e.g. renovation/construction) into a single option.

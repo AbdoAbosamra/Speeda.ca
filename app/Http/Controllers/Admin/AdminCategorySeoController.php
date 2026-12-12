@@ -51,7 +51,7 @@ class AdminCategorySeoController extends Controller
 
         $pageUrls = [];
         foreach (CategorySeoSetting::LOCALES as $locale) {
-            $pageUrls[$locale] = route('service-providers.index', array_filter([
+            $pageUrls[$locale] = \App\Support\ListingUrl::fromQuery(array_filter([
                 'category' => $category->slug,
                 'location' => $city === CategorySeoSetting::ALL_CITIES ? null : $city,
                 'lang' => $locale,

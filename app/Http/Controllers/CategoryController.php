@@ -82,19 +82,4 @@ class CategoryController extends Controller
         return view('categories', $data);
     }
 
-    /**
-     * Display specified category (Frontend) - SEO-friendly with slug
-     */
-    public function show(Category $category)
-    {
-        if (! $category->is_active) {
-            if ($category->slug === 'construction-services') {
-                return redirect()->route('service-providers.index', ['category' => 'renovation-construction'])->setStatusCode(301);
-            }
-
-            abort(404);
-        }
-
-        return redirect()->route('service-providers.index', ['category' => $category->slug])->setStatusCode(301);
-    }
 }

@@ -14,6 +14,10 @@ abstract class BaseSeoBuilder
         // Strip common tracking parameters and noise
         $url = Request::url();
         $query = Request::query();
+        // Filters that /services/{category}/{city} already carries in the path.
+        foreach (request()->attributes->get('listing_path_keys', []) as $key) {
+            unset($query[$key]);
+        }
 
         // Remove tracking / noise parameters
         unset(

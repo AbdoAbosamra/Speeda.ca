@@ -134,7 +134,7 @@ class SecurityTest extends TestCase
         // Try SQL injection in search
         $maliciousInput = "'; DROP TABLE users; --";
 
-        $response = $this->get('/service-providers?search=' . urlencode($maliciousInput));
+        $response = $this->get('/services?search=' . urlencode($maliciousInput));
 
         // Should not cause error and users table should still exist
         $response->assertStatus(200);
@@ -320,7 +320,7 @@ class SecurityTest extends TestCase
 
         // Should redirect to service providers (since dashboard redirects there)
         $response = $this->get('/dashboard');
-        $response->assertRedirect('/service-providers');
+        $response->assertRedirect('/services');
     }
 
     #[Test]

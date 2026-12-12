@@ -72,6 +72,46 @@ class LocationClusterService
     ];
 
     /**
+     * The city word of each cluster in /services/{category}/{city} links.
+     * Never rename one: links already shared and indexed would break.
+     */
+    public const CITY_SLUGS = [
+        'cluster_montreal'                      => 'montreal',
+        'cluster_ottawa'                        => 'ottawa',
+        'cluster_gatineau'                      => 'gatineau',
+        'cluster_mississauga'                   => 'mississauga',
+        'cluster_brampton'                      => 'brampton',
+        'cluster_oakville_burlington_milton'    => 'oakville-burlington-milton',
+        'cluster_markham_vaughan_richmond_hill' => 'markham-vaughan-richmond-hill',
+        'cluster_oshawa_whitby_ajax'            => 'oshawa-whitby-ajax',
+        'cluster_city_of_toronto'               => 'toronto',
+    ];
+
+    public static function citySlug(mixed $clusterKey): ?string
+    {
+        return is_string($clusterKey) ? (self::CITY_SLUGS[$clusterKey] ?? null) : null;
+    }
+
+    public static function clusterForCitySlug(string $citySlug): ?string
+    {
+        return array_search($citySlug, self::CITY_SLUGS, true) ?: null;
+    }
+
+    /** The named cluster a location row belongs to (same cities getClusterIds() returns), or null. */
+    public function clusterKeyForLocation(int $locationId): ?string
+    {
+        $city = strtolower(trim((string) Location::whereKey($locationId)->value('city')));
+
+        foreach (self::NAMED_CLUSTERS as $key => $cities) {
+            if (in_array($city, $cities, true)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Public location filter choices shared by home and service provider listings.
      *
      * @return array<string, string>

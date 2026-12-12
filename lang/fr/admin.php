@@ -547,6 +547,8 @@ return [
     'remove_consent_proof' => 'Supprimer la preuve jointe',
     'provider_section_photo' => 'Photo de profil',
     'admin_only_field' => 'Admin seulement',
+    'provider_link' => 'Lien du profil',
+    'provider_link_hint' => 'Lettres minuscules, chiffres et tirets uniquement. L\'ancien lien redirige toujours vers le nouveau.',
     'category_admin_hint' => 'Le prestataire ne peut pas changer son métier après l\'inscription (sauf s\'il est « Autres »). L\'admin peut le corriger ici.',
     'services_offered' => 'Services proposés',
     'services_offered_placeholder' => 'Plomberie, Réparations, Installation',

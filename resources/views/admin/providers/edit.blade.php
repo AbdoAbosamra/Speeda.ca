@@ -130,6 +130,17 @@
                             @error('company_name') <span class="apx-error">{{ $message }}</span> @enderror
                         </div>
 
+                        <div class="apx-field">
+                            <label for="slug">{{ __('admin.provider_link') }} <em>{{ __('admin.admin_only_field') }}</em></label>
+                            <div dir="ltr" style="display:flex;align-items:center;gap:.25rem">
+                                <span>{{ url('/pro') }}/</span>
+                                <input type="text" name="slug" id="slug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                                       value="{{ old('slug', $provider->slug) }}" style="flex:1">
+                            </div>
+                            <small>{{ __('admin.provider_link_hint') }}</small>
+                            @error('slug') <span class="apx-error">{{ $message }}</span> @enderror
+                        </div>
+
                         <div class="apx-grid-2">
                             <div class="apx-field">
                                 <label for="category_id">{{ __('admin.category') }} <em>{{ __('admin.admin_only_field') }}</em></label>

@@ -386,10 +386,10 @@ class SystemAuditTest extends TestCase
 
         // Visit dashboard (should redirect to service-providers.index)
         $response = $this->get('/dashboard');
-        $response->assertRedirect('/service-providers');
+        $response->assertRedirect('/services');
 
         // Follow redirect to see the actual page
-        $response = $this->get('/service-providers');
+        $response = $this->get('/services');
         $response->assertStatus(200);
 
         // Check if profile link exists in navigation
@@ -420,7 +420,7 @@ class SystemAuditTest extends TestCase
             '/login' => 302, // Redirects to /register (tabbed UI)
             '/register' => 200,
             '/dashboard' => 302, // Redirects to login if not authenticated
-            '/service-providers' => 200,
+            '/services' => 200,
             "/pro/{$this->serviceProvider->slug}" => 200,
         ];
 

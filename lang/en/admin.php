@@ -520,6 +520,8 @@ return [
     'remove_consent_proof' => 'Remove attached proof',
     'provider_section_photo' => 'Profile photo',
     'admin_only_field' => 'Admin only',
+    'provider_link' => 'Profile link',
+    'provider_link_hint' => 'Lowercase letters, numbers and hyphens only. The old link keeps redirecting to the new one.',
     'category_admin_hint' => 'Providers cannot change their profession after signup (unless it is Others). Admins can correct it here.',
     'services_offered' => 'Services offered',
     'services_offered_placeholder' => 'Plumbing, Repairs, Installation',

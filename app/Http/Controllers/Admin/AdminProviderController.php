@@ -131,6 +131,8 @@ class AdminProviderController extends Controller
 
         $validated = $request->validate([
             'company_name' => ['required', 'string', 'max:255'],
+            // The /pro/{slug} link. Changing it keeps the old link redirecting (SlugRedirect).
+            'slug' => ['nullable', 'string', 'max:80', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('service_providers', 'slug')->ignore($serviceProvider->id)],
             'category_id' => ['nullable', 'exists:categories,id'],
             'location_id' => ['nullable', 'exists:locations,id'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -265,6 +267,9 @@ class AdminProviderController extends Controller
                     }
                 }
 
+                if (filled($validated['slug'] ?? null)) {
+                    $serviceProvider->slug = $validated['slug']; // not mass assignable on purpose
+                }
                 $serviceProvider->update($data);
 
                 // Separate from update() above: this records who uploaded the

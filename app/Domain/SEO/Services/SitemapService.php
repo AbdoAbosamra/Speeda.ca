@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\CategorySeoSetting;
 use App\Models\Location;
 use App\Services\LocationClusterService;
+use App\Support\ListingUrl;
 use App\Models\Offer;
 use App\Models\Post;
 use App\Models\ServiceProvider;
@@ -80,15 +81,22 @@ class SitemapService
             }
 
             // 3. Active Categories with actual providers (Prevents Soft 404 / Thin Content)
+            // Members of a merged group are listed once, as the group's page.
+            $mergedListed = [];
             Category::where('is_active', true)
                 ->where(function ($query) {
                     $query->whereHas('serviceProviders', fn ($q) => $q->publiclyVisible())
                           ->orWhereHas('children.serviceProviders', fn ($q) => $q->publiclyVisible());
                 })
-                ->chunk(100, function ($categories) use ($sitemap, $locales, &$urlCount) {
+                ->chunk(100, function ($categories) use ($sitemap, $locales, &$urlCount, &$mergedListed) {
                     foreach ($categories as $category) {
+                        $url = ListingUrl::fromQuery(['category' => $category->slug]);
+                        if (isset($mergedListed[$url])) {
+                            continue;
+                        }
+                        $mergedListed[$url] = true;
                         $sitemap->add($this->createCanonicalEntry(
-                            route('service-providers.index', ['category' => $category->slug]),
+                            $url,
                             0.8,
                             Url::CHANGE_FREQUENCY_WEEKLY,
                             $locales,
@@ -125,7 +133,7 @@ class SitemapService
                     }
 
                     $sitemap->add($this->createCanonicalEntry(
-                        route('service-providers.index', ['category' => $category->slug, 'location' => $setting->location_key]),
+                        ListingUrl::fromQuery(['category' => $category->slug, 'location' => $setting->location_key]),
                         0.8,
                         Url::CHANGE_FREQUENCY_WEEKLY,
                         $locales,

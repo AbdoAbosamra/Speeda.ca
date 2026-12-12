@@ -44,7 +44,13 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Static pages
 Route::get('/locations', [LocationController::class, 'index'])->name('location');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories');
-Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
+// Old category links: one redirect to the category's /services link.
+Route::get('/categories/{category}', function (\Illuminate\Http\Request $request, string $category) {
+    $slug = \App\Support\ListingUrl::categorySlug($category);
+    abort_unless($slug, 404);
+
+    return redirect()->to(\App\Support\ListingUrl::fromQuery(['category' => $slug] + $request->query()), config('seo.listing_redirect_status'));
+})->where('category', '[A-Za-z0-9-]+')->name('categories.show');
 Route::get('/blogs', [BlogController::class, 'index'])->name('blogs.index');
 Route::get('/blogs/{post:slug}', [BlogController::class, 'show'])->name('blogs.show');
 Route::get('/privacy-policy', [LegalPageController::class, 'privacyPolicy'])->name('privacy-policy');
@@ -96,12 +102,30 @@ Route::get('/offers/{slug}/whatsapp', [OfferController::class, 'go'])
     ->name('offers.go');
 
 // ==================== SERVICE PROVIDERS - PUBLIC ====================
-Route::get('/service-providers', [ServiceProviderController::class, 'index'])
+// Provider list: /services, /services/{category}, /services/{category}/{city}.
+Route::get('/services/{category?}/{city?}', [ServiceProviderController::class, 'listing'])
+    ->where(['category' => '[A-Za-z0-9-]+', 'city' => '[A-Za-z0-9-]+'])
     ->name('service-providers.index');
 
-// Public profile view: short link built from the name (spec 2.4)
+// Old list links (?category=…&location=cluster_…) go to the /services link.
+Route::get('/service-providers', fn (\Illuminate\Http\Request $request) => redirect()->to(
+    \App\Support\ListingUrl::fromQuery($request->query()),
+    config('seo.listing_redirect_status')
+))->name('service-providers.legacy-index');
+
+// Public profile view: short link built from the name (spec 2.4). A link the
+// admin changed keeps working through its old slug.
 Route::get('/pro/{serviceProvider:slug}', [ServiceProviderController::class, 'show'])
     ->where('serviceProvider', '[a-z0-9-]+')
+    ->missing(function (\Illuminate\Http\Request $request) {
+        $id = \App\Models\SlugRedirect::target(\App\Models\SlugRedirect::PROVIDER, (string) $request->route('serviceProvider'));
+        $provider = $id ? \App\Models\ServiceProvider::find($id) : null;
+        abort_unless($provider, 404);
+        $query = $request->server('QUERY_STRING');
+        $url = route('service-providers.show', $provider);
+
+        return redirect()->to($query ? "{$url}?{$query}" : $url, 301);
+    })
     ->name('service-providers.show');
 
 // Old numeric profile links: 301 to the short link, query string kept.

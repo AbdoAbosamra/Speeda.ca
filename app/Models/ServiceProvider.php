@@ -159,6 +159,13 @@ class ServiceProvider extends Model implements HasMedia
                 $provider->saveQuietly();
             }
         });
+
+        // An admin may change the link; the old one keeps redirecting.
+        static::updated(function (self $provider) {
+            if ($provider->wasChanged('slug')) {
+                SlugRedirect::remember(SlugRedirect::PROVIDER, $provider->getOriginal('slug'), $provider->slug, $provider->id);
+            }
+        });
     }
 
     /**

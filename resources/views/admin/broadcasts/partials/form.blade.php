@@ -80,12 +80,14 @@
             </div>
 
             @php $audience = old('audience', $broadcast->audience ?: 'all'); @endphp
-            <div class="admin-field">
-                <label><input type="radio" name="audience" value="all" @checked($audience === 'all')>
-                    All providers ({{ number_format($audienceCounts['all']) }})</label>
-                <label><input type="radio" name="audience" value="incomplete" @checked($audience === 'incomplete')>
-                    Incomplete profiles, below 100% ({{ number_format($audienceCounts['incomplete']) }})</label>
-                @error('audience')<small>{{ $message }}</small>@enderror
+            <div class="broadcast-audience" role="radiogroup" aria-label="Audience">
+                @foreach(['all' => 'All providers', 'incomplete' => 'Incomplete profiles, below 100%'] as $value => $label)
+                    <label class="broadcast-audience-option">
+                        <input type="radio" name="audience" value="{{ $value }}" @checked($audience === $value)>
+                        <span>{{ $label }} ({{ number_format($audienceCounts[$value]) }})</span>
+                    </label>
+                @endforeach
+                @error('audience')<small class="admin-field-error">{{ $message }}</small>@enderror
             </div>
 
             <p class="broadcast-note">
@@ -205,9 +207,12 @@
         .broadcast-placeholders code { background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 6px; font-size: .82rem; }
         .broadcast-placeholders span { color: #64748b; font-size: .82rem; margin-inline-start: 8px; }
 
-        .broadcast-audience { text-align: center; padding: 12px 0 6px; }
-        .broadcast-audience-count { display: block; font-size: 2.4rem; font-weight: 800; color: #0F1F3D; line-height: 1; }
-        .broadcast-audience-label { display: block; margin-top: 6px; font-size: .85rem; color: #64748b; }
+        .broadcast-audience { display: grid; gap: 10px; }
+        .broadcast-audience-option { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 12px; color: #0f172a; font-weight: 600; cursor: pointer; }
+        .broadcast-audience-option:hover { border-color: #93c5fd; }
+        .broadcast-audience-option:has(input:checked) { border-color: #2563eb; background: #eff6ff; box-shadow: inset 0 0 0 1px #2563eb; }
+        .broadcast-audience-option:focus-within { outline: 3px solid #bfdbfe; outline-offset: 2px; }
+        .broadcast-audience-option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #2563eb; }
         .broadcast-note { font-size: .82rem; color: #64748b; line-height: 1.6; margin: 12px 0 0; }
 
         .broadcast-danger-zone { margin-top: 24px; border: 2px solid #fecaca; }

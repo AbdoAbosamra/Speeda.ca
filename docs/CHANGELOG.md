@@ -19,6 +19,10 @@ In progress in the working tree, not yet committed:
   `AdminUserController`, `AdminLocationController` and `AdminMaintenanceController`
   (same routes and behaviour).
 - Docs consolidated into `docs/`. Old reports moved to `_Project_Docs/archive/`.
+- "Email All Providers" in the admin can target only providers whose profile is
+  below 100%. Deploy with `RUN_MIGRATIONS=true` (adds
+  `provider_broadcasts.audience`; the previous code ignores it, so a rollback
+  is safe).
 
 ## 2026-12-12: Short links, read-only API and total visits
 

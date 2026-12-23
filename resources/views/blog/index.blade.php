@@ -134,9 +134,9 @@
                                             <i class="fas fa-tag me-1"></i> {{ $post->category->translated_name ?? $post->category->name }}
                                         </div>
                                     @endif
-                                    @if($post->location)
-                                        <div style="position: absolute; top: 12px; left: 12px; background: rgba(255, 255, 255, 0.9); color: #4a5568; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                                            <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ $post->location->localized_name }}
+                                    @if($post->locations->isNotEmpty())
+                                        <div style="position: absolute; bottom: 12px; left: 12px; max-width: calc(100% - 24px); background: rgba(255, 255, 255, 0.9); color: #4a5568; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                            <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ $post->locations->map->localized_name->implode(' – ') }}
                                         </div>
                                     @endif
                                 </div>

@@ -1,6 +1,10 @@
 @php
     $currentImage = $post->exists ? $post->image_url : asset('images/banner.png');
     $currentStatus = old('status', $post->status ?: ($post->is_published ? 'published' : 'draft'));
+    // Unticked boxes are not submitted, so after a failed save "missing" means "none", not "as saved".
+    $selectedLocations = collect(session()->hasOldInput() ? old('location_ids', []) : $post->locations->modelKeys())
+        ->map(fn ($id) => (int) $id)
+        ->all();
 @endphp
 
 <form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="admin-blog-form">
@@ -160,18 +164,20 @@
                 @error('category_id')<small>{{ $message }}</small>@enderror
             </label>
 
-            <label class="admin-field">
-                <span>Location</span>
-                <select name="location_id">
-                    <option value="">No location (Global)</option>
+            <fieldset class="blog-locations">
+                <legend>Locations</legend>
+                <p>Choose one or more cities. Leave all unticked for a global post.</p>
+                <div class="blog-locations-list">
                     @foreach($locations as $location)
-                        <option value="{{ $location->id }}" @selected((string) old('location_id', $post->location_id) === (string) $location->id)>
-                            {{ $location->city }}
-                        </option>
+                        <label>
+                            <input type="checkbox" name="location_ids[]" value="{{ $location->id }}" @checked(in_array($location->id, $selectedLocations, true))>
+                            <span>{{ $location->city }}</span>
+                        </label>
                     @endforeach
-                </select>
-                @error('location_id')<small>{{ $message }}</small>@enderror
-            </label>
+                </div>
+                @error('location_ids')<small class="admin-field-error">{{ $message }}</small>@enderror
+                @error('location_ids.*')<small class="admin-field-error">{{ $message }}</small>@enderror
+            </fieldset>
 
             <label class="admin-check-row">
                 <input type="hidden" name="allow_indexing" value="0">
@@ -239,6 +245,12 @@
 
 @push('styles')
     <style>
+        .blog-locations { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
+        .blog-locations legend { float: none; margin: 0 0 .25rem; color: var(--text-primary); font-size: .85rem; font-weight: 800; }
+        .blog-locations p { margin: 0 0 .5rem; color: #64748b; font-size: .8rem; }
+        .blog-locations-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .blog-locations-list label { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .7rem; border: 1px solid #dbe3ef; border-radius: 12px; font-size: .85rem; font-weight: 600; cursor: pointer; }
+        .blog-locations-list label:has(:checked) { border-color: #6366f1; background: #eef2ff; color: #3730a3; }
         .blog-preview-modal { position: fixed; inset: 0; z-index: 1080; display: none; }
         .blog-preview-modal.is-open { display: block; }
         .blog-preview-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.62); }

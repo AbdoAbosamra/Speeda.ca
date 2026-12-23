@@ -234,7 +234,8 @@ class BlogPostController extends Controller
             'seo_description_ar' => ['nullable', 'string', 'max:500'],
             'seo_description_fr' => ['nullable', 'string', 'max:500'],
             'category_id' => ['nullable', 'exists:categories,id'],
-            'location_id' => ['nullable', 'exists:locations,id'],
+            'location_ids' => ['nullable', 'array'],
+            'location_ids.*' => ['integer', 'distinct', 'exists:locations,id'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'published_at' => ['nullable', 'date'],
             'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
@@ -281,7 +282,6 @@ class BlogPostController extends Controller
             'seo_description_ar' => $validated['seo_description_ar'] ?: $excerptAr,
             'seo_description_fr' => $validated['seo_description_fr'] ?: $excerptFr,
             'category_id' => $validated['category_id'] ?? null,
-            'location_id' => $validated['location_id'] ?? null,
             'status' => $status,
             'is_published' => $status === 'published',
             'published_at' => $publishedAt,
@@ -310,6 +310,7 @@ class BlogPostController extends Controller
 
         $post->fill($this->onlyExistingColumns($data));
         $post->save();
+        $post->locations()->sync($validated['location_ids'] ?? []);
 
         // Blog edits now land in the admin activity log like every other module.
         $isNew ? $this->logCreate($post) : $this->logUpdate($post, $oldValues);

@@ -23,10 +23,10 @@ class BlogController extends Controller
 
         $posts = Post::query()
             ->published()
-            ->with(['author', 'category', 'location'])
+            ->with(['author', 'category', 'locations'])
             ->when($search !== '', fn($q) => $q->searchPublic($search))
             ->when($categoryId, fn($q) => $q->where('category_id', $categoryId))
-            ->when($locationId, fn($q) => $q->where('location_id', $locationId))
+            ->when($locationId, fn($q) => $q->whereHas('locations', fn($l) => $l->whereKey($locationId)))
             ->latestPublished()
             ->paginate(9)
             ->withQueryString();

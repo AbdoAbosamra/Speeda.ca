@@ -431,7 +431,7 @@ return [
     'profile_completion' => 'اكتمال الملف',
     'views' => 'المشاهدات',
     'delete_provider' => 'حذف ملف المزوّد',
-    'delete_provider_warning' => 'يحذف الملف وتقييماته وتزكياته والوسائط المرفوعة. حساب المستخدم يبقى. لا يمكن التراجع.',
+    'delete_provider_warning' => 'يحذف الملف وتقييماته والوسائط المرفوعة. حساب المستخدم يبقى. لا يمكن التراجع.',
     'confirm_delete_provider' => 'حذف ملف المزوّد وكل وسائطه نهائياً؟ لا يمكن التراجع عن هذا.',
     'provider_updated_successfully' => 'تم تحديث المزوّد بنجاح.',
     'provider_deleted_successfully' => 'تم حذف ملف المزوّد.',

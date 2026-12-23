@@ -135,7 +135,6 @@ class ServiceProvider extends Model implements HasMedia
         'views',
         'rating',
         'calculated_rating',
-        'endorsement_count',
         'first_review_received_email_sent_at',
         'fifth_review_received_email_sent_at',
     ];
@@ -524,25 +523,6 @@ class ServiceProvider extends Model implements HasMedia
     public function activeReviews()
     {
         return $this->reviews()->where('is_active', true);
-    }
-
-    /**
-     * Get all endorsements for this service provider.
-     */
-    public function endorsements(): HasMany
-    {
-        return $this->hasMany(Endorsement::class);
-    }
-
-    /**
-     * Check if a user has endorsed this provider.
-     */
-    public function isEndorsedBy(?int $userId): bool
-    {
-        if (!$userId) {
-            return false;
-        }
-        return $this->endorsements()->where('user_id', $userId)->exists();
     }
 
     /**

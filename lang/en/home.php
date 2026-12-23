@@ -103,7 +103,6 @@ return [
     'discover_providers_desc' => 'Browse our verified professionals ready to help you.',
     'verified_badge' => '',
     'reviews' => 'Reviews',
-    'recommendations' => 'Recommendations',
     'view_profile' => 'View Profile',
     'contact_provider' => 'Contact',
     'for_clients' => 'For Clients',

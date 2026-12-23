@@ -23,6 +23,9 @@ In progress in the working tree, not yet committed:
   below 100%. Deploy with `RUN_MIGRATIONS=true` (adds
   `provider_broadcasts.audience`; the previous code ignores it, so a rollback
   is safe).
+- Removed the "Recommend" feature (button, counters, route, model). The
+  `endorsements` table and `service_providers.endorsement_count` stay in the
+  database, unused, so a rollback loses nothing.
 - A blog post can belong to several cities and is listed under each of them.
   Deploy with `RUN_MIGRATIONS=true` (new table `location_post`, filled from
   `posts.location_id`; that column stays for now, so a rollback is safe).

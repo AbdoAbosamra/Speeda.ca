@@ -53,7 +53,6 @@ class ServiceProviderFactory extends Factory
             'rating' => fake()->randomFloat(2, 1, 5),
             'calculated_rating' => fake()->randomFloat(2, 1, 5),
             'views' => fake()->numberBetween(0, 1000),
-            'endorsement_count' => fake()->numberBetween(0, 50),
             'profile_completion_percent' => fake()->numberBetween(30, 100),
             'availability_schedule' => ['monday' => '9-17', 'tuesday' => '9-17', 'wednesday' => '9-17'],
             'service_area' => fake()->city(),

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\AdminNotification;
 use App\Models\Category;
-use App\Models\Endorsement;
 use App\Models\Location;
 use App\Models\Post;
 use App\Models\ProviderAnalytics;
@@ -12,7 +11,6 @@ use App\Models\Review;
 use App\Models\ServiceProvider;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class TestDataSeeder extends Seeder
 {
@@ -57,7 +55,6 @@ class TestDataSeeder extends Seeder
         $this->seedServiceProviders();
         $this->seedClients();
         $this->seedReviews();
-        $this->seedEndorsements();
         $this->seedAnalytics();
         $this->seedPosts();
         $this->seedNotifications();
@@ -362,73 +359,6 @@ class TestDataSeeder extends Seeder
     }
 
     // ──────────────────────────────────────────────
-    //  Phase 7 — Endorsements
-    // ──────────────────────────────────────────────
-
-    private function seedEndorsements(): void
-    {
-        $existing = Endorsement::count();
-        if ($existing > 0) {
-            $this->command->info("  ✓ {$existing} endorsements exist. Skipping.");
-            return;
-        }
-
-        $providers = ServiceProvider::whereHas('user', fn($q) =>
-            $q->where('email', 'like', '%@test-speeda.ca')
-        )->pluck('id')->toArray();
-
-        $clients = User::where('email', 'like', '%@test-speeda.ca')
-            ->where('role', 'client')
-            ->pluck('id')->toArray();
-
-        if (empty($providers) || empty($clients)) {
-            $this->command->warn('  ⚠ Providers or clients missing. Skipping endorsements.');
-            return;
-        }
-
-        $target = min(count($providers) * 2, 60);
-        $this->command->info("  Creating {$target} endorsements...");
-        $bar = $this->command->getOutput()->createProgressBar($target);
-        $bar->setFormat('  %current%/%max% [%bar%] %message%');
-        $bar->setMessage('Endorsements...');
-        $bar->start();
-
-        $inserts = [];
-        $seen = [];
-
-        for ($i = 0; $i < $target; $i++) {
-            $pid = $providers[array_rand($providers)];
-            $cid = $clients[array_rand($clients)];
-            $key = "{$pid}_{$cid}";
-
-            if (isset($seen[$key])) {
-                continue;
-            }
-            $seen[$key] = true;
-
-            $inserts[] = [
-                'service_provider_id' => $pid,
-                'user_id' => $cid,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-            $bar->advance();
-        }
-
-        if (!empty($inserts)) {
-            DB::table('endorsements')->insert($inserts);
-            // Update endorsement counts
-            foreach (array_count_values(array_column($inserts, 'service_provider_id')) as $pid => $count) {
-                ServiceProvider::where('id', $pid)->increment('endorsement_count', $count);
-            }
-        }
-
-        $bar->finish();
-        $this->command->line('');
-        $this->command->info('  ✓ Endorsements created.');
-    }
-
-    // ──────────────────────────────────────────────
     //  Phase 8 — Analytics
     // ──────────────────────────────────────────────
 
@@ -579,7 +509,6 @@ class TestDataSeeder extends Seeder
 
         $users = User::where('email', 'like', '%@test-speeda.ca')->count();
         $reviews = Review::count();
-        $endorsements = Endorsement::count();
         $analytics = ProviderAnalytics::count();
         $posts = Post::count();
         $notifications = AdminNotification::count();
@@ -589,7 +518,6 @@ class TestDataSeeder extends Seeder
         $this->command->info("  Users (test):         {$users}");
         $this->command->info("  Service Providers:    {$providers}");
         $this->command->info("  Reviews:              {$reviews}");
-        $this->command->info("  Endorsements:         {$endorsements}");
         $this->command->info("  Analytics records:    {$analytics}");
         $this->command->info("  Blog posts:           {$posts}");
         $this->command->info("  Admin notifications:  {$notifications}");
@@ -618,7 +546,6 @@ class TestDataSeeder extends Seeder
 
         $userCount = count($testUserIds);
 
-        Endorsement::whereIn('user_id', $testUserIds)->delete();
         Review::whereIn('client_id', $testUserIds)->delete();
         ProviderAnalytics::whereIn('provider_id', function ($q) use ($testUserIds) {
             $q->select('id')->from('service_providers')->whereIn('user_id', $testUserIds);

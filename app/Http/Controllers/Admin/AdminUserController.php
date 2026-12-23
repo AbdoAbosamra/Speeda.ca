@@ -362,14 +362,12 @@ class AdminUserController extends Controller
                     }
 
                     $provider->reviews()->delete();
-                    $provider->endorsements()->delete();
                     $provider->delete();
                 }
 
                 // 2. Content authored by the user.
                 $user->reviews()->delete();
                 $user->comments()->withTrashed()->forceDelete();
-                $user->endorsements()->delete();
                 $user->bookings()->delete();
 
                 // 3. Pivot tables.
@@ -380,7 +378,7 @@ class AdminUserController extends Controller
                 $this->logAction('permanent_delete', $user, [
                     'deleted_user_email' => $userEmail,
                     'deleted_user_name' => $userName,
-                    'data_cleaned' => ['provider', 'media', 'reviews', 'comments', 'endorsements', 'bookings', 'bookmarks'],
+                    'data_cleaned' => ['provider', 'media', 'reviews', 'comments', 'bookings', 'bookmarks'],
                 ]);
 
                 $user->forceDelete();

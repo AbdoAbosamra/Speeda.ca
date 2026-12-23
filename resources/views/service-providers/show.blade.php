@@ -177,12 +177,6 @@
                                     </div>
                                 @endif
                             </div>
-                            <div class="d-flex align-items-center gap-3">
-                                {{-- Endorsement Button - visible to all (component handles auth) --}}
-                                @if(!auth()->check() || auth()->id() !== $serviceProvider->user_id)
-                                    <x-endorsement-button :service-provider="$serviceProvider" />
-                                @endif
-                            </div>
                         </div>
 
 

@@ -404,7 +404,7 @@ return [
     'profile_completion' => 'Profile completion',
     'views' => 'Views',
     'delete_provider' => 'Delete Provider Profile',
-    'delete_provider_warning' => 'Removes the profile, its reviews, endorsements and uploaded media. The user account is kept. This cannot be undone.',
+    'delete_provider_warning' => 'Removes the profile, its reviews and uploaded media. The user account is kept. This cannot be undone.',
     'confirm_delete_provider' => 'Permanently delete this provider profile and all its media? This cannot be undone.',
     'provider_updated_successfully' => 'Provider updated successfully.',
     'provider_deleted_successfully' => 'Provider profile deleted.',

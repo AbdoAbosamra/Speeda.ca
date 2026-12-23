@@ -104,14 +104,24 @@ class AuditRegressionTest extends TestCase
         $this->assertSame('service-providers.legacy', Route::getRoutes()->match(Request::create('/service-providers/123'))->getName());
     }
 
-    public function test_endorsement_toggle_repairs_stale_count_without_underflow(): void
+    public function test_accounts_with_old_recommendations_can_still_be_deleted(): void
     {
-        $provider = ServiceProvider::factory()->create(['endorsement_count' => 0]);
+        $provider = ServiceProvider::factory()->create();
+        $other = ServiceProvider::factory()->create();
         $client = User::factory()->client()->create();
-        $provider->endorsements()->create(['user_id' => $client->id]);
-        $this->actingAs($client)->post(route('endorsements.toggle', $provider))->assertSessionHas('success');
-        $this->assertSame(0, $provider->fresh()->endorsement_count);
-        $this->assertSame(0, $provider->endorsements()->count());
+        foreach ([$provider, $other] as $recommended) {
+            DB::table('endorsements')->insert(['service_provider_id' => $recommended->id, 'user_id' => $client->id]);
+        }
+
+        $this->actingAs(User::factory()->admin()->create());
+        $this->delete(route('admin.providers.destroy', $provider))->assertRedirect();
+        $this->assertModelMissing($provider);
+        $this->assertDatabaseCount('endorsements', 1);
+
+        $client->delete();
+        $this->delete(route('admin.users.force_delete', $client->id))->assertRedirect();
+        $this->assertModelMissing($client);
+        $this->assertDatabaseCount('endorsements', 0);
     }
 
     public function test_security_headers_apply_and_hsts_is_https_production_only(): void

@@ -4,7 +4,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\BlogController;
-use App\Http\Controllers\EndorsementController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\LocaleController;
@@ -258,12 +257,6 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
         ->name('ratings.store');
     Route::get('/service-providers/{serviceProvider}/my-rating', [RatingController::class, 'getUserRating'])
         ->name('ratings.user');
-});
-
-// ==================== ENDORSEMENTS ROUTES ====================
-Route::middleware(['auth', 'throttle:30,1'])->group(function () {
-    Route::post('/service-providers/{serviceProvider}/endorse', [EndorsementController::class, 'toggle'])
-        ->name('endorsements.toggle');
 });
 
 // ==================== COMMENTS ROUTES ====================

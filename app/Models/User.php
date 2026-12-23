@@ -81,14 +81,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Endorsements made by this user.
-     */
-    public function endorsements()
-    {
-        return $this->hasMany(Endorsement::class);
-    }
-
-    /**
      * Admin notifications read by the user.
      */
     public function readAdminNotifications()

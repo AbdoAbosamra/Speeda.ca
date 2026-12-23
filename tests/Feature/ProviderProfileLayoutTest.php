@@ -83,7 +83,7 @@ class ProviderProfileLayoutTest extends TestCase
             'Every section collapsed into one element: a tag in the profile page is not closed.'
         );
 
-        // The header row holds the name and the recommend button and nothing
+        // The header row holds the name and languages and nothing
         // else. If About Us or the reviews are inside it, they are being laid
         // out as columns of a flex row rather than stacked sections.
         $doc = new \DOMDocument;

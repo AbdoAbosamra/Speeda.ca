@@ -372,7 +372,7 @@ class AdminProviderController extends Controller
     /**
      * Permanently remove a provider profile (the user account is kept).
      *
-     * Reviews and endorsements attached to the profile go with it, and uploaded
+     * Reviews attached to the profile go with it, and uploaded
      * media is cleaned off disk, so this is deliberately not undoable.
      */
     public function destroy(ServiceProvider $serviceProvider): RedirectResponse
@@ -399,7 +399,6 @@ class AdminProviderController extends Controller
                 }
 
                 $serviceProvider->reviews()->delete();
-                $serviceProvider->endorsements()->delete();
                 $serviceProvider->delete();
             });
 

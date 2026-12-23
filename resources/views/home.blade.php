@@ -459,10 +459,6 @@
                                                         <span class="val">{{ $provider->reviews_count ?? 0 }}</span>
                                                         <span class="lbl">{{ __('home.reviews') }}</span>
                                                     </div>
-                                                    <div>
-                                                        <span class="val">{{ $provider->endorsements_count ?? 0 }}</span>
-                                                        <span class="lbl">{{ __('home.recommendations') }}</span>
-                                                    </div>
                                                 </div>
 
                                                 @php

@@ -205,13 +205,6 @@
                             <div class="stat-label">{{ __('service_provider.stat_views') }}</div>
                         </div>
                         <div class="stat-item">
-                            <i class="fas fa-thumbs-up stat-icon"></i>
-                            <div class="stat-value" data-endorsements-count="{{ $provider->id }}">
-                                {{ $provider->endorsements_count ?? 0 }}
-                            </div>
-                            <div class="stat-label">{{ __('service_provider.stat_recommends') }}</div>
-                        </div>
-                        <div class="stat-item">
                             <i class="fas fa-briefcase stat-icon"></i>
                             <div class="stat-value">{{ $provider->experience_years ?? '0' }}</div>
                             <div class="stat-label">{{ __('service_provider.stat_years') }}</div>
@@ -221,28 +214,6 @@
                     <!-- أزرار التفاعل -->
                     <div class="card-footer">
                         <div class="action-buttons">
-                            @if(auth()->check() && auth()->user()->isClient())
-                                @php
-                                    // PERFORMANCE: Use preloaded is_endorsed attribute (from withExists in controller)
-                                    // This avoids N+1 query that would occur with isEndorsedBy() in a loop
-                                    $isEndorsed = $provider->is_endorsed ?? false;
-                                @endphp
-                                <form action="{{ route('endorsements.toggle', $provider->id) }}" method="POST"
-                                    style="display: inline;">
-                                    @csrf
-                                    <button type="submit"
-                                        class="btn-action btn-recommend {{ $isEndorsed ? 'recommended' : '' }}">
-                                        <i class="{{ $isEndorsed ? 'fas' : 'far' }} fa-thumbs-up"></i>
-                                        <span>{{ $isEndorsed ? __('service_provider.recommended') : __('service_provider.recommend') }}</span>
-                                    </button>
-                                </form>
-                            @else
-                                <button class="btn-action btn-recommend" disabled>
-                                    <i class="far fa-thumbs-up"></i>
-                                    <span>{{ __('service_provider.recommend') }}</span>
-                                </button>
-                            @endif
-
                             @if(auth()->check())
                                 <button class="btn-action btn-rate"
                                     onclick="openRateModal({{ $provider->id }}, '{{ addslashes($provider->localized_company_name ?? $provider->user->name) }}')">

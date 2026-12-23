@@ -103,7 +103,6 @@ return [
     'discover_providers_desc' => 'Parcourez nos professionnels vérifiés prêts à vous aider.',
     'verified_badge' => 'Vérifié',
     'reviews' => 'Avis',
-    'recommendations' => 'Recommandations',
     'view_profile' => 'Voir le profil',
     'contact_provider' => 'Contact',
     'for_clients' => 'Pour les clients',

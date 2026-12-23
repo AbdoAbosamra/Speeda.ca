@@ -9,7 +9,6 @@ use App\Models\Offer;
 use App\Models\OfferSection;
 use App\Models\ServiceProvider;
 use App\Models\Review;
-use App\Models\Endorsement;
 use App\Models\Post;
 use App\Models\SiteTestimonial;
 use App\Services\CategoryCacheService;
@@ -35,7 +34,6 @@ class HomeController extends Controller
             return [
                 'total_providers' => ServiceProvider::count(),
                 'total_reviews' => Review::active()->count(),
-                'total_recommendations' => Endorsement::count(),
             ];
         });
 
@@ -47,7 +45,6 @@ class HomeController extends Controller
         $featuredProviders = ServiceProvider::query()
             ->with(['user', 'category', 'location', 'media'])
             ->withCount([
-                'endorsements',
                 'reviews' => function ($query) {
                     $query->where('is_active', 1);
                 },

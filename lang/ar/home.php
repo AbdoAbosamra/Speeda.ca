@@ -103,7 +103,6 @@ return [
     'discover_providers_desc' => 'تصفّح محترفينا المعتمدين الجاهزين لمساعدتك.',
     'verified_badge' => '',
     'reviews' => 'مراجعة',
-    'recommendations' => 'توصية',
     'view_profile' => 'عرض الملف الشخصي',
     'contact_provider' => 'تواصل',
     'for_clients' => 'للعملاء',

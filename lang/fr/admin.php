@@ -432,7 +432,7 @@ return [
     'profile_completion' => 'Complétion du profil',
     'views' => 'Vues',
     'delete_provider' => 'Supprimer le profil du prestataire',
-    'delete_provider_warning' => 'Supprime le profil, ses avis, recommandations et médias. Le compte utilisateur est conservé. Irréversible.',
+    'delete_provider_warning' => 'Supprime le profil, ses avis et médias. Le compte utilisateur est conservé. Irréversible.',
     'confirm_delete_provider' => 'Supprimer définitivement ce profil et tous ses médias ? Cette action est irréversible.',
     'provider_updated_successfully' => 'Prestataire mis à jour avec succès.',
     'provider_deleted_successfully' => 'Profil du prestataire supprimé.',

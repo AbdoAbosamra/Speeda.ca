@@ -419,7 +419,7 @@ a {
 /* ===== إحصائيات مقدم الخدمة ===== */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
     padding: 0 1.75rem;
     margin-bottom: 1.75rem;
@@ -501,22 +501,6 @@ a {
 
 .btn-action:hover::before {
     left: 100%;
-}
-
-.btn-recommend {
-    background: #5859F3 !important;
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-    box-shadow: 0 6px 20px rgba(88, 89, 243, 0.3) !important;
-}
-
-.btn-recommend i {
-    color: #FFFFFF !important;
-}
-
-.btn-recommend:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(79, 70, 229, 0.4);
 }
 
 .btn-rate {

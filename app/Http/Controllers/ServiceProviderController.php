@@ -84,16 +84,9 @@ class ServiceProviderController extends Controller
         }
 
         // Eager-load Spatie media to avoid N+1 queries in provider cards.
-        // PERFORMANCE: Use withExists for endorsement check to avoid N+1 in view loop
         // PERFORMANCE: Use cached calculated_rating column instead of live subquery
         $query = ServiceProvider::with(['user', 'category.parent.parent', 'location', 'media', 'liveOffers'])
-            ->withCount(['activeReviews as reviews_count', 'endorsements as endorsements_count'])
-            ->when(auth()->check() && auth()->user()->isClient(), function ($q) {
-                // PERFORMANCE: Preload whether current user has endorsed each provider (avoids N+1)
-                $q->withExists(['endorsements as is_endorsed' => function ($query) {
-                    $query->where('user_id', auth()->id());
-                }]);
-            });
+            ->withCount(['activeReviews as reviews_count']);
 
         // Only show providers whose owner account AND profile are both active.
         $query->publiclyVisible();
@@ -319,7 +312,6 @@ class ServiceProviderController extends Controller
                 'location',
                 'activeReviews.client',
                 'activeReviews.approvedBy',
-                'endorsements',
                 'serviceAreas',
                 'media' => function($q) { $q->where('collection_name', 'gallery'); }
             ]);
@@ -356,7 +348,7 @@ class ServiceProviderController extends Controller
             // Get similar providers in same category (excluding self)
             // Eager-load relationships and counts to avoid N+1 in similar-provider cards
             $similarProviders = ServiceProvider::with(['category', 'location', 'user', 'media'])
-                ->withCount(['activeReviews', 'endorsements'])
+                ->withCount(['activeReviews'])
                 ->where('category_id', $serviceProvider->category_id)
                 ->where('id', '!=', $serviceProvider->id)
                 ->orderBy('rating', 'desc')

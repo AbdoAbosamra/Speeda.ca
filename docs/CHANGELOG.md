@@ -37,6 +37,8 @@ In progress in the working tree, not yet committed:
 - A blog post can belong to several cities and is listed under each of them.
   Deploy with `RUN_MIGRATIONS=true` (new table `location_post`, filled from
   `posts.location_id`; that column stays for now, so a rollback is safe).
+- City and category edits show at once even when Redis is down. The old list
+  could stay for up to 24 hours.
 
 ## 2026-12-23: Every language of category and city pages in the sitemap
 

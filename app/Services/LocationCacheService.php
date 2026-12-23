@@ -98,12 +98,11 @@ class LocationCacheService
             foreach ($localeCodes as $locale) {
                 $key = $baseKey . '_' . $locale;
                 try {
-                    // Try Redis first if available
+                    // Default store first: a Redis server that is down throws, and reads then use this store.
+                    Cache::forget($key);
                     if (extension_loaded('redis')) {
                         Cache::store('redis')->forget($key);
                     }
-                    // Also clear from default cache store
-                    Cache::forget($key);
                     Log::debug("Location cache invalidated: {$key}");
                 } catch (\Exception $e) {
                     Log::warning("Failed to invalidate cache key {$key}", [

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Location;
 use App\Models\ServiceProvider;
+use App\Services\LocationCacheService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -107,6 +108,24 @@ class AdminLocationsTest extends TestCase
         $this->assertEquals('Updated City', $location->city);
         $this->assertEquals('Updated Country', $location->country);
         $this->assertFalse($location->is_active);
+    }
+
+    /**
+     * The city list is cached for 24 hours. CI loads the redis extension with no
+     * Redis server, so there this also covers an edit made while Redis is down.
+     */
+    public function test_renamed_city_shows_in_the_cached_list_at_once()
+    {
+        $location = Location::factory()->create(['city' => 'Old City']);
+        $cities = fn () => app(LocationCacheService::class)->getActiveLocations()->pluck('city');
+        $this->assertContains('Old City', $cities());
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.locations.update', $location), ['city' => 'New City', 'country' => 'Canada', 'is_active' => true])
+            ->assertRedirect(route('admin.locations'));
+
+        $this->assertContains('New City', $cities());
+        $this->assertNotContains('Old City', $cities());
     }
 
     /**

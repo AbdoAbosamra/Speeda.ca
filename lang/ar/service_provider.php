@@ -160,10 +160,10 @@ return [
   'ready_to_save' => 'جاهز للحفظ؟',
   'verify_info_before_save' => 'تأكد من صحة جميع المعلومات قبل الحفظ',
   'search_placeholder' => 'ابحث عن المزودين...',
+  'category_by_city' => ':name حسب المدينة',
   'filters' => 
   [
     'all_categories' => 'جميع الفئات',
-    'category_by_city' => ':name حسب المدينة',
     'plumbing' => 'السباكة',
     'electrical' => 'الكهرباء',
     'carpentry' => 'النجارة',

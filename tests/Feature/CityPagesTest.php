@@ -122,6 +122,8 @@ class CityPagesTest extends TestCase
         $this->assertCanonical('/services/insurance-brokers/ottawa?lang=fr', $this->html('/services/insurance-brokers/ottawa?lang=fr'));
         // City links keep the language for visitors without a session.
         $this->assertStringContainsString('href="'.url('/services/insurance-brokers/ottawa?lang=fr').'"', $this->html('/services/insurance-brokers?lang=fr'));
+        $this->assertStringContainsString('par ville</h2>', $this->html('/services/insurance-brokers?lang=fr'));
+        $this->assertStringContainsString('حسب المدينة</h2>', $this->html('/services/insurance-brokers?lang=ar'));
     }
 
     public function test_a_page_that_qualified_stays_its_own_page_when_providers_leave(): void

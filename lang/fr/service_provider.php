@@ -117,10 +117,10 @@ Votre profil SPEEDA : :url",
   'about_us' => 'À propos de nous',
   'hour' => 'heure',
   'search_placeholder' => 'Rechercher des prestataires...',
+  'category_by_city' => ':name par ville',
   'filters' => 
   [
     'all_categories' => 'Toutes les catégories',
-    'category_by_city' => ':name par ville',
     'plumbing' => 'Plomberie',
     'electrical' => 'Électricité',
     'carpentry' => 'Menuiserie',

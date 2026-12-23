@@ -3,6 +3,7 @@
 namespace App\Domain\SEO\Services;
 
 use App\Models\Category;
+use App\Models\CategorySeoSetting;
 use App\Models\Location;
 use App\Support\ListingUrl;
 use App\Support\MergedCategoryFilters;
@@ -82,7 +83,8 @@ class SitemapService
             // 3. Active categories with providers (prevents soft 404 / thin
             // content), each followed by its city pages that are pages of
             // their own and have providers (see CityPages). Members of a
-            // merged group are listed once, as the group's page.
+            // merged group are listed once, as the group's page. Every language
+            // has its own entry, with the URL its canonical names.
             $cityPages = app(CityPages::class);
             $mergedListed = [];
             Category::where('is_active', true)
@@ -103,19 +105,24 @@ class SitemapService
                         $own = $cityPages->own($page);
                         $cityPages->rememberQualified($page, $own);
 
-                        $urls = [$url];
+                        $urls = [CategorySeoSetting::ALL_CITIES => $url];
                         foreach (array_keys(array_filter($own)) as $cityKey) {
-                            $urls[] = ListingUrl::fromQuery(['category' => $slug, 'location' => $cityKey]);
+                            $urls[$cityKey] = ListingUrl::fromQuery(['category' => $slug, 'location' => $cityKey]);
                         }
-                        foreach ($urls as $listUrl) {
-                            $sitemap->add($this->createEntry(
-                                $listUrl,
-                                0.8,
-                                Url::CHANGE_FREQUENCY_WEEKLY,
-                                ListingUrl::languageLinks($listUrl),
-                                $category->updated_at
-                            ));
-                            $urlCount++;
+                        // A page without a date lists no provider: it is noindex.
+                        $dates = $cityPages->lastModified($page);
+                        foreach (array_intersect_key($urls, $dates) as $key => $listUrl) {
+                            $languageLinks = ListingUrl::languageLinks($listUrl);
+                            foreach (array_unique($languageLinks) as $languageUrl) {
+                                $sitemap->add($this->createEntry(
+                                    $languageUrl,
+                                    0.8,
+                                    Url::CHANGE_FREQUENCY_WEEKLY,
+                                    $languageLinks,
+                                    $dates[$key]
+                                ));
+                                $urlCount++;
+                            }
                         }
                     }
                 });

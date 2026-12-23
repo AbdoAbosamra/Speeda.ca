@@ -114,6 +114,68 @@ class CityPagesTest extends TestCase
         $this->assertStringNotContainsString('/services/insurance-brokers/gatineau', $xml);
     }
 
+    public function test_sitemap_lists_every_language_of_category_and_city_pages(): void
+    {
+        $this->providers(2, 'Ottawa');
+        $this->providers(2, 'Ottawa', $this->category('Home Renovation', 'home-renovation', $this->section));
+        $this->category('Empty', 'empty-category', $this->section);
+
+        $xml = simplexml_load_string($this->sitemap());
+        $entries = [];
+        foreach ($xml->url as $url) {
+            if (str_contains((string) $url->loc, '/services/')) {
+                $links = [];
+                foreach ($url->children('http://www.w3.org/1999/xhtml') as $link) {
+                    $links[(string) $link->attributes()->hreflang] = (string) $link->attributes()->href;
+                }
+                $entries[] = [(string) $url->loc, $links];
+            }
+        }
+
+        $expected = [];
+        foreach (['home-property-services', 'home-property-services/ottawa', 'insurance-brokers', 'insurance-brokers/ottawa', 'renovation-and-construction', 'renovation-and-construction/ottawa'] as $page) {
+            foreach (['', '?lang=ar', '?lang=fr'] as $lang) {
+                $expected[] = "https://speeda.ca/services/{$page}{$lang}";
+            }
+        }
+        $this->assertEqualsCanonicalizing($expected, array_column($entries, 0));
+
+        // Each listed URL opens, is canonical to itself, may be indexed, and
+        // names the same alternates as the sitemap.
+        foreach ($entries as [$loc, $links]) {
+            $html = $this->html(str_replace('https://speeda.ca', '', $loc));
+            $this->assertCanonical(str_replace('https://speeda.ca', '', $loc), $html);
+            $this->assertStringContainsString('content="index, follow"', $html);
+            $this->assertSame(['en', 'ar', 'fr', 'x-default'], array_keys($links));
+            foreach ($links as $lang => $href) {
+                $this->assertStringContainsString('hreflang="'.$lang.'" href="'.url(str_replace('https://speeda.ca', '', $href)).'"', $html);
+            }
+        }
+    }
+
+    public function test_sitemap_lastmod_is_the_last_change_on_that_page(): void
+    {
+        [$ottawa] = $this->providers(2, 'Ottawa');
+        $this->providers(2, 'Gatineau');
+        $this->providers(2, 'Mississauga');
+        \DB::table('categories')->update(['updated_at' => '2026-01-01 12:00:00']);
+        \DB::table('service_providers')->update(['updated_at' => '2026-02-01 12:00:00']);
+        \DB::table('service_providers')->where('id', $ottawa->id)->update(['updated_at' => '2026-03-01 12:00:00']);
+        $this->brokers->seoSettings()->create(['location_key' => 'cluster_gatineau', 'seo_title_en' => 'Brokers in Gatineau']);
+        \DB::table('category_seo_settings')->update(['updated_at' => '2026-04-01 12:00:00']);
+
+        $dates = [];
+        foreach (simplexml_load_string($this->sitemap())->url as $url) {
+            $dates[(string) $url->loc] = substr((string) $url->lastmod, 0, 10);
+        }
+
+        $base = 'https://speeda.ca/services/insurance-brokers';
+        $this->assertSame('2026-03-01', $dates[$base]);
+        $this->assertSame('2026-03-01', $dates["{$base}/ottawa?lang=ar"]);
+        $this->assertSame('2026-04-01', $dates["{$base}/gatineau?lang=fr"]);
+        $this->assertSame('2026-02-01', $dates["{$base}/mississauga"]);
+    }
+
     public function test_the_default_language_has_one_url(): void
     {
         $this->providers(2, 'Ottawa');

@@ -8,6 +8,7 @@ use App\Models\CategorySeoSetting;
 use App\Models\ServiceProvider;
 use App\Services\LocationClusterService;
 use App\Support\MergedCategoryFilters;
+use Illuminate\Support\Collection;
 
 /**
  * The one rule for which /services/{category}/{city} pages are pages of their
@@ -43,6 +44,38 @@ class CityPages
      */
     public function counts(Category|string $page): array
     {
+        return array_map(fn (Collection $providers) => $providers->count(), $this->providersByCity($page));
+    }
+
+    /**
+     * When each page last changed: the category, the SEO text of that page, or
+     * a provider listed on it. A page that lists no provider has no date.
+     *
+     * shortcut: a provider that is hidden or deleted does not move the date;
+     * store a date per page if that ever matters.
+     *
+     * @return array<string, \Carbon\CarbonInterface> 'all' or cluster key => date
+     */
+    public function lastModified(Category|string $page): array
+    {
+        $texts = $page instanceof Category ? $page->seoSettings()->get()->keyBy('location_key') : collect();
+
+        $dates = [];
+        foreach ($this->providersByCity($page, true) as $key => $providers) {
+            if ($providers->isNotEmpty()) {
+                $dates[$key] = $providers->pluck('updated_at')
+                    ->push($texts->get($key)?->updated_at, $page instanceof Category ? $page->updated_at : null)
+                    ->filter()
+                    ->max();
+            }
+        }
+
+        return array_filter($dates);
+    }
+
+    /** @return array<string, Collection<int, ServiceProvider>> cluster key (and 'all') => visible providers */
+    private function providersByCity(Category|string $page, bool $withAll = false): array
+    {
         $categoryIds = $page instanceof Category
             ? $page->providerCategoryIds()
             : MergedCategoryFilters::providerCategoryIds($page);
@@ -50,16 +83,17 @@ class CityPages
         $providers = ServiceProvider::publiclyVisible()
             ->whereIn('category_id', $categoryIds)
             ->with(['serviceAreas' => fn ($q) => $q->where('is_active', true)->select('id', 'service_provider_id', 'location_id')])
-            ->get(['id', 'location_id'])
-            ->map(fn (ServiceProvider $p) => $p->serviceAreas->pluck('location_id')->push($p->location_id)->all());
+            ->get(['id', 'location_id', 'updated_at']);
 
-        $counts = [];
+        $byCity = $withAll ? [CategorySeoSetting::ALL_CITIES => $providers] : [];
         foreach (array_keys($this->resolver->cities()) as $cityKey) {
             $ids = $this->locationIds[$cityKey] ??= $this->clusters->getClusterIdsByKey($cityKey);
-            $counts[$cityKey] = $providers->filter(fn (array $locations) => array_intersect($locations, $ids) !== [])->count();
+            $byCity[$cityKey] = $providers->filter(
+                fn (ServiceProvider $p) => array_intersect($p->serviceAreas->pluck('location_id')->push($p->location_id)->all(), $ids) !== []
+            );
         }
 
-        return $counts;
+        return $byCity;
     }
 
     /**

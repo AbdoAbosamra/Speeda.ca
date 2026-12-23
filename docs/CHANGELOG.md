@@ -24,6 +24,16 @@ In progress in the working tree, not yet committed:
   `provider_broadcasts.audience`; the previous code ignores it, so a rollback
   is safe).
 
+## 2026-12-23: Every language of category and city pages in the sitemap
+
+No migration and no new setting; the deploy regenerates the sitemap.
+
+- Category and `/services/{category}/{city}` pages are listed once per language
+  (plain link, `?lang=ar`, `?lang=fr`), as blog posts already were.
+- `lastmod` of these pages is the latest change to the category, the SEO text of
+  that page or a provider listed on it. It was the category's date everywhere.
+- A category page that lists no provider (`noindex`) is never in the sitemap.
+
 ## 2026-12-23: City pages on Google, cleaning-outdoor retired
 
 Deploy with `RUN_MIGRATIONS=true` (new table `category_city_pages`; the second

@@ -160,7 +160,7 @@ class TranslationService
                 // Personal & Lifestyle
                 'Beauty & Personal Care' => 'تجميل وعناية',
                 'Restaurants & Catering' => 'مطاعم وتجهيز بوفيه',
-                'Dental & Oral Care' => 'طب وعناية الأسنان',
+                'Dental, Eye Care & Physiotherapy' => 'الأسنان والعيون والعلاج الطبيعي',
                 'Fitness Trainers' => 'مدربو لياقة بدنية',
                 'Massage Therapy' => 'جلسات مساج وعلاج طبيعي',
                 'Hair Stylists' => 'تصفيف شعر',
@@ -236,7 +236,7 @@ class TranslationService
                 'Marketing & Advertising' => 'Marketing et publicité',
                 'Beauty & Personal Care' => 'Beauté et soins personnels',
                 'Restaurants & Catering' => 'Restaurants et traiteur',
-                'Dental & Oral Care' => 'Soins dentaires et bucco-dentaires',
+                'Dental, Eye Care & Physiotherapy' => 'Soins dentaires, soins de la vue et physiothérapie',
                 'Fitness Trainers' => 'Entraîneurs de fitness',
                 'Massage Therapy' => 'Massothérapie',
                 'Hair Stylists' => 'Coiffeurs',

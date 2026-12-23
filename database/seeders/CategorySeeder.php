@@ -97,9 +97,9 @@ class CategorySeeder extends Seeder
             // Personal & Lifestyle Services (Section 4) - 12 services (9 original + 3 new)
             ['id' => 38, 'name' => 'Beauty & Personal Care', 'slug' => 'beauty-personal-care', 'parent_id' => 4, 'icon' => 'fas fa-spa', 'color' => '#fd7e14', 'sort_order' => 1],
             ['id' => 39, 'name' => 'Restaurants & Catering', 'slug' => 'restaurants-catering', 'parent_id' => 4, 'icon' => 'fas fa-utensils', 'color' => '#fd7e14', 'sort_order' => 2],
-            ['id' => 40, 'name' => 'Dental & Oral Care', 'slug' => 'dental-oral-care', 'parent_id' => 4, 'icon' => 'fas fa-tooth', 'color' => '#fd7e14', 'sort_order' => 3],
-            ['id' => 41, 'name' => 'Fitness Trainers', 'slug' => 'fitness-trainers', 'parent_id' => 4, 'icon' => 'fas fa-dumbbell', 'color' => '#fd7e14', 'sort_order' => 4],
-            ['id' => 42, 'name' => 'Massage Therapy', 'slug' => 'massage-therapy', 'parent_id' => 4, 'icon' => 'fas fa-hands', 'color' => '#fd7e14', 'sort_order' => 5],
+            ['id' => 40, 'name' => 'Dental, Eye Care & Physiotherapy', 'slug' => 'dental-oral-care', 'parent_id' => 4, 'icon' => 'fas fa-tooth', 'color' => '#fd7e14', 'sort_order' => 3],
+            ['id' => 41, 'name' => 'Fitness Trainers', 'slug' => 'fitness-trainers', 'parent_id' => 4, 'icon' => 'fas fa-dumbbell', 'color' => '#fd7e14', 'sort_order' => 5],
+            ['id' => 42, 'name' => 'Massage Therapy', 'slug' => 'massage-therapy', 'parent_id' => 4, 'icon' => 'fas fa-hands', 'color' => '#fd7e14', 'sort_order' => 4],
             ['id' => 43, 'name' => 'Hair Stylists', 'slug' => 'hair-stylists', 'parent_id' => 4, 'icon' => 'fas fa-cut', 'color' => '#fd7e14', 'sort_order' => 6],
             ['id' => 44, 'name' => 'Makeup Artists', 'slug' => 'makeup-artists', 'parent_id' => 4, 'icon' => 'fas fa-palette', 'color' => '#fd7e14', 'sort_order' => 7],
             ['id' => 46, 'name' => 'Barber', 'slug' => 'barber', 'parent_id' => 4, 'icon' => 'fas fa-scissors', 'color' => '#fd7e14', 'sort_order' => 8],

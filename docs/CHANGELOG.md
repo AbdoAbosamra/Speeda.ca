@@ -23,6 +23,9 @@ In progress in the working tree, not yet committed:
   below 100%. Deploy with `RUN_MIGRATIONS=true` (adds
   `provider_broadcasts.audience`; the previous code ignores it, so a rollback
   is safe).
+- Health & Wellness: "Dental & Oral Care" is now "Dental, Eye Care & Physiotherapy" in
+  English, Arabic and French, and is listed first. Its link (`dental-oral-care`) and its
+  providers are unchanged. Deploy with `RUN_MIGRATIONS=true`.
 - Removed the "Recommend" feature (button, counters, route, model). The
   `endorsements` table and `service_providers.endorsement_count` stay in the
   database, unused, so a rollback loses nothing.

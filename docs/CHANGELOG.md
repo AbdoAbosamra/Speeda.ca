@@ -24,6 +24,30 @@ In progress in the working tree, not yet committed:
   `provider_broadcasts.audience`; the previous code ignores it, so a rollback
   is safe).
 
+## 2026-12-23: City pages on Google, cleaning-outdoor retired
+
+Deploy with `RUN_MIGRATIONS=true` (new table `category_city_pages`; the second
+migration retires the "Cleaning & Outdoor" group). After the cutover, run
+`php artisan blog:update-links` (dry run), then with `--apply`.
+
+**Added**
+- A `/services/{category}/{city}` page is indexed on its own once it has
+  `CITY_PAGE_MIN_PROVIDERS` providers (default 2) or its own SEO text. It stays
+  so when providers leave; with none left it is `noindex`. The one rule is in
+  `CityPages`; canonical, hreflang, sitemap and city links all use it.
+- Admin › Categories › SEO: a switch per city page (automatic, always, never).
+- Category pages link to their city pages; the automatic H1 and description of
+  a city page name the city.
+- `blog:update-links`: replaces old and `utm_source=chatgpt.com` Speeda links
+  inside blog posts.
+
+**Changed**
+- A city page no longer shows the "All cities" SEO text for empty fields.
+- `?lang=en` of a list page is canonical to the plain link, which is also its
+  English hreflang.
+- `/services/cleaning-outdoor` (and its cities) redirects to `cleaning-services`;
+  Cleaning Services and Landscaping & Gardening are separate filter options.
+
 ## 2026-12-12: Short links, read-only API and total visits
 
 Deploy with `RUN_MIGRATIONS=true` (provider slugs, `slug_redirects`). After the

@@ -3,10 +3,9 @@
 namespace App\Domain\SEO\Services;
 
 use App\Models\Category;
-use App\Models\CategorySeoSetting;
 use App\Models\Location;
-use App\Services\LocationClusterService;
 use App\Support\ListingUrl;
+use App\Support\MergedCategoryFilters;
 use App\Models\Offer;
 use App\Models\Post;
 use App\Models\ServiceProvider;
@@ -80,66 +79,45 @@ class SitemapService
                 }
             }
 
-            // 3. Active Categories with actual providers (Prevents Soft 404 / Thin Content)
-            // Members of a merged group are listed once, as the group's page.
+            // 3. Active categories with providers (prevents soft 404 / thin
+            // content), each followed by its city pages that are pages of
+            // their own and have providers (see CityPages). Members of a
+            // merged group are listed once, as the group's page.
+            $cityPages = app(CityPages::class);
             $mergedListed = [];
             Category::where('is_active', true)
                 ->where(function ($query) {
                     $query->whereHas('serviceProviders', fn ($q) => $q->publiclyVisible())
                           ->orWhereHas('children.serviceProviders', fn ($q) => $q->publiclyVisible());
                 })
-                ->chunk(100, function ($categories) use ($sitemap, $locales, &$urlCount, &$mergedListed) {
+                ->chunk(100, function ($categories) use ($sitemap, $cityPages, &$urlCount, &$mergedListed) {
                     foreach ($categories as $category) {
                         $url = ListingUrl::fromQuery(['category' => $category->slug]);
                         if (isset($mergedListed[$url])) {
                             continue;
                         }
                         $mergedListed[$url] = true;
-                        $sitemap->add($this->createCanonicalEntry(
-                            $url,
-                            0.8,
-                            Url::CHANGE_FREQUENCY_WEEKLY,
-                            $locales,
-                            $category->updated_at
-                        ));
-                        $urlCount++;
-                    }
-                });
 
-            // 3b. City pages of a category (?category=…&location=cluster_…) that
-            // have their own SEO text and providers there. Only these city
-            // pages are canonical to themselves; the rest point at the category.
-            $cityResolver = app(CategorySeoResolver::class);
-            $clusterService = app(LocationClusterService::class);
-            CategorySeoSetting::with('category')
-                ->where('location_key', '!=', CategorySeoSetting::ALL_CITIES)
-                ->get()
-                ->each(function (CategorySeoSetting $setting) use ($sitemap, $locales, $cityResolver, $clusterService, &$urlCount) {
-                    $category = $setting->category;
-                    if (! $category || ! $category->is_active || ! $setting->hasAnyText()
-                        || $cityResolver->cityKey($setting->location_key) === null) {
-                        return;
-                    }
+                        $slug = ListingUrl::categorySlug($category->slug);
+                        $page = MergedCategoryFilters::isMergedKey($slug) ? $slug : $category;
+                        $own = $cityPages->own($page);
+                        $cityPages->rememberQualified($page, $own);
 
-                    // availableInLocations([]) does not filter at all, so a
-                    // city with no location rows must count as having none.
-                    $locationIds = $clusterService->getClusterIdsByKey($setting->location_key);
-                    $hasProviders = $locationIds !== [] && ServiceProvider::publiclyVisible()
-                        ->whereIn('category_id', $category->providerCategoryIds())
-                        ->availableInLocations($locationIds)
-                        ->exists();
-                    if (! $hasProviders) {
-                        return;
+                        $urls = [$url];
+                        foreach (array_keys(array_filter($own)) as $cityKey) {
+                            $urls[] = ListingUrl::fromQuery(['category' => $slug, 'location' => $cityKey]);
+                        }
+                        foreach ($urls as $listUrl) {
+                            $sitemap->add($this->createEntry(
+                                $listUrl,
+                                0.8,
+                                Url::CHANGE_FREQUENCY_WEEKLY,
+                                ListingUrl::languageLinks($listUrl),
+                                $category->updated_at
+                            ));
+                            $urlCount++;
+                        }
                     }
-
-                    $sitemap->add($this->createCanonicalEntry(
-                        ListingUrl::fromQuery(['category' => $category->slug, 'location' => $setting->location_key]),
-                        0.8,
-                        Url::CHANGE_FREQUENCY_WEEKLY,
-                        $locales,
-                        $setting->updated_at
-                    ));
-                    $urlCount++;
                 });
 
             // 4. Publicly Visible Service Providers (Active owner & active listing)
@@ -219,6 +197,25 @@ class SitemapService
         array $locales,
         ?\DateTimeInterface $lastModified = null
     ): Url {
+        $separator = str_contains($canonicalUrl, '?') ? '&' : '?';
+
+        $alternates = [];
+        foreach ($locales as $altLocale) {
+            $alternates[$altLocale] = $canonicalUrl . $separator . 'lang=' . $altLocale;
+        }
+
+        // x-default points to the canonical base URL
+        return $this->createEntry($canonicalUrl, $priority, $changeFrequency, $alternates + ['x-default' => $canonicalUrl], $lastModified);
+    }
+
+    /** @param  array<string, string>  $alternates  hreflang => URL */
+    private function createEntry(
+        string $canonicalUrl,
+        float $priority,
+        string $changeFrequency,
+        array $alternates,
+        ?\DateTimeInterface $lastModified = null
+    ): Url {
         $tag = Url::create($canonicalUrl)
             ->setPriority($priority)
             ->setChangeFrequency($changeFrequency);
@@ -227,16 +224,9 @@ class SitemapService
             $tag->setLastModificationDate($lastModified);
         }
 
-        $separator = str_contains($canonicalUrl, '?') ? '&' : '?';
-
-        // Add hreflang alternates for multilingual crawling
-        foreach ($locales as $altLocale) {
-            $altUrl = $canonicalUrl . $separator . 'lang=' . $altLocale;
+        foreach ($alternates as $altLocale => $altUrl) {
             $tag->addAlternate($altUrl, $altLocale);
         }
-
-        // x-default points to the canonical base URL
-        $tag->addAlternate($canonicalUrl, 'x-default');
 
         return $tag;
     }

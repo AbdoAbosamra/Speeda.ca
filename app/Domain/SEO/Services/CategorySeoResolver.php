@@ -8,11 +8,10 @@ use App\Services\LocationClusterService;
 use Illuminate\Support\Facades\App;
 
 /**
- * Picks the SEO text a category page shows, field by field:
- *
- *   1. the city's own text (when the page is filtered to a city cluster),
- *   2. else the category's "all cities" text,
- *   3. else null, and the caller uses the automatic text.
+ * Picks the SEO text a category page shows, field by field: the text written
+ * for that page, else null, and the caller uses the automatic text. A city
+ * page never shows the "all cities" text: repeating it on every city would
+ * make the pages duplicates of each other.
  *
  * Languages never mix: an empty Arabic field never shows the English one.
  */
@@ -37,23 +36,17 @@ class CategorySeoResolver
     }
 
     /**
-     * @return array{seo_title: ?string, meta_description: ?string, h1: ?string, seo_content: ?string, city_has_own_text: bool}
+     * @return array{seo_title: ?string, meta_description: ?string, h1: ?string, seo_content: ?string}
      */
     public function resolve(Category $category, ?string $cityKey, ?string $locale = null): array
     {
         $locale = in_array($locale ??= App::getLocale(), CategorySeoSetting::LOCALES, true) ? $locale : 'en';
 
-        $rows = $category->seoSettings()
-            ->whereIn('location_key', array_values(array_filter([CategorySeoSetting::ALL_CITIES, $cityKey])))
-            ->get()
-            ->keyBy('location_key');
+        $row = $category->seoSettings()->where('location_key', $cityKey ?? CategorySeoSetting::ALL_CITIES)->first();
 
-        $cityRow = $cityKey ? $rows->get($cityKey) : null;
-        $allRow = $rows->get(CategorySeoSetting::ALL_CITIES);
-
-        $resolved = ['city_has_own_text' => (bool) $cityRow?->hasAnyText()];
+        $resolved = [];
         foreach (CategorySeoSetting::FIELDS as $field) {
-            $resolved[$field] = $cityRow?->value($field, $locale) ?? $allRow?->value($field, $locale);
+            $resolved[$field] = $row?->value($field, $locale);
         }
 
         return $resolved;

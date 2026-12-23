@@ -67,6 +67,14 @@ class MergedCategoryFilters
         return $value !== null && array_key_exists($value, static::groups());
     }
 
+    /** The group's name in the page's language. */
+    public static function name(string $key): string
+    {
+        $group = static::groups()[$key];
+
+        return $group['name_'.app()->getLocale()] ?? $group['name'];
+    }
+
     /**
      * Provider category IDs for a merged group key: the union of every member
      * category's provider category IDs. Returns [] when no member exists.

@@ -163,6 +163,7 @@ return [
   'filters' => 
   [
     'all_categories' => 'جميع الفئات',
+    'category_by_city' => ':name حسب المدينة',
     'plumbing' => 'السباكة',
     'electrical' => 'الكهرباء',
     'carpentry' => 'النجارة',

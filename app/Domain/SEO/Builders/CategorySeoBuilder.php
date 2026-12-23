@@ -4,8 +4,8 @@ namespace App\Domain\SEO\Builders;
 
 use App\Domain\SEO\DTOs\SeoData;
 use App\Domain\SEO\Services\CategorySeoResolver;
+use App\Domain\SEO\Services\CityPages;
 use App\Models\Category;
-use App\Services\LocationClusterService;
 use App\Support\ListingUrl;
 use App\Support\MergedCategoryFilters;
 
@@ -23,37 +23,24 @@ class CategorySeoBuilder extends BaseSeoBuilder
         $cityKey = $resolver->cityKey(request()->query('location'));
         $seo = $resolver->resolve($category, $cityKey);
 
-        // A city page is its own indexable page only when the admin wrote
-        // text for that city. Otherwise it repeats the category page, so it
-        // points search engines at the category page instead.
-        $isCityPage = $cityKey !== null && $seo['city_has_own_text'];
-
-        // Page 2 and later are canonical to themselves, so search engines
-        // still reach the providers listed there.
-        $page = (int) request()->query('page', 1);
-        [$canonical, $hreflangs] = self::languageLinks(ListingUrl::fromQuery(array_filter([
-            'category' => $category->slug,
-            'location' => $isCityPage ? $cityKey : null,
-            'page' => $page > 1 ? $page : null,
-        ])));
+        // A city page that is not a page of its own (see CityPages) points
+        // search engines at the category page.
+        $cityProviders = $cityKey !== null ? (app(CityPages::class)->own($category)[$cityKey] ?? null) : null;
+        [$canonical, $hreflangs] = self::pageLinks($category->slug, $cityProviders !== null ? $cityKey : null);
 
         // Check if category has active providers to avoid thin content / soft 404 indexing
-        $providers = \App\Models\ServiceProvider::publiclyVisible()
-            ->whereIn('category_id', $category->providerCategoryIds());
-        $locationIds = $isCityPage ? app(LocationClusterService::class)->getClusterIdsByKey($cityKey) : [];
-        if ($isCityPage) {
-            // availableInLocations([]) does not filter at all.
-            $locationIds === [] ? $providers->whereRaw('1 = 0') : $providers->availableInLocations($locationIds);
-        }
-        $robots = $providers->exists() ? 'index, follow' : 'noindex, follow';
+        $hasProviders = $cityProviders !== null
+            ? $cityProviders > 0
+            : \App\Models\ServiceProvider::publiclyVisible()->whereIn('category_id', $category->providerCategoryIds())->exists();
+        $robots = $hasProviders ? 'index, follow' : 'noindex, follow';
 
         $name = $category->translated_name;
-        $title = $seo['seo_title']
-            ?: self::automaticTitle($name, $cityKey ? ($cities[$cityKey] ?? null) : null).' | '.config('app.name');
+        $cityLabel = $cityKey ? ($cities[$cityKey] ?? null) : null;
+        $title = $seo['seo_title'] ?: self::automaticTitle($name, $cityLabel).' | '.config('app.name');
 
         return new SeoData(
             title: $title,
-            description: $seo['meta_description'] ?: self::automaticDescription($category),
+            description: $seo['meta_description'] ?: self::automaticDescription($category, $cityLabel),
             keywords: $name . ', ' . __('seo.category_keywords'),
             robots: $robots,
             canonical: $canonical,
@@ -75,9 +62,19 @@ class CategorySeoBuilder extends BaseSeoBuilder
         return $cityLabel ? __('seo.category_city_title', ['title' => $title, 'city' => $cityLabel]) : $title;
     }
 
-    /** The meta description used when the admin has not written one. */
-    public static function automaticDescription(Category $category): string
+    /** The H1 used when the admin has not written one: "Insurance Brokers in Ottawa". */
+    public static function automaticHeading(string $name, ?string $cityLabel = null): string
     {
+        return $cityLabel ? __('seo.category_city_title', ['title' => $name, 'city' => $cityLabel]) : $name;
+    }
+
+    /** The meta description used when the admin has not written one. */
+    public static function automaticDescription(Category $category, ?string $cityLabel = null): string
+    {
+        if ($cityLabel) {
+            return __('seo.category_city_description', ['name' => $category->translated_name, 'city' => $cityLabel]);
+        }
+
         $description = trim(strip_tags($category->translated_description));
 
         return $description !== ''
@@ -86,41 +83,43 @@ class CategorySeoBuilder extends BaseSeoBuilder
     }
 
     /**
-     * Canonical and hreflang links for a list page. Each language version
-     * (?lang=ar, ?lang=fr) is canonical to itself, so its own title and text
-     * can be indexed instead of being folded into the default-language page.
+     * Canonical and hreflang links for a list page. Page 2 and later are
+     * canonical to themselves, so search engines still reach the providers
+     * listed there; so is each language version, whose own title and text can
+     * then be indexed.
      *
      * @return array{0: string, 1: array<string, string>}
      */
-    private static function languageLinks(string $base): array
+    private static function pageLinks(string $category, ?string $cityKey): array
     {
-        $withLang = fn (string $locale) => $base.(str_contains($base, '?') ? '&' : '?').'lang='.$locale;
-        $locales = array_keys(config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []]));
+        $page = (int) request()->query('page', 1);
+        $hreflangs = ListingUrl::languageLinks(ListingUrl::fromQuery(array_filter([
+            'category' => $category,
+            'location' => $cityKey,
+            'page' => $page > 1 ? $page : null,
+        ])));
         $lang = request()->query('lang');
 
-        $hreflangs = [];
-        foreach ($locales as $locale) {
-            $hreflangs[$locale] = $withLang($locale);
-        }
-        $hreflangs['x-default'] = $base;
-
-        return [is_string($lang) && in_array($lang, $locales, true) ? $withLang($lang) : $base, $hreflangs];
+        return [is_string($lang) ? ($hreflangs[$lang] ?? $hreflangs['x-default']) : $hreflangs['x-default'], $hreflangs];
     }
 
     /** A merged filter (e.g. renovation-and-construction) is one page of its own. */
     private function buildMergedGroup(string $key): SeoData
     {
-        $group = MergedCategoryFilters::groups()[$key];
-        $name = $group['name_'.app()->getLocale()] ?? $group['name'];
-        $page = (int) request()->query('page', 1);
-        [$canonical, $hreflangs] = self::languageLinks(ListingUrl::fromQuery(array_filter([
-            'category' => $key,
-            'page' => $page > 1 ? $page : null,
-        ])));
+        $name = MergedCategoryFilters::name($key);
+
+        $resolver = app(CategorySeoResolver::class);
+        $cityKey = $resolver->cityKey(request()->query('location'));
+        $cityLabel = $cityKey ? $resolver->cities()[$cityKey] : null;
+        $cityProviders = $cityKey !== null ? (app(CityPages::class)->own($key)[$cityKey] ?? null) : null;
+        [$canonical, $hreflangs] = self::pageLinks($key, $cityProviders !== null ? $cityKey : null);
 
         return new SeoData(
-            title: self::automaticTitle($name).' | '.config('app.name'),
-            description: __('seo.category_description', ['name' => $name]),
+            title: self::automaticTitle($name, $cityLabel).' | '.config('app.name'),
+            description: $cityLabel
+                ? __('seo.category_city_description', ['name' => $name, 'city' => $cityLabel])
+                : __('seo.category_description', ['name' => $name]),
+            robots: $cityProviders === 0 ? 'noindex, follow' : 'index, follow',
             canonical: $canonical,
             hreflangs: $hreflangs
         );

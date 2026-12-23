@@ -108,10 +108,15 @@ Route::get('/services/{category?}/{city?}', [ServiceProviderController::class, '
     ->name('service-providers.index');
 
 // Old list links (?category=…&location=cluster_…) go to the /services link.
-Route::get('/service-providers', fn (\Illuminate\Http\Request $request) => redirect()->to(
-    \App\Support\ListingUrl::fromQuery($request->query()),
-    config('seo.listing_redirect_status')
-))->name('service-providers.legacy-index');
+Route::get('/service-providers', function (\Illuminate\Http\Request $request) {
+    $query = $request->query();
+    // A renamed or retired category goes straight to its new link, in one redirect.
+    if (is_string($query['category'] ?? null)) {
+        $query['category'] = \App\Support\ListingUrl::categorySlug($query['category']) ?? $query['category'];
+    }
+
+    return redirect()->to(\App\Support\ListingUrl::fromQuery($query), config('seo.listing_redirect_status'));
+})->name('service-providers.legacy-index');
 
 // Public profile view: short link built from the name (spec 2.4). A link the
 // admin changed keeps working through its old slug.

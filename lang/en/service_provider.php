@@ -86,6 +86,7 @@ return [
     'search_providers' => 'Search providers...',
     'all_locations' => 'All Locations',
     'all_categories' => 'All Categories',
+    'category_by_city' => ':name by city',
     'verified' => 'Verified',
     'no_providers_found' => 'No providers found',
     'no_providers_description' => 'Try adjusting filters or browsing popular categories.',

@@ -169,7 +169,7 @@ class CategorySeoSettingsTest extends TestCase
         $ar->assertDontSee('Why hire a cleaner');
     }
 
-    public function test_city_text_overrides_all_cities_text_and_gets_its_own_canonical()
+    public function test_city_page_uses_its_own_text_and_never_the_all_cities_text()
     {
         $this->provider('Ottawa');
         $this->provider('Gatineau');
@@ -179,15 +179,15 @@ class CategorySeoSettingsTest extends TestCase
         $ottawaUrl = \App\Support\ListingUrl::fromQuery(['category' => 'cleaning-services', 'location' => 'cluster_ottawa']);
         $ottawa = $this->page(['category' => 'cleaning-services', 'location' => 'cluster_ottawa']);
         $ottawa->assertSee('<title>Cleaning Services in Ottawa | SPEEDA</title>', false);
-        // H1 left empty for Ottawa: falls back to the all-cities H1.
-        $ottawa->assertSee('<h1 class="mb-2">Cleaning Services</h1>', false);
+        // H1 left empty for Ottawa: the automatic one names the city.
+        $ottawa->assertSee('<h1 class="mb-2">Cleaning Services in Ottawa</h1>', false);
         $ottawa->assertSee('Ottawa cleaning text.');
         $ottawa->assertSee('<link rel="canonical" href="'.$ottawaUrl.'">', false);
 
-        // Gatineau has no text of its own: it uses the all-cities text and
-        // points search engines at the main category page.
+        // Gatineau has no text of its own and one provider: automatic text,
+        // and it points search engines at the main category page.
         $gatineau = $this->page(['category' => 'cleaning-services', 'location' => 'cluster_gatineau']);
-        $gatineau->assertSee('<title>Cleaning Services | SPEEDA</title>', false);
+        $gatineau->assertSee('<title>Cleaning Services in Gatineau | Speeda</title>', false);
         $gatineau->assertDontSee('Ottawa cleaning text.');
         $gatineau->assertSee('<link rel="canonical" href="'.route('service-providers.index', ['category' => 'cleaning-services']).'">', false);
     }
@@ -246,7 +246,7 @@ class CategorySeoSettingsTest extends TestCase
         }
 
         $this->assertStringContainsString('/services/cleaning-services/ottawa</loc>', $xml);
-        $this->assertStringNotContainsString('location=cluster_gatineau', $xml);
+        $this->assertStringNotContainsString('/services/cleaning-services/gatineau', $xml);
     }
 
     public function test_category_list_has_an_seo_button_with_the_number_of_customised_pages()

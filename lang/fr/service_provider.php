@@ -120,6 +120,7 @@ Votre profil SPEEDA : :url",
   'filters' => 
   [
     'all_categories' => 'Toutes les catégories',
+    'category_by_city' => ':name par ville',
     'plumbing' => 'Plomberie',
     'electrical' => 'Électricité',
     'carpentry' => 'Menuiserie',

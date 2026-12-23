@@ -41,6 +41,24 @@ final class ListingUrl
     }
 
     /**
+     * One link per language for a list link, plus x-default. The default
+     * language is the plain link: ?lang=en would be a second copy of it.
+     *
+     * @return array<string, string>
+     */
+    public static function languageLinks(string $url): array
+    {
+        $links = [];
+        foreach (array_keys(config('app.supported_locales', ['en' => [], 'ar' => [], 'fr' => []])) as $locale) {
+            $links[$locale] = $locale === config('app.fallback_locale')
+                ? $url
+                : $url.(str_contains($url, '?') ? '&' : '?').'lang='.$locale;
+        }
+
+        return $links + ['x-default' => $url];
+    }
+
+    /**
      * The slug a category value lands on: a merged group key, an active
      * category's slug, or the new slug of a renamed one. Null when there is
      * no such page.

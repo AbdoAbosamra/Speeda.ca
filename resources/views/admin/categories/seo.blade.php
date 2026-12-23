@@ -83,6 +83,22 @@
                     @method('PUT')
                     <input type="hidden" name="location_key" value="{{ $city }}">
 
+                    @if($cityPage)
+                        <!-- Google switch of this city page -->
+                        <div class="border rounded-4 p-3 mb-4 bg-light">
+                            <label class="form-label fw-semibold" for="mode">{{ __('category_seo.index_title') }}</label>
+                            <select id="mode" name="mode" class="form-select @error('mode') is-invalid @enderror" aria-describedby="modeHelp">
+                                @foreach(\App\Models\CategoryCityPage::MODES as $mode)
+                                    <option value="{{ $mode }}" @selected(old('mode', $cityPage['mode']) === $mode)>{{ __("category_seo.index_{$mode}", ['min' => config('seo.city_page_min_providers')]) }}</option>
+                                @endforeach
+                            </select>
+                            @error('mode')<div class="text-danger small fw-semibold mt-1">{{ $message }}</div>@enderror
+                            <small class="d-block mt-2 {{ $cityPage['indexed'] ? 'text-success' : 'text-muted' }}" id="modeHelp">
+                                <i class="fas {{ $cityPage['indexed'] ? 'fa-check-circle' : 'fa-minus-circle' }} me-1"></i>{{ __($cityPage['indexed'] ? 'category_seo.index_now_yes' : 'category_seo.index_now_no', ['count' => $cityPage['providers']]) }}
+                            </small>
+                        </div>
+                    @endif
+
                     <!-- Language tabs -->
                     <div class="nav nav-pills nav-fill mb-4 bg-light p-2 rounded-pill">
                         @foreach($languages as $locale => $lang)

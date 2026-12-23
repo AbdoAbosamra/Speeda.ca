@@ -6,6 +6,14 @@
 
 @include('partials.offers.styles')
 
+@php
+    use App\Domain\SEO\Builders\CategorySeoBuilder;
+
+    $heading = $listing ? (($listing['seo']['h1'] ?? null) ?: CategorySeoBuilder::automaticHeading($listing['name'], $listing['city'])) : null;
+    // A link followed from ?lang=fr stays in French, also for visitors without a session (search engines).
+    $linkLang = in_array(request('lang'), ['ar', 'fr'], true) ? request('lang') : null;
+@endphp
+
 @section('content')
     <div class="container page-shell">
         <!-- قسم الهيرو المحسّن -->
@@ -13,17 +21,22 @@
             <div class="hero-content">
                 <div class="hero-header">
                     <div class="hero-text">
-                        @if(isset($selectedCategory) && $selectedCategory)
+                        @if($listing)
                             <nav aria-label="breadcrumb" class="mb-2">
                                 <ol class="breadcrumb mb-0" style="font-size: 0.85rem;">
                                     <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>{{ __('general.home') }}</a></li>
                                     <li class="breadcrumb-item"><a href="{{ route('categories') }}" class="text-decoration-none text-muted">{{ __('categories.categories') }}</a></li>
-                                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">{{ $selectedCategory->translated_name }}</li>
+                                    @if($listing['city'])
+                                        <li class="breadcrumb-item"><a href="{{ \App\Support\ListingUrl::fromQuery(['category' => $listing['slug'], 'lang' => $linkLang]) }}" class="text-decoration-none text-muted">{{ $listing['name'] }}</a></li>
+                                    @endif
+                                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">{{ $listing['city'] ?: $listing['name'] }}</li>
                                 </ol>
                             </nav>
-                            <h1 class="mb-2">{{ ($categorySeo['h1'] ?? null) ?: $selectedCategory->translated_name }}</h1>
-                            <p class="hero-subtitle">{{ $selectedCategory->translated_description ?: __('seo.category_description', ['name' => $selectedCategory->translated_name]) }}</p>
-                            @if(isset($selectedCategory->children) && $selectedCategory->children->isNotEmpty())
+                            <h1 class="mb-2">{{ $heading }}</h1>
+                            <p class="hero-subtitle">{{ $listing['city']
+                                ? __('seo.category_city_description', ['name' => $listing['name'], 'city' => $listing['city']])
+                                : ($selectedCategory?->translated_description ?: __('seo.category_description', ['name' => $listing['name']])) }}</p>
+                            @if($selectedCategory && $selectedCategory->children->isNotEmpty())
                                 <div class="d-flex flex-wrap gap-2 mt-3">
                                     @foreach($selectedCategory->children as $childCat)
                                         <a href="{{ route('service-providers.index', ['category' => $childCat->slug]) }}" class="badge bg-light text-dark border text-decoration-none py-2 px-3 rounded-pill hover-shadow">
@@ -312,10 +325,23 @@
         @endif
 
         {{-- SEO content written in Admin › Categories › SEO Settings. Server-rendered so search engines read it. --}}
-        @if(!empty($categorySeo['seo_content']))
-            <section class="category-seo-content" aria-label="{{ ($categorySeo['h1'] ?? null) ?: $selectedCategory->translated_name }}">
-                {!! \App\Support\SeoContentFormatter::toHtml($categorySeo['seo_content']) !!}
+        @if(!empty($listing['seo']['seo_content']))
+            <section class="category-seo-content" aria-label="{{ $heading }}">
+                {!! \App\Support\SeoContentFormatter::toHtml($listing['seo']['seo_content']) !!}
             </section>
+        @endif
+
+        @if(!empty($listing['cities']))
+            <nav class="mt-4" aria-labelledby="cityLinksTitle">
+                <h2 class="h5 fw-bold" id="cityLinksTitle">{{ __('service_provider.category_by_city', ['name' => $listing['name']]) }}</h2>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @foreach($listing['cities'] as $cityKey => $providersCount)
+                        <a href="{{ \App\Support\ListingUrl::fromQuery(['category' => $listing['slug'], 'location' => $cityKey, 'lang' => $linkLang]) }}" class="badge bg-light text-dark border text-decoration-none py-2 px-3 rounded-pill hover-shadow">
+                            <i class="fas fa-map-marker-alt text-primary me-1"></i>{{ CategorySeoBuilder::automaticHeading($listing['name'], $locationClusters[$cityKey]) }} ({{ $providersCount }})
+                        </a>
+                    @endforeach
+                </div>
+            </nav>
         @endif
     </div>
 

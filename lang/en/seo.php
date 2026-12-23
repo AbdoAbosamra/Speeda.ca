@@ -11,6 +11,7 @@ return [
     'category_city_title' => ':title in :city',
     'services_word' => 'Services',
     'category_description' => 'Compare trusted :name providers near you. See their services and reviews, then contact them directly on Speeda.',
+    'category_city_description' => 'Compare trusted :name providers in :city. See their services and reviews, then contact them directly on Speeda.',
     'category_keywords' => 'services, providers, professionals',
     'categories_all' => 'All Service Categories',
     'categories_description' => 'Browse every service category on Speeda and find trusted local professionals for the job.',

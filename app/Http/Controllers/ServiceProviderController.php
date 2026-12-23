@@ -201,14 +201,27 @@ class ServiceProviderController extends Controller
             \Artesaos\SEOTools\Facades\SEOTools::metatags()->setRobots('noindex, follow');
         }
 
-        // H1 and SEO content the admin wrote for this category (and city).
-        $categorySeo = null;
-        if ($selectedCategory) {
+        // Name, H1 and SEO content of this category (and city) page, and links
+        // to its other city pages that Google may index.
+        $listing = null;
+        $categoryValue = (string) $request->input('category');
+        $listedPage = $selectedCategory ?? (MergedCategoryFilters::isMergedKey($categoryValue) ? $categoryValue : null);
+        if ($listedPage) {
             $seoResolver = app(\App\Domain\SEO\Services\CategorySeoResolver::class);
-            $categorySeo = $seoResolver->resolve($selectedCategory, $seoResolver->cityKey($request->input('location')));
+            $cityKey = $seoResolver->cityKey($request->input('location'));
+            $listing = [
+                'name' => $selectedCategory ? $selectedCategory->translated_name : MergedCategoryFilters::name($listedPage),
+                'slug' => $selectedCategory ? $selectedCategory->slug : $listedPage,
+                'city' => $cityKey ? $locationClusters[$cityKey] : null,
+                'seo' => $selectedCategory ? $seoResolver->resolve($selectedCategory, $cityKey) : [],
+                'cities' => array_diff_key(
+                    array_filter(app(\App\Domain\SEO\Services\CityPages::class)->own($listedPage)),
+                    [$cityKey => true]
+                ),
+            ];
         }
 
-        return view('service-providers.index', compact('serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'categorySeo'));
+        return view('service-providers.index', compact('serviceProviders', 'categories', 'locationClusters', 'revealedContacts', 'activeLocationIds', 'selectedCategory', 'listing'));
     }
 
     public function show(Request $request, ServiceProvider $serviceProvider, \App\Domain\SEO\Services\SeoMetaService $seoService)

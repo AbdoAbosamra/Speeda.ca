@@ -90,7 +90,8 @@ class SitemapService
             Category::where('is_active', true)
                 ->where(function ($query) {
                     $query->whereHas('serviceProviders', fn ($q) => $q->publiclyVisible())
-                          ->orWhereHas('children.serviceProviders', fn ($q) => $q->publiclyVisible());
+                          ->orWhereHas('children.serviceProviders', fn ($q) => $q->publiclyVisible())
+                          ->orWhereHas('children.children.serviceProviders', fn ($q) => $q->publiclyVisible());
                 })
                 ->chunk(100, function ($categories) use ($sitemap, $cityPages, &$urlCount, &$mergedListed) {
                     foreach ($categories as $category) {

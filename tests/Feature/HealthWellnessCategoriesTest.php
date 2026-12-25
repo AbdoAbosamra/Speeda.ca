@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Domain\SEO\Services\SitemapService;
 use App\Models\Category;
+use App\Models\Location;
+use App\Models\ServiceProvider;
+use App\Services\CategoryCacheService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -58,5 +62,57 @@ class HealthWellnessCategoriesTest extends TestCase
         $this->travel(6)->minutes();
 
         $this->get(route('categories'))->assertSeeInOrder(['Massage Therapy', 'Fitness Trainers', 'Dental & Oral Care']);
+    }
+
+    public function test_signup_offers_dental_eye_care_and_physiotherapy_separately(): void
+    {
+        Category::query()->forceDelete();
+        $section = Category::factory()->create(['name' => 'Personal', 'name_en' => 'Personal', 'slug' => 'personal-lifestyle-services', 'is_section' => true, 'parent_id' => null, 'is_active' => true]);
+        $health = Category::factory()->create(['name' => 'Health & Wellness', 'name_en' => 'Health & Wellness', 'slug' => 'health-wellness', 'is_section' => false, 'parent_id' => $section->id, 'is_active' => true]);
+        $group = Category::factory()->create(['name' => 'Dental, Eye Care & Physiotherapy', 'name_en' => 'Dental, Eye Care & Physiotherapy', 'slug' => 'dental-oral-care', 'is_section' => false, 'parent_id' => $health->id, 'is_active' => true]);
+        $dentist = ServiceProvider::factory()->create(['category_id' => $group->id, 'company_name' => 'Old Dentist', 'is_active' => true]);
+        Location::firstOrCreate(['city' => 'Montreal'], ['is_active' => true, 'country' => 'Canada']);
+
+        $names = fn () => app(CategoryCacheService::class)->getGroupedTerminalCategories()->get('Personal')->pluck('name_en')->all();
+        $this->assertSame(['Dental, Eye Care & Physiotherapy'], $names()); // also fills the cache
+
+        $migration = require database_path('migrations/2026_12_25_000001_split_dental_eye_care_physiotherapy_for_signup.php');
+        $migration->up();
+
+        $this->assertSame(['Dental Care', 'Eye Care', 'Physiotherapy'], $names());
+        $this->get('/register')->assertOk()
+            ->assertSeeInOrder(['Dental Care', 'Eye Care', 'Physiotherapy'])
+            ->assertDontSee('Dental, Eye Care & Physiotherapy');
+
+        $signup = fn (int $profession, string $email, string $mobile) => $this->post('/register', [
+            'name' => 'Provider User', 'email' => $email, 'mobile' => $mobile, 'role' => 'service_provider',
+            'profession' => (string) $profession, 'city' => 'Montreal', 'terms' => true,
+            'password' => 'SecureReset123!', 'password_confirmation' => 'SecureReset123!',
+        ]);
+        $signup($group->id, 'group@example.com', '514-555-1234')->assertSessionHasErrors('profession');
+
+        $eyeCare = Category::where('slug', 'eye-care')->sole();
+        $signup($eyeCare->id, 'eye@example.com', '514-555-1235')->assertSessionHasNoErrors();
+        $optician = ServiceProvider::where('category_id', $eyeCare->id)->sole();
+        $optician->update(['company_name' => 'New Optician']);
+        auth()->logout();
+
+        // The public page keeps its name and link, and lists the old provider and the new one.
+        $this->get(route('categories'))->assertSee('Dental, Eye Care & Physiotherapy')->assertDontSee('services/eye-care', false);
+        $this->get('/services/dental-oral-care')->assertOk()->assertSee('Old Dentist')->assertSee('New Optician');
+        $this->get('/services/eye-care')->assertOk()->assertSee('New Optician')->assertDontSee('Old Dentist');
+
+        $path = public_path('sitemap.xml');
+        $original = is_file($path) ? file_get_contents($path) : null;
+        try {
+            app(SitemapService::class)->generate('https://speeda.ca');
+            $this->assertStringContainsString('/services/health-wellness</loc>', file_get_contents($path));
+        } finally {
+            $original === null ? @unlink($path) : file_put_contents($path, $original);
+        }
+
+        $migration->down();
+        $this->assertSame([$group->id, $group->id], [$dentist->fresh()->category_id, $optician->fresh()->category_id]);
+        $this->assertSame(['Dental, Eye Care & Physiotherapy'], $names());
     }
 }

@@ -111,7 +111,7 @@ class AdminProviderController extends Controller
 
         return view('admin.providers.edit', [
             'provider' => $serviceProvider,
-            'categories' => Category::active()->orderBy('name')->get(),
+            'categories' => Category::active()->orderBy('name')->get()->sortBy(fn (Category $category) => $category->isOthers()),
             'locations' => Location::active()->orderBy('city')->get(),
             'filterableLocations' => $filterableLocations,
             'serviceAreaIds' => $serviceProvider->locations->pluck('id')->map(fn ($id) => (int) $id)->all(),

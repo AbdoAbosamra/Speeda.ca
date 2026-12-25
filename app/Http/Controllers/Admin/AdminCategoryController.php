@@ -42,7 +42,8 @@ class AdminCategoryController extends Controller
             // Sections drive the parent dropdowns and the section filter.
             $sections = Category::where('is_section', true)
                 ->orderBy('sort_order')
-                ->get();
+                ->get()
+                ->sortBy(fn (Category $category) => $category->isOthers());
 
             // Search / section / status are applied in SQL. They used to be
             // Alpine-only bindings that were never wired to the table rows, so
@@ -126,7 +127,8 @@ class AdminCategoryController extends Controller
      */
     protected function parentOptions(?Category $category = null): \Illuminate\Support\Collection
     {
-        $all = Category::orderBy('sort_order')->orderBy('id')->get();
+        $all = Category::orderBy('sort_order')->orderBy('id')->get()
+            ->sortBy(fn (Category $category) => $category->isOthers());
 
         // The category itself and everything under it can never be its parent.
         $excluded = [];

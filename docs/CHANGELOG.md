@@ -29,6 +29,8 @@ In progress in the working tree, not yet committed:
 - Provider signup offers Dental Care, Eye Care and Physiotherapy as three professions
   instead of the grouped "Dental, Eye Care & Physiotherapy". The public page and its
   link stay, and list the providers of all three. Deploy with `RUN_MIGRATIONS=true`.
+- "Others" is the last option in every category filter and list, in all three languages
+  (one rule: `Category::isOthers()`).
 - Removed the "Recommend" feature (button, counters, route, model). The
   `endorsements` table and `service_providers.endorsement_count` stay in the
   database, unused, so a rollback loses nothing.

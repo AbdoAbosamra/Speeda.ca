@@ -49,27 +49,14 @@ class BlogController extends Controller
         }
 
         $categories = Cache::remember('blog_categories', 3600, function () {
-            $othersNames = ['others', 'other', 'أخرى'];
-            
             return Category::active()
                 ->where(function($q) {
                     $q->where('is_section', false)
                       ->orWhereDoesntHave('allChildren');
                 })
-                ->get()
-                ->sort(function ($a, $b) use ($othersNames) {
-                    $aName = strtolower(trim($a->localized_name));
-                    $bName = strtolower(trim($b->localized_name));
-                    
-                    $aIsOthers = in_array($aName, $othersNames);
-                    $bIsOthers = in_array($bName, $othersNames);
-                    
-                    if ($aIsOthers && !$bIsOthers) return 1;
-                    if (!$aIsOthers && $bIsOthers) return -1;
-                    
-                    return strcmp($aName, $bName);
-                });
-        });
+                ->get();
+        })->sortBy(fn (Category $category) => mb_strtolower(trim($category->localized_name)))
+            ->sortBy(fn (Category $category) => $category->isOthers());
 
         $locations = Cache::remember('blog_locations', 3600, function () {
             return Location::active()->get()->sortBy('city');

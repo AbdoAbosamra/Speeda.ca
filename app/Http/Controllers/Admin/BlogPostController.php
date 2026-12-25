@@ -356,8 +356,6 @@ class BlogPostController extends Controller
 
     protected function categories()
     {
-        $othersNames = ['others', 'other', 'أخرى'];
-
         return Category::query()
             ->active()
             ->where(function($q) {
@@ -365,18 +363,8 @@ class BlogPostController extends Controller
                   ->orWhereDoesntHave('allChildren');
             })
             ->get()
-            ->sort(function ($a, $b) use ($othersNames) {
-                $aName = strtolower(trim($a->localized_name));
-                $bName = strtolower(trim($b->localized_name));
-                
-                $aIsOthers = in_array($aName, $othersNames);
-                $bIsOthers = in_array($bName, $othersNames);
-                
-                if ($aIsOthers && !$bIsOthers) return 1;
-                if (!$aIsOthers && $bIsOthers) return -1;
-                
-                return strcmp($aName, $bName);
-            });
+            ->sortBy(fn (Category $category) => mb_strtolower(trim($category->localized_name)))
+            ->sortBy(fn (Category $category) => $category->isOthers());
     }
 
     protected function locations()

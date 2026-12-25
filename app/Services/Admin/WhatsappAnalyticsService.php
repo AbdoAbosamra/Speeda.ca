@@ -412,7 +412,9 @@ class WhatsappAnalyticsService
     {
         return Cache::remember('wa_filter_options', self::BREAKDOWN_TTL, function () {
             return [
-                'categories' => DB::table('categories')->select('id', 'name_en')->orderBy('name_en')->get(),
+                'categories' => DB::table('categories')->select('id', 'name_en')
+                    ->orderByRaw("CASE WHEN LOWER(name_en) IN ('other', 'others') THEN 1 ELSE 0 END")
+                    ->orderBy('name_en')->get(),
                 'locations' => DB::table('locations')->select('id', 'city')->orderBy('city')->get(),
                 'devices' => DB::table('analytics')->whereNotNull('device_type')->distinct()->pluck('device_type'),
                 // Backing lists for the source_page / locale filters.

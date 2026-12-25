@@ -125,7 +125,9 @@ class MergedCategoryFilters
             $options->push($option);
         }
 
-        return $options->sortBy(fn ($category) => $category->translated_name)->values();
+        return $options->sortBy(fn ($category) => $category->translated_name)
+            ->sortBy(fn ($category) => $category->isOthers())
+            ->values();
     }
 
     /**

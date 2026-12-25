@@ -60,7 +60,7 @@ class CategoryCacheService
      */
     public function getCategoryTree(): Collection
     {
-        return $this->rememberWithFallback($this->getLocaleKey(self::CACHE_KEY_TREE), function () {
+        return $this->othersLast($this->rememberWithFallback($this->getLocaleKey(self::CACHE_KEY_TREE), function () {
             return Category::where('is_section', true)
                 ->where('is_active', true)
                 ->where('slug', '!=', 'others-1')
@@ -77,7 +77,7 @@ class CategoryCacheService
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get();
-        });
+        }));
     }
 
     /**
@@ -88,12 +88,12 @@ class CategoryCacheService
      */
     public function getTerminalCategories(): Collection
     {
-        return $this->rememberWithFallback($this->getLocaleKey(self::CACHE_KEY_TERMINAL), function () {
+        return $this->othersLast($this->rememberWithFallback($this->getLocaleKey(self::CACHE_KEY_TERMINAL), function () {
             return Category::with('parent.parent')
                 ->terminal()
                 ->orderBy('name')
                 ->get();
-        });
+        }));
     }
 
     /**
@@ -115,7 +115,8 @@ class CategoryCacheService
 
                 return $root->localized_name;
             })
-            ->sortKeys();
+            ->sortKeys()
+            ->sortBy(fn (Collection $group) => $group->every(fn (Category $category) => $category->isOthers()));
     }
 
     /**
@@ -126,13 +127,19 @@ class CategoryCacheService
      */
     public function getFilterGroups(): Collection
     {
-        return $this->rememberWithFallback($this->getLocaleKey(self::CACHE_KEY_FILTER_GROUPS), function () {
+        return $this->othersLast($this->rememberWithFallback($this->getLocaleKey(self::CACHE_KEY_FILTER_GROUPS), function () {
             return Category::with('children')
                 ->filterGroups()
                 ->get()
                 ->sortBy('translated_name')
                 ->values();
-        });
+        }));
+    }
+
+    /** Done after the cache, so lists cached by an older release are ordered too. */
+    private function othersLast(Collection $categories): Collection
+    {
+        return $categories->sortBy(fn (Category $category) => $category->isOthers())->values();
     }
 
     /**

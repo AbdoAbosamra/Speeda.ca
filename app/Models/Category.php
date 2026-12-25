@@ -275,6 +275,12 @@ class Category extends Model
         return $this->is_section && is_null($this->parent_id);
     }
 
+    /** "Others" in any language; every list of categories puts it last. */
+    public function isOthers(): bool
+    {
+        return in_array(mb_strtolower(trim($this->name_en ?: (string) $this->name)), ['other', 'others', 'أخرى', 'autres'], true);
+    }
+
     public function isSubcategory(): bool
     {
         return ! $this->is_section && ! is_null($this->parent_id);

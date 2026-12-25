@@ -41,7 +41,6 @@ return [
     'phone' => 'رقم الهاتف',
     'whatsapp' => 'رقم واتساب (اختياري)',
     'choose' => 'اختر',
-    'other' => 'أخرى',
     'accept_terms' => 'أوافق على',
     'terms' => 'الشروط والأحكام',
     'editor_provider' => 'مقدّم الخدمة',

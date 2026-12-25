@@ -12,7 +12,6 @@
             <div><label class="form-label" for="profession">{{ __('offer_submission.profession') }}</label><select id="profession" name="profession" class="form-select" required>
                 <option value="">{{ __('offer_submission.choose') }}</option>
                 @foreach($professions as $profession)<option value="{{ $profession->id }}" @selected((string) old('profession') === (string) $profession->id)>{{ $profession->translated_name }}</option>@endforeach
-                <option value="other" @selected(old('profession') === 'other')>{{ __('offer_submission.other') }}</option>
             </select></div>
             <div><label class="form-label" for="city">{{ __('offer_submission.city') }}</label><select id="city" name="city" class="form-select" required>
                 <option value="">{{ __('offer_submission.choose') }}</option>

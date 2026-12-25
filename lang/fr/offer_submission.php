@@ -41,7 +41,6 @@ return [
     'phone' => 'Numéro de téléphone',
     'whatsapp' => 'Numéro WhatsApp (facultatif)',
     'choose' => 'Choisir',
-    'other' => 'Autre',
     'accept_terms' => 'J’accepte les',
     'terms' => 'conditions générales',
     'editor_provider' => 'Prestataire',

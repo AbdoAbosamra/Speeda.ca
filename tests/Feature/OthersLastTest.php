@@ -61,6 +61,12 @@ class OthersLastTest extends TestCase
             $this->assertCount(3, $options, "$path $locale");
             $this->assertSame($expected, end($options), "$path $locale");
         }
+
+        // Signing up to submit an offer: Others once, and no second "Other" after it.
+        $this->actingAs(User::factory()->create(['role' => 'client']));
+        $options = $this->optionValues($this->get("/provider/register?lang=$locale")->assertOk()->getContent(), '//select[@id="profession"]/option');
+        $this->assertCount(3, $options);
+        $this->assertSame($id, end($options));
     }
 
     public static function locales(): array

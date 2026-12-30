@@ -87,7 +87,7 @@
                 <select name="offer_id" id="offer_id" class="form-select">
                     <option value="">All offers</option>
                     @foreach($offerOptions as $o)
-                        <option value="{{ $o->id }}" @selected($f['offer_id'] === $o->id)>{{ $o->title_en }} — {{ $o->serviceProvider?->company_name }}{{ $o->deleted_at ? ' (deleted)' : '' }}</option>
+                        <option value="{{ $o->id }}" @selected($f['offer_id'] === $o->id)>{{ $o->primary_title }} — {{ $o->serviceProvider?->company_name }}{{ $o->deleted_at ? ' (deleted)' : '' }}</option>
                     @endforeach
                 </select>
             </div>
@@ -127,7 +127,7 @@
         @if($selectedOffer)
             <div class="ao-status ao-status--off">
                 <i class="fas fa-filter"></i>
-                <span>Showing one offer: <strong>{{ $selectedOffer->title_en }}</strong> by {{ $selectedOffer->providerName() }} ·
+                <span>Showing one offer: <strong>{{ $selectedOffer->primary_title }}</strong> by {{ $selectedOffer->providerName() }} ·
                     <a href="{{ route('offers.show', $selectedOffer->slug) }}" target="_blank" rel="noopener">public page</a>
                     @unless($selectedOffer->trashed()) · <a href="{{ route('admin.offers.edit', $selectedOffer) }}">edit</a>@endunless
                 </span>
@@ -306,7 +306,7 @@
                             @php $o = $row['offer']; @endphp
                             <tr>
                                 <td>
-                                    <div class="admin-table-title">{{ $o->title_en }}</div>
+                                    <div class="admin-table-title">{{ $o->primary_title }}</div>
                                     <div class="admin-table-subtitle">{{ $o->providerName() }} · <span class="ao-deal ao-deal--{{ $o->deal_type }}" style="font-size:.68rem;padding:.1rem .4rem">{{ $o->badgeLabel('en') }}</span></div>
                                 </td>
                                 <td><span class="ao-pill ao-pill--{{ $row['status'] }}">{{ \App\Models\Offer::adminStatusLabel($row['status']) }}</span></td>

@@ -35,7 +35,7 @@ class AdminOfferCommentController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $comments = OfferComment::query()
-            ->with(['offer:id,slug,title_en,deleted_at,service_provider_id', 'offer.serviceProvider:id,company_name', 'user:id,name,email,role', 'reviewer:id,name'])
+            ->with(['offer:id,slug,title_en,title_ar,title_fr,deleted_at,service_provider_id', 'offer.serviceProvider:id,company_name', 'user:id,name,email,role', 'reviewer:id,name'])
             ->where('status', $status)
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('body', 'like', "%{$search}%")

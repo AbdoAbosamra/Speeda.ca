@@ -146,7 +146,7 @@ class AdminOfferController extends Controller
                 return $offer;
             });
 
-            $this->logCreate($offer, $offer->title_en);
+            $this->logCreate($offer, $offer->primary_title);
             ErrorHelper::flashNotification('Offer created.', 'success');
 
             return redirect()->route('admin.offers.edit', $offer);
@@ -202,7 +202,7 @@ class AdminOfferController extends Controller
             }
 
             $offer->save();
-            $this->logUpdate($offer, $old, $offer->title_en);
+            $this->logUpdate($offer, $old, $offer->primary_title);
 
             // "Save and approve" on a provider submission: the edits above are
             // saved first, so approving never throws away the admin's changes.
@@ -211,7 +211,7 @@ class AdminOfferController extends Controller
                 if (! app(OfferReview::class)->decide($offer, OfferReview::APPROVE, $request->user(), null, $request->boolean('is_featured'))) {
                     return redirect()->route('admin.offers.edit', $offer)->with('error', __('offer_submission.already_reviewed'));
                 }
-                $this->logUpdate($offer, $before, 'Offer approved: '.$offer->title_en);
+                $this->logUpdate($offer, $before, 'Offer approved: '.$offer->primary_title);
 
                 return redirect()->route('admin.offers.edit', $offer)->with('success', __('offer_submission.review_approved'));
             }
@@ -236,8 +236,9 @@ class AdminOfferController extends Controller
     public function duplicate(Offer $offer): RedirectResponse
     {
         $copy = $offer->replicate(['slug', 'submission_key', 'views_count', 'claims_count', 'likes_count', 'comments_count', 'favorites_count', 'image_path', 'verified_at', 'verified_by', 'created_at', 'updated_at', 'deleted_at']);
-        $copy->title_en = Str::limit($offer->title_en . ' (copy)', 120, '');
-        $copy->slug = Offer::uniqueSlug($copy->title_en, $offer->serviceProvider?->company_name);
+        $field = collect(['title_en', 'title_ar', 'title_fr'])->first(fn ($f) => filled($offer->{$f}));
+        $copy->{$field} = Str::limit($offer->{$field}, 113, '') . ' (copy)';
+        $copy->slug = Offer::uniqueSlug($copy->primary_title, $offer->serviceProvider?->company_name);
         $copy->is_active = false;
         $copy->review_status = Offer::REVIEW_APPROVED;
         $copy->submitted_at = $copy->reviewed_at = $copy->reviewed_by = $copy->rejection_reason = null;
@@ -253,7 +254,7 @@ class AdminOfferController extends Controller
         }
 
         $copy->save();
-        $this->logCreate($copy, $copy->title_en);
+        $this->logCreate($copy, $copy->primary_title);
         ErrorHelper::flashNotification('Draft copy created. Review it, then switch it on.', 'success');
 
         return redirect()->route('admin.offers.edit', $copy);
@@ -277,7 +278,7 @@ class AdminOfferController extends Controller
         if (! $reviews->decide($offer, $data['decision'], $request->user(), $data['rejection_reason'] ?? null, $request->boolean('is_featured'))) {
             return redirect()->route('admin.offers.edit', $offer)->with('error', __('offer_submission.already_reviewed'));
         }
-        $this->logUpdate($offer, $old, 'Offer '.$data['decision'].': '.$offer->title_en);
+        $this->logUpdate($offer, $old, 'Offer '.$data['decision'].': '.$offer->primary_title);
 
         return redirect()->route('admin.offers.edit', $offer)
             ->with('success', __($data['decision'] === OfferReview::APPROVE ? 'offer_submission.review_approved' : 'offer_submission.review_rejected'));
@@ -289,7 +290,7 @@ class AdminOfferController extends Controller
             return redirect()->route('admin.offers.edit', $offer)->with('error', __('offer_submission.review_first'));
         }
         $offer->update(['is_active' => ! $offer->is_active, 'updated_by' => Auth::id()]);
-        $this->logAction($offer->is_active ? 'activate' : 'deactivate', $offer, null, $offer->title_en);
+        $this->logAction($offer->is_active ? 'activate' : 'deactivate', $offer, null, $offer->primary_title);
         ErrorHelper::flashNotification($offer->is_active ? 'Offer switched on.' : 'Offer switched off (draft).', 'success');
 
         return redirect()->back();
@@ -299,7 +300,7 @@ class AdminOfferController extends Controller
     {
         $old = $offer->getOriginal();
         $offer->update(['is_featured' => ! $offer->is_featured, 'updated_by' => Auth::id()]);
-        $this->logUpdate($offer, $old, $offer->title_en);
+        $this->logUpdate($offer, $old, $offer->primary_title);
         ErrorHelper::flashNotification($offer->is_featured ? 'Offer added to the home page.' : 'Offer removed from the home page.', 'success');
 
         return redirect()->back();
@@ -309,7 +310,7 @@ class AdminOfferController extends Controller
     {
         // Soft delete: the cover image stays on disk so Undo restores it intact,
         // and offer links already shared keep showing the "offer ended" page.
-        $this->logAction('delete', $offer, ['deleted' => $offer->toArray()], $offer->title_en);
+        $this->logAction('delete', $offer, ['deleted' => $offer->toArray()], $offer->primary_title);
         $offer->delete();
         ErrorHelper::flashNotification('Offer deleted. You can undo this from the activity log.', 'success');
 
@@ -374,7 +375,7 @@ class AdminOfferController extends Controller
                     return __('admin.bulk_reason_already_active');
                 }
                 $offer->update(['is_active' => true, 'updated_by' => Auth::id()]);
-                $this->logAction('activate', $offer, null, $offer->title_en);
+                $this->logAction('activate', $offer, null, $offer->primary_title);
                 break;
 
             case 'deactivate':
@@ -382,7 +383,7 @@ class AdminOfferController extends Controller
                     return __('admin.bulk_reason_already_inactive');
                 }
                 $offer->update(['is_active' => false, 'updated_by' => Auth::id()]);
-                $this->logAction('deactivate', $offer, null, $offer->title_en);
+                $this->logAction('deactivate', $offer, null, $offer->primary_title);
                 break;
 
             case 'feature':
@@ -393,11 +394,11 @@ class AdminOfferController extends Controller
                 }
                 $old = $offer->getOriginal();
                 $offer->update(['is_featured' => $want, 'updated_by' => Auth::id()]);
-                $this->logUpdate($offer, $old, $offer->title_en);
+                $this->logUpdate($offer, $old, $offer->primary_title);
                 break;
 
             case 'delete':
-                $this->logAction('delete', $offer, ['deleted' => $offer->toArray()], $offer->title_en);
+                $this->logAction('delete', $offer, ['deleted' => $offer->toArray()], $offer->primary_title);
                 $offer->delete();
                 break;
 

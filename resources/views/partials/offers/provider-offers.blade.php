@@ -12,9 +12,9 @@
             <div class="so-profile-offer" data-offer-id="{{ $offer->id }}">
                 <div class="so-profile-offer-pct {{ $offer->deal_type === \App\Models\Offer::TYPE_FREE ? 'is-free' : '' }}">{{ $offer->badgeLabel() }}</div>
                 <div class="so-profile-offer-text">
-                    <b>{{ $offer->localized_title }}</b>
+                    <b dir="auto">{{ $offer->localized_title }}</b>
                     <p>
-                        {{ $offer->localized_summary }}
+                        <bdi>{{ $offer->localized_summary }}</bdi>
                         @if($offer->isEndingSoon())
                             <span class="text-danger fw-semibold">· {{ trans_choice('offers.ends_in', $offer->daysLeft(), ['count' => $offer->daysLeft()]) }}</span>
                         @elseif($offer->ends_at)

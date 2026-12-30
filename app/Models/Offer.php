@@ -361,6 +361,12 @@ class Offer extends Model
         return (string) $this->localizedValue('title');
     }
 
+    /** English when written, else the language the offer has: for slugs, admin screens and logs. */
+    public function getPrimaryTitleAttribute(): string
+    {
+        return (string) $this->localizedValue('title', 'en');
+    }
+
     public function getLocalizedSummaryAttribute(): ?string
     {
         return $this->localizedValue('summary');
@@ -537,8 +543,8 @@ class Offer extends Model
      * ===================================================================== */
 
     /**
-     * Current locale first, then English, Arabic, French — so a field the
-     * admin only wrote in English still renders for every visitor.
+     * Current locale first, then English, Arabic, French — so a field
+     * written in one language only still renders for every visitor.
      */
     public function localizedValue(string $base, ?string $locale = null): ?string
     {

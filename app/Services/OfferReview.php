@@ -5,9 +5,7 @@ namespace App\Services;
 use App\Models\AdminNotification;
 use App\Models\Offer;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 /**
  * The admin decision on a provider-submitted offer.
@@ -69,40 +67,16 @@ class OfferReview
         };
     }
 
-    /**
-     * A bell notification for this provider only. Skipped (never broadcast)
-     * when per-provider targeting is unavailable.
-     */
     private function notifyProvider(Offer $offer, User $admin): void
     {
-        $provider = $offer->serviceProvider;
-        if (! $provider || ! AdminNotification::supportsProviderTargeting()) {
-            return;
-        }
+        $key = 'offer_submission.notify_' . ($offer->review_status === self::APPROVE ? 'approved' : 'rejected');
 
-        try {
-            $approved = $offer->review_status === self::APPROVE;
-            $key = $approved ? 'offer_submission.notify_approved' : 'offer_submission.notify_rejected';
-            $fields = [];
-            foreach (['ar', 'en', 'fr'] as $locale) {
-                $title = $offer->{'title_'.$locale} ?: $offer->title_en;
-                $fields['title_'.$locale] = __($key.'_title', [], $locale);
-                $fields['message_'.$locale] = __($key.'_message', ['title' => $title, 'reason' => (string) $offer->rejection_reason], $locale);
-            }
-
-            DB::transaction(function () use ($fields, $admin, $provider) {
-                $notification = AdminNotification::create($fields + [
-                    'target_type' => 'provider_only',
-                    'created_by' => $admin->id,
-                    'expires_at' => now()->addDays(30),
-                ]);
-                $notification->targetServiceProviders()->sync([$provider->id]);
-            });
-
-            Cache::forget("nav_notifications_{$provider->user_id}");
-        } catch (\Throwable $e) {
-            // The decision is saved; a missing notification must not undo it.
-            Log::warning('Offer review notification failed', ['offer_id' => $offer->id, 'error' => $e->getMessage()]);
-        }
+        AdminNotification::tell($offer->serviceProvider, $admin, fn (string $locale) => [
+            __($key . '_title', [], $locale),
+            __($key . '_message', [
+                'title' => $offer->localizedValue('title', $locale),
+                'reason' => (string) $offer->rejection_reason,
+            ], $locale),
+        ]);
     }
 }

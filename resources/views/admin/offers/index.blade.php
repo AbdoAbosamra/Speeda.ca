@@ -180,7 +180,7 @@
                                 <div class="ao-offer">
                                     <div class="ao-thumb so-scope">@include('partials.offers.cover', ['offer' => $offer])</div>
                                     <div style="min-width:0">
-                                        <a href="{{ route('admin.offers.edit', $offer) }}" class="admin-table-title text-decoration-none">{{ $offer->title_en }}</a>
+                                        <a href="{{ route('admin.offers.edit', $offer) }}" class="admin-table-title text-decoration-none">{{ $offer->primary_title }}</a>
                                         <div class="admin-table-subtitle">
                                             {{ $offer->providerName() }}@if($offer->providerCity()) · {{ $offer->providerCity() }}@endif
                                             @if($providerHidden)<span class="ao-warn" title="The provider profile is not public, so this offer is hidden.">provider hidden</span>@endif

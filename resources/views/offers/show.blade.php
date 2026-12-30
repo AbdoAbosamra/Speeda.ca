@@ -63,9 +63,9 @@
 
             <div class="so-panel d-grid gap-2">
                 <span class="so-tag">{{ __('offers.exclusive_tag') }}</span>
-                <h1>{{ $offer->localized_title }}</h1>
+                <h1 dir="auto">{{ $offer->localized_title }}</h1>
                 @if($offer->localized_summary)
-                    <p class="so-lead">{{ $offer->localized_summary }}</p>
+                    <p class="so-lead" dir="auto">{{ $offer->localized_summary }}</p>
                 @endif
 
                 {{-- Offer likes and comments are temporarily disabled; keep their code for later. --}}
@@ -111,7 +111,7 @@
             @if($offer->localized_details)
                 <div class="so-panel">
                     <h2 class="h6 fw-bold mb-2">{{ __('offers.details_title') }}</h2>
-                    <p class="so-lead">{{ $offer->localized_details }}</p>
+                    <p class="so-lead" dir="auto">{{ $offer->localized_details }}</p>
                 </div>
             @endif
 
@@ -120,7 +120,7 @@
                     <h2 class="h6 fw-bold mb-2">{{ __('offers.terms_title') }}</h2>
                     <ul class="so-terms">
                         @foreach($offer->termsLines() as $line)
-                            <li>{{ $line }}</li>
+                            <li dir="auto">{{ $line }}</li>
                         @endforeach
                     </ul>
                 </div>

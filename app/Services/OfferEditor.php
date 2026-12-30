@@ -23,6 +23,10 @@ class OfferEditor
     public function validated(Request $request, ?Offer $offer = null): array
     {
         $type = $request->input('deal_type');
+        // Any one language is enough; visitors in the others see the written one.
+        $anyLanguage = fn (string $field, string $locale) => 'required_without_all:'.implode(',', array_map(
+            fn ($l) => "{$field}_{$l}", array_diff(['en', 'ar', 'fr'], [$locale])
+        ));
 
         $validated = $request->validate([
             'service_provider_id' => ['required', 'integer', 'exists:service_providers,id'],
@@ -33,15 +37,15 @@ class OfferEditor
                 'nullable', 'numeric', 'min:1',
                 $type === Offer::TYPE_PERCENT ? 'max:100' : 'max:100000',
             ],
-            'badge_text_en' => [Rule::excludeIf($type !== Offer::TYPE_CUSTOM), Rule::requiredIf($type === Offer::TYPE_CUSTOM), 'nullable', 'string', 'max:40'],
-            'badge_text_ar' => [Rule::excludeIf($type !== Offer::TYPE_CUSTOM), 'nullable', 'string', 'max:40'],
-            'badge_text_fr' => [Rule::excludeIf($type !== Offer::TYPE_CUSTOM), 'nullable', 'string', 'max:40'],
-            'title_en' => ['required', 'string', 'max:120'],
-            'title_ar' => ['nullable', 'string', 'max:120'],
-            'title_fr' => ['nullable', 'string', 'max:120'],
-            'summary_en' => ['required', 'string', 'max:200'],
-            'summary_ar' => ['nullable', 'string', 'max:200'],
-            'summary_fr' => ['nullable', 'string', 'max:200'],
+            'badge_text_en' => [Rule::excludeIf($type !== Offer::TYPE_CUSTOM), $anyLanguage('badge_text', 'en'), 'nullable', 'string', 'max:40'],
+            'badge_text_ar' => [Rule::excludeIf($type !== Offer::TYPE_CUSTOM), $anyLanguage('badge_text', 'ar'), 'nullable', 'string', 'max:40'],
+            'badge_text_fr' => [Rule::excludeIf($type !== Offer::TYPE_CUSTOM), $anyLanguage('badge_text', 'fr'), 'nullable', 'string', 'max:40'],
+            'title_en' => [$anyLanguage('title', 'en'), 'nullable', 'string', 'max:120'],
+            'title_ar' => [$anyLanguage('title', 'ar'), 'nullable', 'string', 'max:120'],
+            'title_fr' => [$anyLanguage('title', 'fr'), 'nullable', 'string', 'max:120'],
+            'summary_en' => [$anyLanguage('summary', 'en'), 'nullable', 'string', 'max:200'],
+            'summary_ar' => [$anyLanguage('summary', 'ar'), 'nullable', 'string', 'max:200'],
+            'summary_fr' => [$anyLanguage('summary', 'fr'), 'nullable', 'string', 'max:200'],
             'details_en' => ['nullable', 'string', 'max:5000'],
             'details_ar' => ['nullable', 'string', 'max:5000'],
             'details_fr' => ['nullable', 'string', 'max:5000'],
@@ -58,7 +62,9 @@ class OfferEditor
         ], [
             'service_provider_id.required' => 'Choose the provider this offer belongs to.',
             'deal_value.required' => 'Enter the discount value.',
-            'badge_text_en.required' => 'Write the badge text in English, e.g. "2 WEEKS FREE".',
+            'badge_text_*.required_without_all' => __('offer_submission.editor_badge_required'),
+            'title_*.required_without_all' => __('offer_submission.editor_title_required'),
+            'summary_*.required_without_all' => __('offer_submission.editor_summary_required'),
             'ends_at.after_or_equal' => 'The end date must be on or after the start date.',
             'slug.regex' => 'Use lowercase letters, numbers and dashes only.',
         ]);
@@ -97,7 +103,7 @@ class OfferEditor
 
         $provider = ServiceProvider::find($data['service_provider_id']);
 
-        return Offer::uniqueSlug($data['title_en'], $provider?->company_name, $offer?->id);
+        return Offer::uniqueSlug((new Offer($data))->primary_title, $provider?->company_name, $offer?->id);
     }
 
 

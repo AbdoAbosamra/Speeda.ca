@@ -46,7 +46,9 @@
             'today' => now()->toDateString(),
         ],
     ];
-    $firstErrorLocale = collect(array_keys($locales))->first(fn ($l) => $errors->hasAny(["title_$l", "summary_$l", "details_$l", "terms_$l", "badge_text_$l"])) ?? 'en';
+    // Open the tab with an error first, then the written language, then the page language.
+    $writtenFirst = collect(array_keys($locales))->sortBy(fn ($l) => filled($val("title_$l")) ? 0 : ($l === app()->getLocale() ? 1 : 2));
+    $openLocale = $writtenFirst->first(fn ($l) => $errors->hasAny(["title_$l", "summary_$l", "details_$l", "terms_$l", "badge_text_$l"])) ?? $writtenFirst->first();
 @endphp
 
 <div class="admin-cms-page ao-page" dir="{{ $providerMode && app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
@@ -54,7 +56,7 @@
         <x-admin.header
             eyebrow="Local Offers"
             :title="$providerMode ? __($offer->exists ? 'offer_submission.edit' : 'offer_submission.create') : ($offer->exists ? 'Edit offer' : 'New offer')"
-            :subtitle="$providerMode ? __('offer_submission.form_intro') : ($offer->exists ? $offer->title_en : 'Pick the provider, write the deal, choose the dates.')"
+            :subtitle="$providerMode ? __('offer_submission.form_intro') : ($offer->exists ? $offer->primary_title : 'Pick the provider, write the deal, choose the dates.')"
         >
             <x-slot:actions>
                 <a href="{{ $providerMode ? route('provider.offers.index') : route('admin.offers.index') }}" class="admin-btn admin-btn-secondary"><i class="fas fa-arrow-left"></i><span>{{ $providerMode ? __('offer_submission.my_offers') : 'All offers' }}</span></a>
@@ -138,7 +140,7 @@
                     <div class="ao-locale-grid" x-show="s.type === 'custom'" x-cloak>
                         @foreach($locales as $code => $label)
                             <div class="ao-field">
-                                <label for="badge_text_{{ $code }}">Badge text · {{ $label }} @if($code === 'en')<span class="text-danger">*</span>@endif</label>
+                                <label for="badge_text_{{ $code }}">Badge text · {{ $label }}</label>
                                 <input type="text" maxlength="40" name="badge_text_{{ $code }}" id="badge_text_{{ $code }}" class="form-control" dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
                                        x-model="s.badge.{{ $code }}" placeholder="{{ $code === 'en' ? '2 WEEKS FREE' : '' }}">
                                 @error('badge_text_' . $code)<span class="ao-error">{{ $message }}</span>@enderror
@@ -159,16 +161,16 @@
                         @endforeach
                     </div>
                     @foreach($locales as $code => $label)
-                        <div class="ao-lang-panel" x-show="lang === '{{ $code }}'" @if($code !== $firstErrorLocale) x-cloak @endif dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}">
+                        <div class="ao-lang-panel" x-show="lang === '{{ $code }}'" @if($code !== $openLocale) x-cloak @endif dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}">
                             <div class="ao-field">
-                                <label for="title_{{ $code }}">{{ __('offer_submission.editor_title') }} @if($code === 'en')<span class="text-danger">*</span>@endif</label>
+                                <label for="title_{{ $code }}">{{ __('offer_submission.editor_title') }}</label>
                                 <input type="text" maxlength="120" name="title_{{ $code }}" id="title_{{ $code }}" class="form-control" x-model="s.title.{{ $code }}"
-                                       placeholder="{{ $code === 'en' ? 'New Student Special' : ($code === 'ar' ? 'اختياري: يظهر الإنجليزي لو فاضي' : 'Optionnel') }}">
+                                       placeholder="{{ $code === 'en' ? 'New Student Special' : ($code === 'ar' ? 'عرض الطالب الجديد' : 'Offre nouvel élève') }}">
                                 <span class="ao-hint" x-text="(s.title.{{ $code }} || '').length + ' / 120'"></span>
                                 @error('title_' . $code)<span class="ao-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="ao-field">
-                                <label for="summary_{{ $code }}">{{ __('offer_submission.editor_summary') }} @if($code === 'en')<span class="text-danger">*</span>@endif</label>
+                                <label for="summary_{{ $code }}">{{ __('offer_submission.editor_summary') }}</label>
                                 <textarea maxlength="200" rows="2" name="summary_{{ $code }}" id="summary_{{ $code }}" class="form-control" x-model="s.summary.{{ $code }}"></textarea>
                                 <span class="ao-hint" x-text="(s.summary.{{ $code }} || '').length + ' / 200 · two lines show on the card'"></span>
                                 @error('summary_' . $code)<span class="ao-error">{{ $message }}</span>@enderror
@@ -353,11 +355,12 @@
                     <ul class="ao-checks">
                         <li :class="s.provider && 'ok'"><i></i>Provider chosen</li>
                         <li :class="dealOk() && 'ok'"><i></i>Deal value</li>
-                        <li :class="(s.title.en || '').trim() && 'ok'"><i></i>English title</li>
-                        <li :class="(s.summary.en || '').trim() && 'ok'"><i></i>English short description</li>
+                        <li :class="text('title') && 'ok'"><i></i>Title (any language)</li>
+                        <li :class="text('summary') && 'ok'"><i></i>Short description (any language)</li>
                         <li :class="datesOk() && 'ok'"><i></i>End date on or after start date</li>
-                        <li class="is-optional" :class="(s.title.ar || '').trim() && 'ok'"><i></i>Arabic translation (optional)</li>
-                        <li class="is-optional" :class="(s.title.fr || '').trim() && 'ok'"><i></i>French translation (optional)</li>
+                        <li class="is-optional" :class="(s.title.en || '').trim() && 'ok'"><i></i>English (optional)</li>
+                        <li class="is-optional" :class="(s.title.ar || '').trim() && 'ok'"><i></i>Arabic (optional)</li>
+                        <li class="is-optional" :class="(s.title.fr || '').trim() && 'ok'"><i></i>French (optional)</li>
                     </ul>
                     <button type="submit" :disabled="submitting" class="admin-btn admin-btn-primary text-white w-100 justify-content-center">
                         <i class="fas fa-save"></i><span>{{ $providerMode ? __($offer->exists ? 'offer_submission.resubmit' : 'offer_submission.submit') : ($offer->exists ? 'Save changes' : 'Create offer') }}</span>
@@ -456,8 +459,8 @@ function offerForm(config) {
         providers: config.providers,
         badges: config.badges,
         s: config.state,
-        lang: @js($firstErrorLocale),
-        previewLang: 'en',
+        lang: @js($openLocale),
+        previewLang: @js($openLocale),
         providerQuery: '',
         imagePreview: config.state.image,
         removeImage: false,
@@ -471,7 +474,10 @@ function offerForm(config) {
         },
         provider() { return this.providers.find(p => String(p.id) === String(this.s.provider)) || null; },
         t(key) { return (this.badges[this.previewLang] || this.badges.en)[key]; },
-        text(field) { return (this.s[field][this.previewLang] || '').trim() || (this.s[field].en || '').trim() || (this.s[field].ar || '').trim() || (this.s[field].fr || '').trim(); },
+        text(field, lang = this.previewLang) {
+            const f = this.s[field];
+            return [f[lang], f.en, f.ar, f.fr].map(v => (v || '').trim()).find(Boolean) || '';
+        },
         fmt(v) { const n = parseFloat(v); return isNaN(n) ? '' : String(Math.round(n * 100) / 100); },
         badge() { return this.badgeFor(this.previewLang); },
         badgeFor(lang) {
@@ -479,7 +485,7 @@ function offerForm(config) {
             if (this.s.type === 'percent') return b.percent.replace('{v}', this.fmt(this.s.value) || '0');
             if (this.s.type === 'fixed') return b.fixed.replace('{v}', this.fmt(this.s.value) || '0');
             if (this.s.type === 'free') return b.free;
-            return (this.s.badge[lang] || '').trim() || (this.s.badge.en || '').trim() || b.special;
+            return this.text('badge', lang) || b.special;
         },
         shortDate(iso) {
             const d = new Date(iso + 'T00:00:00');
@@ -492,7 +498,7 @@ function offerForm(config) {
         },
         dealOk() {
             if (this.s.type === 'free') return true;
-            if (this.s.type === 'custom') return !!(this.s.badge.en || '').trim();
+            if (this.s.type === 'custom') return !!this.text('badge');
             const v = parseFloat(this.s.value);
             return v >= 1 && (this.s.type !== 'percent' || v <= 100);
         },
@@ -517,7 +523,7 @@ function offerForm(config) {
         },
         waSample() {
             const p = this.provider();
-            const title = (this.s.title.en || 'Offer title').trim();
+            const title = this.text('title', 'en') || 'Offer title';
             const badge = this.badgeFor('en');
             const link = @js(url('/offers')) + '/' + (@js($offer->slug) || 'your-offer');
             return 'Hi ' + (p ? p.name : 'Provider') + " 👋\n\nI saw your offer on SPEEDA and I'd like to get it:\n\n🏷️ " + title + ' (' + badge + ')\n\nThe offer on SPEEDA: ' + link;

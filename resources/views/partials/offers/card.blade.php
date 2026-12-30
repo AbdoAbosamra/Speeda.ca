@@ -38,8 +38,8 @@
             </div>
         </div>
         <span class="so-tag">{{ __('offers.exclusive_tag') }}</span>
-        <h3 class="so-card-title"><a href="{{ $url }}">{{ $offer->localized_title }}</a></h3>
-        <p class="so-card-text">{{ $offer->localized_summary }}</p>
+        <h3 class="so-card-title" dir="auto"><a href="{{ $url }}">{{ $offer->localized_title }}</a></h3>
+        <p class="so-card-text" dir="auto">{{ $offer->localized_summary }}</p>
         <div class="so-meta">
             {{-- Temporarily disabled: offer like count.
             @if($offer->likes_count > 0)

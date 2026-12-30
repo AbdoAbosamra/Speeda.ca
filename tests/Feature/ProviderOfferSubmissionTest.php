@@ -616,4 +616,66 @@ class ProviderOfferSubmissionTest extends TestCase
         $this->assertSame('admin', $this->admin->fresh()->role);
         $this->assertDatabaseCount('service_providers', 1);
     }
+
+    public static function singleLanguages(): array
+    {
+        return ['en' => ['en', 'Winter deal'], 'ar' => ['ar', 'عرض الشتاء'], 'fr' => ['fr', 'Offre hiver']];
+    }
+
+    #[DataProvider('singleLanguages')]
+    public function test_an_offer_in_one_language_shows_in_that_language_to_everyone(string $written, string $title): void
+    {
+        $this->actingAs($this->provider->user)->post(route('provider.offers.store'), $this->payload([
+            'title_en' => null, 'summary_en' => null, 'deal_type' => 'custom', 'deal_value' => null,
+            "title_$written" => $title, "summary_$written" => "$title summary", "badge_text_$written" => "$title badge",
+        ]))->assertRedirect(route('provider.offers.index'))->assertSessionHasNoErrors();
+
+        $offer = Offer::latest('id')->firstOrFail();
+        foreach (array_diff(['en', 'ar', 'fr'], [$written]) as $empty) {
+            $this->assertNull($offer->{"title_$empty"});
+        }
+
+        // The admin can list, open, approve and copy it.
+        $this->actingAs($this->admin);
+        foreach (['admin.offers.index', 'admin.offers.analytics'] as $page) {
+            $this->get(route($page))->assertOk()->assertSee($title);
+        }
+        $this->get(route('admin.offers.edit', $offer))->assertOk()->assertSee("lang: '$written'", false);
+        $this->post(route('admin.offers.duplicate', $offer))->assertRedirect();
+        $this->assertSame($title.' (copy)', Offer::latest('id')->firstOrFail()->primary_title);
+        $this->patch(route('admin.offers.review', $offer), ['decision' => 'approved'])->assertRedirect();
+        $notice = \App\Models\AdminNotification::latest('id')->firstOrFail();
+
+        foreach (['en', 'ar', 'fr'] as $locale) {
+            app()->setLocale($locale);
+            $live = $offer->fresh();
+            $this->assertSame($title, $live->localized_title);
+            $this->assertSame("$title summary", $live->localized_summary);
+            $this->assertSame("$title badge", $live->badgeLabel());
+            $this->assertStringContainsString($title, $notice->{"message_$locale"});
+            $this->withSession(['locale' => $locale])->get(route('offers.show', $offer->slug))->assertOk()->assertSee($title);
+        }
+    }
+
+    public function test_each_visitor_gets_their_language_when_it_is_written(): void
+    {
+        $offer = $this->submit();
+        $offer->update(['title_en' => null, 'summary_en' => null, 'title_ar' => 'عرض', 'summary_ar' => 'وصف', 'title_fr' => 'Offre', 'summary_fr' => 'Texte']);
+
+        $this->assertSame('عرض', $offer->localizedValue('title', 'ar'));
+        $this->assertSame('Offre', $offer->localizedValue('title', 'fr'));
+        $this->assertSame('عرض', $offer->localizedValue('title', 'en'));
+    }
+
+    public function test_an_offer_in_no_language_is_refused_in_the_page_language(): void
+    {
+        app()->setLocale('ar');
+        $this->actingAs($this->provider->user)->withSession(['locale' => 'ar'])
+            ->post(route('provider.offers.store'), $this->payload(['title_en' => ' ', 'summary_en' => '']))
+            ->assertSessionHasErrors([
+                'title_ar' => __('offer_submission.editor_title_required', [], 'ar'),
+                'summary_ar' => __('offer_submission.editor_summary_required', [], 'ar'),
+            ]);
+        $this->assertDatabaseCount('offers', 0);
+    }
 }

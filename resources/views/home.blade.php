@@ -133,6 +133,7 @@
             0% { opacity: 0.4; transform: scale(0.8); }
             100% { opacity: 1; transform: scale(1.2); }
         }
+        .expansion-banner-desc { margin: 0 0 calc(.75rem * var(--pad, 1)); color: #475569; font-size: 1.05rem; }
         .expansion-banner-bullets {
             display: flex !important;
             align-items: center !important;
@@ -287,7 +288,8 @@
                                 </div>
                             </div>
                             <form id="homeSearchForm" class="premium-search-bar home-search-panel fade-in-up"
-                                action="{{ route('service-providers.index') }}" method="GET">
+                                action="{{ route('service-providers.index') }}" method="GET" aria-labelledby="homeSearchTitle">
+                                <h2 class="home-search-title" id="homeSearchTitle">{{ __('home.find_provider') }}</h2>
                                 <div class="premium-search-input">
                                     <i class="fas fa-map-marker-alt icon-left"></i>
                                     <select name="location" aria-label="{{ __('home.location') }}">
@@ -316,7 +318,7 @@
 
                                 <button type="submit" class="premium-search-btn">
                                     <i class="fas fa-search"></i>
-                                    {{ __('home.search') }}
+                                    {{ __('home.search_services') }}
                                 </button>
                             </form>
 
@@ -359,50 +361,7 @@
         </section>
 
         @include('partials.requests.styles')
-        <section class="home-section so-scope pb-0">
-            <div class="container">@include('partials.requests.cta')</div>
-        </section>
-
-        <!-- Toronto Expansion Card Section -->
-        <section class="expansion-banner-section py-2">
-            <div class="container">
-                <div class="expansion-banner-card">
-                    <!-- Rocket Circular Icon with Float Animation -->
-                    <div class="expansion-banner-icon-container">
-                        <i class="fas fa-rocket"></i>
-                    </div>
-
-                    <!-- Banner Content -->
-                    <div class="expansion-banner-content">
-                        <div class="expansion-banner-header">
-                            <h2 class="expansion-banner-title">
-                                {!! __('home.expansion_title') !!}
-                            </h2>
-                            <span class="expansion-banner-badge">{{ __('home.expansion_badge') }}</span>
-                        </div>
-                        <div class="expansion-banner-bullets">
-                            <div class="expansion-banner-bullet">
-                                <i class="fas fa-users"></i>
-                                <span>{{ __('home.expansion_bullet1') }}</span>
-                            </div>
-                            <div class="expansion-banner-bullet">
-                                <i class="fas fa-map-marker-alt"></i>
-                                <span>{{ __('home.expansion_bullet2') }}</span>
-                            </div>
-                            <div class="expansion-banner-bullet">
-                                <i class="fas fa-user-check"></i>
-                                <span>{{ __('home.expansion_bullet3') }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Toronto Skyline Line Art Background -->
-                    <svg class="expansion-banner-skyline" viewBox="0 0 350 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5,100 L25,100 L25,85 L45,85 L45,100 L55,100 L55,75 L75,75 L75,100 L85,100 L85,60 L105,60 L105,100 L115,100 L115,80 L135,80 L135,100 L150,100 L156,70 L156,40 L150,38 L150,33 L156,31 L156,10 L157,10 L157,31 L163,33 L163,38 L157,40 L157,70 L165,100 L180,100 L180,70 L195,70 L195,100 L210,100 L210,55 L230,55 L230,100 L245,100 L245,80 L265,80 L265,100 L280,100 L280,65 L300,65 L300,100 L320,100 L320,85 L345,85 L345,100" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </div>
-            </div>
-        </section>
+        @include('partials.requests.home-band')
 
         @if($featuredProviders->isNotEmpty())
             <section class="home-section">
@@ -414,7 +373,7 @@
                                 <p class="section-subtitle mb-0">{{ __('home.discover_providers_desc') }}</p>
                             </div>
                             <a href="{{ route('service-providers.index') }}" class="premium-btn-outline home-inline-action">
-                                {{ __('home.find_service_now') }}
+                                {{ __('home.view_all_providers') }}
                                 <i class="fas fa-arrow-right home-inline-arrow"></i>
                             </a>
                         </div>
@@ -480,6 +439,7 @@
                                                         @endif
                                                     </p>
                                                 @endif
+                                                <span class="home-provider-view">{{ __('home.view_profile') }}</span>
                                             </div>
                                         </article>
                                     </a>
@@ -497,6 +457,7 @@
                     <div class="home-section-head">
                         <div>
                             <h2 class="section-title mb-2">{{ __('home.explore_services') }}</h2>
+                            <p class="section-subtitle mb-0">{{ __('home.explore_services_desc') }}</p>
                         </div>
                         <a href="{{ route('service-providers.index') }}" class="premium-btn-primary home-inline-action">
                             {{ __('home.view_all_categories') }}
@@ -537,6 +498,19 @@
             @include('partials.offers.home-section')
         @endif
 
+        <section class="home-section" id="app" aria-labelledby="app-title">
+            <div class="container">
+                <div class="home-shell home-section-panel home-app fade-in-up">
+                    <div class="so-home-icon" aria-hidden="true"><i class="fas fa-bell"></i></div>
+                    <div class="so-home-title">
+                        <h2 class="section-title mb-1" id="app-title">{{ __('home.app_title') }} <span class="badge-new">{{ __('home.badge_new') }}</span></h2>
+                        <p class="section-subtitle mb-0">{{ __('home.app_text') }}</p>
+                    </div>
+                    @include('partials.app-links')
+                </div>
+            </div>
+        </section>
+
         {{-- Admin-managed video. $homeVideo is null unless the section is
              switched on AND has something playable, so the whole block —
              markup, styles and script — simply does not exist otherwise. --}}
@@ -546,6 +520,42 @@
 
         <section class="home-section">
             <div class="container">
+                <div class="expansion-banner-card">
+                    <!-- Rocket Circular Icon with Float Animation -->
+                    <div class="expansion-banner-icon-container">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+
+                    <!-- Banner Content -->
+                    <div class="expansion-banner-content">
+                        <div class="expansion-banner-header">
+                            <h2 class="expansion-banner-title">
+                                {!! __('home.expansion_title') !!}
+                            </h2>
+                            <span class="expansion-banner-badge">{{ __('home.expansion_badge') }}</span>
+                        </div>
+                        <p class="expansion-banner-desc">{{ __('home.expansion_desc') }}</p>
+                        <div class="expansion-banner-bullets">
+                            <div class="expansion-banner-bullet">
+                                <i class="fas fa-users"></i>
+                                <span>{{ __('home.expansion_bullet1') }}</span>
+                            </div>
+                            <div class="expansion-banner-bullet">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ __('home.expansion_bullet2') }}</span>
+                            </div>
+                            <div class="expansion-banner-bullet">
+                                <i class="fas fa-user-check"></i>
+                                <span>{{ __('home.expansion_bullet3') }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toronto Skyline Line Art Background -->
+                    <svg class="expansion-banner-skyline" viewBox="0 0 350 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5,100 L25,100 L25,85 L45,85 L45,100 L55,100 L55,75 L75,75 L75,100 L85,100 L85,60 L105,60 L105,100 L115,100 L115,80 L135,80 L135,100 L150,100 L156,70 L156,40 L150,38 L150,33 L156,31 L156,10 L157,10 L157,31 L163,33 L163,38 L157,40 L157,70 L165,100 L180,100 L180,70 L195,70 L195,100 L210,100 L210,55 L230,55 L230,100 L245,100 L245,80 L265,80 L265,100 L280,100 L280,65 L300,65 L300,100 L320,100 L320,85 L345,85 L345,100" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
                 <div class="home-shell coverage-map-card fade-in-up">
                     <img src="{{ asset('images/speeda-coverage-map-1280.webp') }}"
                         srcset="{{ asset('images/speeda-coverage-map-640.webp') }} 640w, {{ asset('images/speeda-coverage-map-1280.webp') }} 1280w"
@@ -553,6 +563,13 @@
                         alt="Speeda service coverage map for Ottawa, Gatineau, Montreal, Laval, and Toronto GTA"
                         loading="lazy">
                 </div>
+                <nav class="home-cities popular-tags" aria-label="{{ __('home.location') }}">
+                    @foreach($locationClusters as $key => $label)
+                        <a href="{{ route('service-providers.index', ['location' => $key]) }}" class="premium-lang-badge text-decoration-none">
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{ $label }}
+                        </a>
+                    @endforeach
+                </nav>
             </div>
         </section>
 
@@ -770,14 +787,19 @@
         </style>
         @endpush
 
-        <section class="home-section home-section-muted">
+        <section class="home-section home-section-muted" id="how-it-works" aria-labelledby="how-it-works-title">
             <div class="container">
+                <div class="mb-4">
+                    <h2 class="section-title mb-2" id="how-it-works-title">{{ __('home.how_it_works_title') }}</h2>
+                    <p class="home-text-muted mb-0">{{ __('home.how_it_works_desc') }}</p>
+                </div>
                 <div class="row g-4 g-xl-5">
                     <div class="col-lg-6 fade-in-up">
                         <div class="home-shell home-benefit-panel benefits-split-left">
-                            <h2 class="benefit-title home-benefit-heading home-benefit-heading-gold">
+                            <h3 class="benefit-title home-benefit-heading home-benefit-heading-gold">
                                 {{ __('home.for_clients') }}
-                            </h2>
+                            </h3>
+                            @include('partials.how-it-works', ['side' => 'client'])
 
                             <div class="benefit-item">
                                 <div class="benefit-icon gold"><i class="fas fa-search"></i></div>
@@ -787,14 +809,14 @@
                                 </div>
                             </div>
                             <div class="benefit-item">
-                                <div class="benefit-icon gold"><i class="fas fa-comments"></i></div>
+                                <div class="benefit-icon gold"><i class="fas fa-pen-to-square"></i></div>
                                 <div>
                                     <strong class="d-block home-text-dark">{{ __('home.client_benefit2_title') }}</strong>
                                     <span class="home-text-muted">{{ __('home.client_benefit2_desc') }}</span>
                                 </div>
                             </div>
                             <div class="benefit-item">
-                                <div class="benefit-icon gold"><i class="fas fa-shield-alt"></i></div>
+                                <div class="benefit-icon gold"><i class="fas fa-tag"></i></div>
                                 <div>
                                     <strong class="d-block home-text-dark">{{ __('home.client_benefit3_title') }}</strong>
                                     <span class="home-text-muted">{{ __('home.client_benefit3_desc') }}</span>
@@ -805,19 +827,20 @@
 
                     <div class="col-lg-6 fade-in-up">
                         <div class="home-shell home-benefit-panel benefits-split-right">
-                            <h2 class="benefit-title home-benefit-heading home-benefit-heading-green">
+                            <h3 class="benefit-title home-benefit-heading home-benefit-heading-green">
                                 {{ __('home.for_providers') }}
-                            </h2>
+                            </h3>
+                            @include('partials.how-it-works', ['side' => 'provider'])
 
                             <div class="benefit-item">
-                                <div class="benefit-icon green"><i class="fas fa-briefcase"></i></div>
+                                <div class="benefit-icon green"><i class="fas fa-user-group"></i></div>
                                 <div>
                                     <strong class="d-block home-text-dark">{{ __('home.provider_benefit1_title') }}</strong>
                                     <span class="home-text-muted">{{ __('home.provider_benefit1_desc') }}</span>
                                 </div>
                             </div>
                             <div class="benefit-item">
-                                <div class="benefit-icon green"><i class="fas fa-users"></i></div>
+                                <div class="benefit-icon green"><i class="fas fa-comments"></i></div>
                                 <div>
                                     <strong class="d-block home-text-dark">{{ __('home.provider_benefit2_title') }}</strong>
                                     <span class="home-text-muted">{{ __('home.provider_benefit2_desc') }}</span>
@@ -906,11 +929,15 @@
                     <div class="d-flex justify-content-center gap-3 flex-wrap">
                         <a href="{{ route('service-providers.index') }}" class="premium-cta-btn-white">
                             <i class="fas fa-search"></i>
-                            {{ __('home.find_service_now') }}
+                            {{ __('home.find_provider') }}
+                        </a>
+                        <a href="{{ route('requests.create') }}" class="premium-cta-btn-white">
+                            <i class="fas fa-pen-to-square"></i>
+                            {{ __('home.post_request') }}
                         </a>
                         <a href="{{ route('register') }}" class="premium-cta-btn-outline">
                             <i class="fas fa-user-plus"></i>
-                            {{ __('home.register_as_provider') }}
+                            {{ __('home.join_provider') }}
                         </a>
                     </div>
                 </div>

@@ -243,7 +243,7 @@
 
         <div class="content">
             <!-- Contact Section -->
-            <div class="contact-section">
+            <div class="contact-section" id="contact">
                 <h2>
                     <i class="fas fa-comments"></i>
                     {{ __('help.contact_us') }}

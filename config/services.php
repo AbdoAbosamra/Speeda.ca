@@ -59,4 +59,10 @@ return [
         'measurement_id' => env('GA_MEASUREMENT_ID'),
     ],
 
+    /* Store pages of the mobile app. A store left unset shows as "coming soon". */
+    'mobile_app' => [
+        'app_store' => env('APP_STORE_URL'),
+        'google_play' => env('GOOGLE_PLAY_URL'),
+    ],
+
 ];

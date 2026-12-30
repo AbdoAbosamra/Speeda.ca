@@ -272,11 +272,11 @@
                 <a class="sp-link" href="{{ route('service-providers.index') }}" role="menuitem" @if(request()->routeIs('service-providers.*')) aria-current="page" @endif>
                     <i class="fas fa-users" aria-hidden="true"></i> {{ __('service_provider.service_providers') }}
                 </a>
+                <a class="sp-link" href="{{ route($provider ? 'provider.requests.index' : 'requests.index') }}" role="menuitem" @if(request()->routeIs('requests.*', 'provider.requests.*')) aria-current="page" @endif>
+                    <i class="fas fa-comments" aria-hidden="true"></i> {{ __('requests.nav') }} <span class="badge-new">{{ __('home.badge_new') }}</span>
+                </a>
                 <a class="sp-link" href="{{ route('offers.index') }}" role="menuitem" @if(request()->routeIs('offers.*')) aria-current="page" @endif>
                     <i class="fas fa-tag" aria-hidden="true"></i> {{ __('offers.nav_offers') }}
-                </a>
-                <a class="sp-link" href="{{ route($provider ? 'provider.requests.index' : 'requests.index') }}" role="menuitem" @if(request()->routeIs('requests.*', 'provider.requests.*')) aria-current="page" @endif>
-                    <i class="fas fa-comments" aria-hidden="true"></i> {{ __('requests.nav') }}
                 </a>
             </div>
 

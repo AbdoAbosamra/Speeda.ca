@@ -792,6 +792,11 @@
             .sp-user__details { display: none; }
         }
 
+        /* The "New" badge took the links' spare room: below this width they go without icons. */
+        @media (min-width: 769px) and (max-width: 1439.98px) {
+            .sp-nav__menu .sp-link i { display: none; }
+        }
+
         @media (max-width: 768px) {
             .sp-nav__inner {
                 flex-wrap: wrap;

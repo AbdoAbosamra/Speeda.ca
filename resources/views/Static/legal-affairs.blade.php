@@ -167,6 +167,7 @@
         }
     </style>
     @include('partials.google-analytics')
+    @include('partials.nav-assets', ['bootstrap' => true])
 </head>
 <body dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 @include('components.main-nav')

@@ -274,6 +274,7 @@
         }
     </style>
     @include('partials.google-analytics')
+    @include('partials.nav-assets')
 </head>
 <body>
     <!-- Include Main Navigation -->

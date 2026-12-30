@@ -1,0 +1,1 @@
+<svg class="service-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="#2563eb" d="M9 44C9 30.5 19 20 32 20s23 10.5 23 24z"/><path fill="none" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round" d="M17 38c1.2-5.5 4.3-9.3 9-11.2"/><circle cx="32" cy="15.5" r="5" fill="#f59e0b"/><rect x="4" y="46" width="56" height="7" rx="3.5" fill="#1e3a8a"/></svg>

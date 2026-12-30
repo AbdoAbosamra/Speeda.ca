@@ -99,6 +99,7 @@ class MergedCategoryFilters
     /**
      * Rebuild the filter option list: drop the individual member categories and
      * append one synthetic option per merged group that actually has members.
+     * By name, with "Others" last in every language.
      */
     public static function apply(Collection $filterGroups): Collection
     {

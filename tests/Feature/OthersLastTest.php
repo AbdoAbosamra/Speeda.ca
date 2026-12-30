@@ -52,7 +52,7 @@ class OthersLastTest extends TestCase
         $id = (string) $this->others->id;
 
         foreach ([
-            '/' => ['//select[option[@value="'.$id.'"]]/option', 'value', $id],
+            '/' => ['//select[@name="category"]/option', 'value', $this->others->slug],
             '/services' => ['//select[@id="categoryFilter"]/option', 'value', $this->others->slug],
             '/blogs' => ['//select[option[@value="'.$id.'"]]/option', 'value', $id],
             '/register' => ['//*[@id="profession-options"]/div[@data-value]', 'data-value', $id],

@@ -246,25 +246,6 @@
 
 @section('content')
     @php
-        $staticCategories = [
-            ['name' => __('categories.plumbing'), 'icon' => 'faucet', 'slug' => 'plumbing'],
-            ['name' => __('categories.real_estate_agents'), 'icon' => 'home', 'slug' => 'real-estate-agents'],
-            ['name' => __('categories.hvac_services'), 'icon' => 'wind', 'slug' => 'hvac-services'],
-            ['name' => __('categories.electrical_services'), 'icon' => 'bolt', 'slug' => 'electrical-services'],
-            ['name' => __('categories.appliance_repair'), 'icon' => 'tools', 'slug' => 'appliance-repair'],
-            ['name' => __('categories.insurance_brokers'), 'icon' => 'file-contract', 'slug' => 'insurance-brokers'],
-            ['name' => __('categories.driving_lessons_schools'), 'icon' => 'car', 'slug' => 'driving-lessons-schools'],
-            ['name' => __('categories.car_mechanics'), 'icon' => 'wrench', 'slug' => 'car-mechanics'],
-            ['name' => __('categories.moving_services'), 'icon' => 'truck-moving', 'slug' => 'moving-services'],
-            ['name' => __('categories.roadside_assistance'), 'icon' => 'car-battery', 'slug' => 'roadside-assistance'],
-            ['name' => __('categories.handyman_services'), 'icon' => 'hammer', 'slug' => 'handyman-services'],
-            ['name' => __('categories.landscaping_gardening'), 'icon' => 'leaf', 'slug' => 'landscaping-gardening'],
-            ['name' => __('categories.auto_body_repair'), 'icon' => 'car-side', 'slug' => 'auto-body-repair'],
-            ['name' => __('categories.tire_balancing_wheel_alignment'), 'icon' => 'compact-disc', 'slug' => 'tire-balancing-wheel-alignment'],
-            ['name' => __('categories.car_dealers'), 'icon' => 'car-rear', 'slug' => 'car-dealers'],
-            ['name' => __('categories.general_construction'), 'icon' => 'building', 'slug' => 'renovation-construction'],
-        ];
-
         $featuredProviders = collect($featuredProviders ?? $topProviders ?? [])->take(12);
     @endphp
 
@@ -304,7 +285,7 @@
                                     <select name="category" aria-label="{{ __('home.category') }}">
                                         <option value="">{{ __('home.all_categories') }}</option>
                                         @forelse($categories as $category)
-                                            <option value="{{ $category->id }}">
+                                            <option value="{{ $category->slug }}">
                                                 {{ $category->translated_name ?? $category->name }}
                                             </option>
                                         @empty
@@ -500,22 +481,20 @@
                     </div>
 
                     <div class="premium-category-slider-wrapper" id="categorySlider">
-                        <button class="slider-nav-btn prev" aria-label="{{ __('pagination.previous') }}" onclick="document.getElementById('categorySliderTrack').scrollBy({left: document.documentElement.dir === 'rtl' ? 300 : -300, behavior: 'smooth'})">
+                        <button class="slider-nav-btn prev" aria-label="{{ __('pagination.previous') }}" onclick="this.nextElementSibling.scrollBy({left: this.nextElementSibling.clientWidth * (document.documentElement.dir === 'rtl' ? 0.8 : -0.8), behavior: 'smooth'})">
                             <i class="fas fa-chevron-left"></i>
                         </button>
 
                         <div class="premium-category-slider-track" id="categorySliderTrack">
-                            @foreach($staticCategories as $subcat)
-                                <a href="{{ route('service-providers.index', ['category' => $subcat['slug']]) }}" class="home-category-card text-decoration-none" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-                                    <div class="premium-subcat-icon">
-                                        <i class="fas fa-{{ $subcat['icon'] }}"></i>
-                                    </div>
-                                    <h3 class="premium-subcat-title">{{ $subcat['name'] }}</h3>
+                            @foreach($categories as $category)
+                                <a href="{{ route('service-providers.index', ['category' => $category->slug]) }}" class="home-category-card text-decoration-none">
+                                    @includeFirst(['partials.service-icons.'.$category->slug, 'partials.service-icons.default'])
+                                    <h3 class="premium-subcat-title">{{ $category->translated_name }}</h3>
                                 </a>
                             @endforeach
                         </div>
 
-                        <button class="slider-nav-btn next" aria-label="{{ __('pagination.next') }}" onclick="document.getElementById('categorySliderTrack').scrollBy({left: document.documentElement.dir === 'rtl' ? -300 : 300, behavior: 'smooth'})">
+                        <button class="slider-nav-btn next" aria-label="{{ __('pagination.next') }}" onclick="this.previousElementSibling.scrollBy({left: this.previousElementSibling.clientWidth * (document.documentElement.dir === 'rtl' ? -0.8 : 0.8), behavior: 'smooth'})">
                             <i class="fas fa-chevron-right"></i>
                         </button>
                     </div>

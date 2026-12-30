@@ -13,6 +13,7 @@ use App\Models\Post;
 use App\Models\SiteTestimonial;
 use App\Services\CategoryCacheService;
 use App\Services\LocationClusterService;
+use App\Support\MergedCategoryFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -22,8 +23,8 @@ class HomeController extends Controller
     {
         $seoService->apply('home');
 
-        // PERFORMANCE: Use cached categories from Redis (24h TTL)
-        $categories = app(CategoryCacheService::class)->getFilterGroups();
+        // The provider filter's own list: it feeds the search box and Explore Services.
+        $categories = MergedCategoryFilters::apply(app(CategoryCacheService::class)->getFilterGroups());
 
         // @change 2026-06-08 | Use the same public cluster filter as the service provider listing.
         $locationClusters = app(LocationClusterService::class)->getPublicFilterClusters();

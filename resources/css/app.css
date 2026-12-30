@@ -1593,6 +1593,12 @@ a {
     cursor: pointer;
 }
 
+.service-icon {
+    flex: none;
+    inline-size: 72px;
+    block-size: 72px;
+}
+
 .home-category-card:hover {
     transform: translateY(-8px);
     border-color: var(--speeda-blue-soft);

@@ -12,7 +12,7 @@
         <section class="admin-form-card">
             <div class="admin-form-section-head">
                 <h2>Message</h2>
-                <p>Write the email exactly as providers will read it. Nothing is sent until you confirm on this page.</p>
+                <p>Write the email exactly as {{ $clientsOnly ? 'clients' : 'recipients' }} will read it. Nothing is sent until you confirm on this page.</p>
             </div>
 
             <div class="admin-form-grid">
@@ -33,14 +33,14 @@
                 <label class="admin-field admin-field-wide">
                     <span>Email body <strong>*</strong></span>
                     <textarea name="body" rows="16" class="rich-editor" data-editor-dir="ltr"
-                              placeholder="Write your message to the providers">{{ old('body', $broadcast->body) }}</textarea>
+                              placeholder="Write your message">{{ old('body', $broadcast->body) }}</textarea>
                     @error('body')<small>{{ $message }}</small>@enderror
                 </label>
             </div>
 
             <div class="broadcast-placeholders">
                 <strong>Placeholders</strong>
-                <p>Type these anywhere in the subject or body — each provider sees their own value.</p>
+                <p>Type these anywhere in the subject or body — each recipient sees their own value.</p>
                 <ul>
                     @foreach(\App\Models\ProviderBroadcast::PLACEHOLDERS as $token => $description)
                         <li><code>&#123;&#123; {{ $token }} &#125;&#125;</code> <span>{{ $description }}</span></li>
@@ -79,19 +79,23 @@
                 <h2>Audience</h2>
             </div>
 
-            @php $audience = old('audience', $broadcast->audience ?: 'all'); @endphp
-            <div class="broadcast-audience" role="radiogroup" aria-label="Audience">
-                @foreach(['all' => 'All providers', 'incomplete' => 'Incomplete profiles, below 100%'] as $value => $label)
-                    <label class="broadcast-audience-option">
-                        <input type="radio" name="audience" value="{{ $value }}" @checked($audience === $value)>
-                        <span>{{ $label }} ({{ number_format($audienceCounts[$value]) }})</span>
-                    </label>
-                @endforeach
-                @error('audience')<small class="admin-field-error">{{ $message }}</small>@enderror
-            </div>
+            @if($clientsOnly)
+                <p class="broadcast-audience-fixed">All clients ({{ number_format($audienceCounts['clients']) }})</p>
+            @else
+                @php $audience = old('audience', $broadcast->audience ?: 'all'); @endphp
+                <div class="broadcast-audience" role="radiogroup" aria-label="Audience">
+                    @foreach(\App\Models\ProviderBroadcast::AUDIENCES as $value => $label)
+                        <label class="broadcast-audience-option">
+                            <input type="radio" name="audience" value="{{ $value }}" @checked($audience === $value)>
+                            <span>{{ $label }} ({{ number_format($audienceCounts[$value]) }})</span>
+                        </label>
+                    @endforeach
+                    @error('audience')<small class="admin-field-error">{{ $message }}</small>@enderror
+                </div>
+            @endif
 
             <p class="broadcast-note">
-                Providers with a disabled account, no email address, or who have unsubscribed are excluded automatically.
+                {{ $clientsOnly ? 'Clients' : 'Providers and clients' }} with a disabled account, no email address, or who have unsubscribed are excluded automatically.
             </p>
         </section>
 
@@ -104,7 +108,7 @@
                 <i class="fas fa-eye"></i>
                 <span>Preview Email</span>
             </button>
-            <a href="{{ route('admin.broadcasts.index') }}" class="admin-btn admin-btn-secondary">Cancel</a>
+            <a href="{{ route($area . '.index') }}" class="admin-btn admin-btn-secondary">Cancel</a>
         </div>
     </aside>
 </form>
@@ -118,7 +122,7 @@
             <p>Always send yourself a test first — an email cannot be recalled once it leaves.</p>
         </div>
 
-        <form action="{{ route('admin.broadcasts.send_test', $broadcast) }}" method="POST" class="broadcast-test-row">
+        <form action="{{ route($area . '.send_test', $broadcast) }}" method="POST" class="broadcast-test-row">
             @csrf
             <label class="admin-field">
                 <span>Send a test to</span>
@@ -135,8 +139,9 @@
         <hr class="broadcast-divider">
 
         @php $savedAudience = $broadcast->audience ?: 'all'; @endphp
-        <form action="{{ route('admin.broadcasts.send', $broadcast) }}" method="POST" class="broadcast-send-row"
-              onsubmit="return confirm('Send this email to {{ number_format($audienceCounts[$savedAudience]) }} providers? This cannot be undone.');">
+        {{-- window.confirm, not confirm: inside this form the bare name is the "confirm" input. --}}
+        <form action="{{ route($area . '.send', $broadcast) }}" method="POST" class="broadcast-send-row"
+              onsubmit="return window.confirm('Send this email to {{ number_format($audienceCounts[$savedAudience]) }} {{ $broadcast->audienceNoun() }}? This cannot be undone.');">
             @csrf
             {{-- Mirrors the radio so the server can refuse a send whose audience was not saved. --}}
             <input type="hidden" name="audience" id="broadcast-send-audience" value="{{ $savedAudience }}">
@@ -147,7 +152,7 @@
             </label>
             <button type="submit" class="admin-btn admin-btn-danger">
                 <i class="fas fa-bullhorn"></i>
-                <span>Send to {{ number_format($audienceCounts[$savedAudience]) }} Providers</span>
+                <span>Send to {{ number_format($audienceCounts[$savedAudience]) }} {{ ucfirst($broadcast->audienceNoun()) }}</span>
             </button>
         </form>
         <script>
@@ -165,7 +170,7 @@
     <div class="blog-preview-backdrop" data-preview-close></div>
     <div class="blog-preview-dialog" role="dialog" aria-modal="true" aria-label="Email preview">
         <header class="blog-preview-head">
-            <span class="blog-preview-label"><i class="fas fa-envelope-open-text"></i> Exactly what providers will receive</span>
+            <span class="blog-preview-label"><i class="fas fa-envelope-open-text"></i> Exactly what {{ $clientsOnly ? 'clients' : 'recipients' }} will receive</span>
             <button type="button" class="blog-preview-x" data-preview-close aria-label="Close preview">&times;</button>
         </header>
         <div class="blog-preview-body broadcast-preview-body">
@@ -177,7 +182,7 @@
     </div>
 </div>
 
-<form id="broadcast-preview-form" action="{{ route('admin.broadcasts.preview') }}" method="POST"
+<form id="broadcast-preview-form" action="{{ route($area . '.preview') }}" method="POST"
       target="broadcast-preview-frame-target" style="display:none;">
     @csrf
     <input type="hidden" name="subject">
@@ -185,11 +190,12 @@
     <input type="hidden" name="body">
     <input type="hidden" name="cta_label">
     <input type="hidden" name="cta_url">
+    <input type="hidden" name="audience" value="{{ $clientsOnly ? 'clients' : 'all' }}">
 </form>
 
 @push('styles')
     <style>
-        .blog-preview-modal { position: fixed; inset: 0; z-index: 1080; display: none; }
+        .blog-preview-modal { position: fixed; inset: 0; z-index: 1200; display: none; }
         .blog-preview-modal.is-open { display: block; }
         .blog-preview-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.62); }
         .blog-preview-dialog { position: relative; max-width: 720px; margin: 3vh auto; height: 94vh; background: #fff; border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; }
@@ -213,6 +219,7 @@
         .broadcast-audience-option:has(input:checked) { border-color: #2563eb; background: #eff6ff; box-shadow: inset 0 0 0 1px #2563eb; }
         .broadcast-audience-option:focus-within { outline: 3px solid #bfdbfe; outline-offset: 2px; }
         .broadcast-audience-option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #2563eb; }
+        .broadcast-audience-fixed { margin: 0; padding: 14px 16px; border: 1px solid #2563eb; border-radius: 12px; background: #eff6ff; color: #0f172a; font-weight: 600; }
         .broadcast-note { font-size: .82rem; color: #64748b; line-height: 1.6; margin: 12px 0 0; }
 
         .broadcast-danger-zone { margin-top: 24px; border: 2px solid #fecaca; }
@@ -290,6 +297,10 @@
                 ['subject', 'preheader', 'body', 'cta_label', 'cta_url'].forEach((name) => {
                     previewForm.querySelector(`[name="${name}"]`).value = field(name)?.value || '';
                 });
+
+                // The footer depends on who the email is for.
+                const audience = document.querySelector('#broadcast-form [name="audience"]:checked');
+                if (audience) previewForm.querySelector('[name="audience"]').value = audience.value;
 
                 // The iframe is the POST target, so the preview renders inside
                 // the modal without navigating the page away from the draft.

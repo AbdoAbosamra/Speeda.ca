@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Builds and dispatches an admin broadcast to service providers.
+ * Builds and dispatches an admin broadcast to service providers or to clients.
  *
  * The send is deliberately split into two phases:
  *
@@ -29,27 +29,37 @@ use Illuminate\Support\Facades\DB;
 class ProviderBroadcastService
 {
     /**
-     * Providers eligible to receive a broadcast.
+     * Providers, or client users, eligible to receive a broadcast.
      *
-     * Excludes: inactive providers, providers whose user account is disabled or
+     * Excludes: inactive providers, anyone whose user account is disabled or
      * deleted, blank/duplicate addresses, and anyone who has unsubscribed.
      * Bounces from dead accounts are the fastest way to wreck a sending
      * domain's reputation, so the filter is intentionally strict.
      */
     public function recipientQuery(string $audience = ProviderBroadcast::AUDIENCE_ALL): Builder
     {
+        $reachable = fn ($query) => $query->where('is_active', true)
+            ->whereNull('broadcast_opt_out_at')
+            ->whereNull('email_opt_out_at')
+            ->whereNotNull('email')
+            ->where('email', '!=', '');
+
+        if ($audience === ProviderBroadcast::AUDIENCE_CLIENTS) {
+            // The role alone is not enough: a provider switched to "client" keeps
+            // their business page, and isAdmin() also accepts config addresses.
+            return User::query()
+                ->where('role', 'client')
+                ->whereDoesntHave('serviceProvider')
+                ->whereNotIn('email', config('auth.admins', []))
+                ->where($reachable);
+        }
+
         return ServiceProvider::query()
             ->where('is_active', true)
             // Stored percent on purpose: the live SQL cannot see a deleted photo file.
             ->when($audience === ProviderBroadcast::AUDIENCE_INCOMPLETE,
                 fn ($query) => $query->where('profile_completion_percent', '<', 100))
-            ->whereHas('user', function ($query) {
-                $query->where('is_active', true)
-                    ->whereNull('broadcast_opt_out_at')
-                    ->whereNull('email_opt_out_at')
-                    ->whereNotNull('email')
-                    ->where('email', '!=', '');
-            })
+            ->whereHas('user', $reachable)
             ->with('user:id,name,email');
     }
 
@@ -73,9 +83,11 @@ class ProviderBroadcastService
         $seenEmails = [];
         $now = now();
 
-        $this->recipientQuery($broadcast->audience ?: ProviderBroadcast::AUDIENCE_ALL)->chunkById(500, function ($providers) use (&$rows, &$seenEmails, $broadcast, $now) {
-            foreach ($providers as $provider) {
-                $email = mb_strtolower(trim((string) $provider->user?->email));
+        $this->recipientQuery($broadcast->audience ?: ProviderBroadcast::AUDIENCE_ALL)->chunkById(500, function ($recipients) use (&$rows, &$seenEmails, $broadcast, $now) {
+            foreach ($recipients as $recipient) {
+                $provider = $recipient instanceof ServiceProvider ? $recipient : null;
+                $user = $provider ? $provider->user : $recipient;
+                $email = mb_strtolower(trim((string) $user?->email));
 
                 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     continue;
@@ -90,9 +102,10 @@ class ProviderBroadcastService
 
                 $rows[] = [
                     'provider_broadcast_id' => $broadcast->id,
-                    'service_provider_id' => $provider->id,
+                    'service_provider_id' => $provider?->id,
+                    'user_id' => $provider ? null : $user->id,
                     'email' => $email,
-                    'name' => $provider->company_name ?: $provider->user?->name,
+                    'name' => $provider?->company_name ?: $user?->name,
                     'status' => ProviderBroadcastRecipient::STATUS_PENDING,
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -106,8 +119,9 @@ class ProviderBroadcastService
 
         DB::transaction(function () use ($rows, $broadcast) {
             foreach (array_chunk($rows, 500) as $chunk) {
-                // insertOrIgnore leans on broadcast_provider_unique: re-running
-                // this can never create a duplicate mailing.
+                // insertOrIgnore leans on broadcast_provider_unique and
+                // broadcast_user_unique: re-running this can never create a
+                // duplicate mailing.
                 ProviderBroadcastRecipient::insertOrIgnore($chunk);
             }
 
@@ -143,8 +157,12 @@ class ProviderBroadcastService
     /**
      * Where the email's default CTA points.
      */
-    public function dashboardUrl(?ServiceProvider $provider = null): string
+    public function dashboardUrl(ProviderBroadcast $broadcast, ?ServiceProvider $provider = null): string
     {
+        if ($broadcast->isForClients()) {
+            return route('service-providers.index');
+        }
+
         if ($provider) {
             return route('service-providers.show', $provider);
         }

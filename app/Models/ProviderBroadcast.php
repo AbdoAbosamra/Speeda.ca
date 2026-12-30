@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A one-off email an admin wrote and sent to service providers.
+ * A one-off email an admin wrote and sent to service providers or to clients.
  *
  * Unlike EmailTemplate (which overrides the copy of the *automated* journey
  * emails), a broadcast is authored from scratch in the dashboard, sent once,
@@ -23,6 +23,13 @@ class ProviderBroadcast extends Model
 
     public const AUDIENCE_ALL = 'all';
     public const AUDIENCE_INCOMPLETE = 'incomplete';
+    public const AUDIENCE_CLIENTS = 'clients';
+
+    public const AUDIENCES = [
+        self::AUDIENCE_ALL => 'All providers',
+        self::AUDIENCE_INCOMPLETE => 'Incomplete profiles, below 100%',
+        self::AUDIENCE_CLIENTS => 'All clients',
+    ];
 
     protected $fillable = [
         'subject',
@@ -79,6 +86,17 @@ class ProviderBroadcast extends Model
     public function isSendable(): bool
     {
         return $this->status === self::STATUS_DRAFT;
+    }
+
+    public function isForClients(): bool
+    {
+        return $this->audience === self::AUDIENCE_CLIENTS;
+    }
+
+    /** For the send button and the messages around it. */
+    public function audienceNoun(): string
+    {
+        return $this->isForClients() ? 'clients' : 'providers';
     }
 
     public function isFinished(): bool
@@ -141,8 +159,8 @@ class ProviderBroadcast extends Model
      * Placeholders an admin may type into the subject or body.
      */
     public const PLACEHOLDERS = [
-        'provider_name' => 'The provider / business name',
-        'dashboard_url' => 'Link to the provider dashboard',
+        'provider_name' => 'The provider / business name, or the client name',
+        'dashboard_url' => 'Link to the provider page, or to the providers list for clients',
         'site_name' => 'Speeda',
     ];
 }

@@ -109,9 +109,11 @@ services, bio, experience, gallery) were retired in October 2026. Their log
 rows are kept for history.
 
 **Admin broadcast.** `/admin/broadcasts`: the admin writes the email, previews
-it and sends a test. On send, `ProviderBroadcastService::queue()` creates one
-recipient row per provider and dispatches one `SendProviderBroadcastEmail` job
-for each. `/admin/broadcasts/{id}/progress` shows the sent and failed counts.
+it and sends a test, to providers or to clients. `/admin/client-broadcasts` is
+the same controller locked to clients. On send,
+`ProviderBroadcastService::queue()` creates one recipient row per provider or
+client and dispatches one `SendProviderBroadcastEmail` job for each.
+`/admin/broadcasts/{id}/progress` shows the sent and failed counts.
 **This needs a queue worker.**
 
 **Offer → WhatsApp.** `/offers/{slug}` shows the offer. "Contact" goes through

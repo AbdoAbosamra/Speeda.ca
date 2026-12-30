@@ -5,16 +5,17 @@
         <div class="container-fluid px-4 px-xl-5 py-4 py-lg-5">
             <section class="admin-page-header">
                 <div>
-                    <p class="admin-section-eyebrow">Provider Emails</p>
+                    <p class="admin-section-eyebrow">{{ $clientsOnly ? 'Client Emails' : 'Emails' }}</p>
                     <h1>{{ $broadcast->subject }}</h1>
                     <p>
-                        Sent by {{ $broadcast->author?->name ?? 'a removed admin' }}
+                        Sent to {{ \App\Models\ProviderBroadcast::AUDIENCES[$broadcast->audience] }}
+                        by {{ $broadcast->author?->name ?? 'a removed admin' }}
                         @if($broadcast->queued_at)
                             on {{ $broadcast->queued_at->format('M j, Y \a\t H:i') }}
                         @endif
                     </p>
                 </div>
-                <a href="{{ route('admin.broadcasts.index') }}" class="admin-btn admin-btn-secondary">
+                <a href="{{ route($area . '.index') }}" class="admin-btn admin-btn-secondary">
                     <i class="fas fa-arrow-left"></i>
                     <span>Back to Emails</span>
                 </a>
@@ -22,7 +23,7 @@
 
             {{-- Live delivery progress, polled while the queue drains --}}
             <div class="admin-form-card" id="broadcast-progress-card"
-                 data-progress-url="{{ route('admin.broadcasts.progress', $broadcast) }}"
+                 data-progress-url="{{ route($area . '.progress', $broadcast) }}"
                  data-finished="{{ $broadcast->isFinished() ? '1' : '0' }}">
                 <div class="admin-form-section-head">
                     <h2>Delivery</h2>
@@ -72,7 +73,7 @@
 
                 <div class="broadcast-filter-row">
                     @foreach(['' => 'All', 'sent' => 'Delivered', 'failed' => 'Failed', 'pending' => 'Pending'] as $value => $label)
-                        <a href="{{ route('admin.broadcasts.show', ['broadcast' => $broadcast, 'status' => $value]) }}"
+                        <a href="{{ route($area . '.show', [$broadcast, 'status' => $value]) }}"
                            class="admin-btn admin-btn-sm {{ $status === $value ? 'admin-btn-primary text-white' : 'admin-btn-secondary' }}">
                             {{ $label }}
                         </a>
@@ -82,7 +83,7 @@
                 <table class="admin-data-table mt-3">
                     <thead>
                         <tr>
-                            <th>Provider</th>
+                            <th>{{ $broadcast->isForClients() ? 'Client' : 'Provider' }}</th>
                             <th>Email</th>
                             <th>Status</th>
                             <th>Sent At</th>

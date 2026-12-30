@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * Delivers one broadcast to one provider.
+ * Delivers one broadcast to one provider or client.
  *
  * Scoped to a single recipient row on purpose: a bad address, a rejected
- * message, or a worker restart affects only that provider. Everyone else's
+ * message, or a worker restart affects only that recipient. Everyone else's
  * job is untouched, and the ledger row records precisely what happened.
  */
 class SendProviderBroadcastEmail implements ShouldQueue
@@ -35,7 +35,7 @@ class SendProviderBroadcastEmail implements ShouldQueue
      */
     public function handle(ProviderBroadcastService $service): void
     {
-        $recipient = ProviderBroadcastRecipient::with(['broadcast', 'serviceProvider.user'])
+        $recipient = ProviderBroadcastRecipient::with(['broadcast', 'serviceProvider.user', 'user'])
             ->find($this->recipientId);
 
         if (!$recipient) {
@@ -58,10 +58,10 @@ class SendProviderBroadcastEmail implements ShouldQueue
 
         $broadcast = $recipient->broadcast;
         $provider = $recipient->serviceProvider;
-        $user = $provider?->user;
+        $user = $recipient->user ?? $provider?->user;
 
         if (!$broadcast || !$user) {
-            $recipient->markFailed('Provider or user record no longer exists.');
+            $recipient->markFailed('Recipient account no longer exists.');
             $broadcast?->refreshProgress();
 
             return;
@@ -86,7 +86,7 @@ class SendProviderBroadcastEmail implements ShouldQueue
             Mail::to($recipient->email, $recipient->name)->send(new BroadcastEmail(
                 broadcast: $broadcast,
                 recipientName: $recipient->name ?: $user->name,
-                dashboardUrl: $service->dashboardUrl($provider),
+                dashboardUrl: $service->dashboardUrl($broadcast, $provider),
                 unsubscribeUrl: $service->unsubscribeUrl($user),
             ));
         } catch (Throwable $e) {

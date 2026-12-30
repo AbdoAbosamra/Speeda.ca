@@ -9,11 +9,14 @@
     content, event handler, or javascript: URL can survive to this point.
 
     $copy           subject / preheader / body / cta_label / cta_url
+    $forClients     whether the audience is clients rather than providers
     $unsubscribeUrl signed, per-recipient opt-out link (CASL)
 --}}
 
 {{-- The opt-out link itself is rendered by the layout, from $unsubscribeUrl. --}}
-@section('footer_note', "You're receiving this because you registered as a service provider on Speeda.")
+@section('footer_note', $forClients
+    ? "You're receiving this because you have an account on Speeda."
+    : "You're receiving this because you registered as a service provider on Speeda.")
 
 @section('content')
     {{-- Preheader: the grey preview line mail clients show next to the subject.

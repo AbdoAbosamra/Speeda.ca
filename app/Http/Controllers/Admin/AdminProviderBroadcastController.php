@@ -18,7 +18,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Compose-and-send screen for admin broadcast emails to service providers.
+ * Compose-and-send screens for admin broadcast emails.
+ *
+ * Routed twice: admin.broadcasts.* can address providers or clients, and
+ * admin.client_broadcasts.* is locked to clients. The {client_broadcast}
+ * binding (AppServiceProvider) keeps provider emails out of the second one.
  *
  * Authoring mirrors the blog CMS (rich editor + live preview + draft/publish),
  * but the "publish" step here is irreversible — mail cannot be recalled — so
@@ -31,27 +35,49 @@ class AdminProviderBroadcastController extends Controller
 
     public function __construct(private readonly ProviderBroadcastService $broadcasts) {}
 
+    private function clientsOnly(): bool
+    {
+        return request()->routeIs('admin.client_broadcasts.*');
+    }
+
+    /** Route-name prefix of the page being used, so every link stays on it. */
+    private function area(): string
+    {
+        return $this->clientsOnly() ? 'admin.client_broadcasts' : 'admin.broadcasts';
+    }
+
+    private function page(string $view, array $data)
+    {
+        return view('admin.broadcasts.' . $view, $data + [
+            'area' => $this->area(),
+            'clientsOnly' => $this->clientsOnly(),
+        ]);
+    }
+
     public function index()
     {
-        $broadcasts = ProviderBroadcast::query()
+        $scope = fn () => ProviderBroadcast::query()
+            ->when($this->clientsOnly(), fn ($query) => $query->where('audience', ProviderBroadcast::AUDIENCE_CLIENTS));
+
+        $broadcasts = $scope()
             ->with('author:id,name')
             ->latest()
             ->paginate(15);
 
-        return view('admin.broadcasts.index', [
+        return $this->page('index', [
             'broadcasts' => $broadcasts,
-            'audienceCount' => $this->broadcasts->audienceCount(),
+            'audienceCounts' => $this->audienceCounts(),
             'counts' => [
-                'total' => ProviderBroadcast::count(),
-                'draft' => ProviderBroadcast::where('status', ProviderBroadcast::STATUS_DRAFT)->count(),
-                'sent' => ProviderBroadcast::where('status', ProviderBroadcast::STATUS_SENT)->count(),
+                'total' => $scope()->count(),
+                'draft' => $scope()->where('status', ProviderBroadcast::STATUS_DRAFT)->count(),
+                'sent' => $scope()->where('status', ProviderBroadcast::STATUS_SENT)->count(),
             ],
         ]);
     }
 
     public function create()
     {
-        return view('admin.broadcasts.create', [
+        return $this->page('create', [
             'broadcast' => new ProviderBroadcast(),
             'audienceCounts' => $this->audienceCounts(),
         ]);
@@ -68,9 +94,9 @@ class AdminProviderBroadcastController extends Controller
             ]);
 
             $this->logCreate($broadcast, $broadcast->subject);
-            ErrorHelper::flashNotification('Draft saved. Send a test to yourself before sending to providers.', 'success');
+            ErrorHelper::flashNotification('Draft saved. Send a test to yourself before sending to everyone.', 'success');
 
-            return redirect()->route('admin.broadcasts.edit', $broadcast);
+            return redirect()->route($this->area() . '.edit', $broadcast);
         } catch (\Exception $e) {
             $error = ErrorHelper::handle($e);
             ErrorHelper::flashNotification($error['message'], $error['type']);
@@ -84,10 +110,10 @@ class AdminProviderBroadcastController extends Controller
         // A queued or sent broadcast is a historical record of what recipients
         // already have in their inbox; editing it would be a lie.
         if (!$broadcast->isEditable()) {
-            return redirect()->route('admin.broadcasts.show', $broadcast);
+            return redirect()->route($this->area() . '.show', $broadcast);
         }
 
-        return view('admin.broadcasts.edit', [
+        return $this->page('edit', [
             'broadcast' => $broadcast,
             'audienceCounts' => $this->audienceCounts(),
         ]);
@@ -98,7 +124,7 @@ class AdminProviderBroadcastController extends Controller
         if (!$broadcast->isEditable()) {
             ErrorHelper::flashNotification('This broadcast has already been sent and can no longer be edited.', 'error');
 
-            return redirect()->route('admin.broadcasts.show', $broadcast);
+            return redirect()->route($this->area() . '.show', $broadcast);
         }
 
         $validated = $this->validateBroadcast($request);
@@ -110,7 +136,7 @@ class AdminProviderBroadcastController extends Controller
 
             ErrorHelper::flashNotification('Draft updated.', 'success');
 
-            return redirect()->route('admin.broadcasts.edit', $broadcast);
+            return redirect()->route($this->area() . '.edit', $broadcast);
         } catch (\Exception $e) {
             $error = ErrorHelper::handle($e);
             ErrorHelper::flashNotification($error['message'], $error['type']);
@@ -124,7 +150,7 @@ class AdminProviderBroadcastController extends Controller
         if (!$broadcast->isEditable()) {
             ErrorHelper::flashNotification('Sent broadcasts are kept as a delivery record and cannot be deleted.', 'error');
 
-            return redirect()->route('admin.broadcasts.show', $broadcast);
+            return redirect()->route($this->area() . '.show', $broadcast);
         }
 
         $this->logAction('delete', $broadcast, ['deleted' => ['subject' => $broadcast->subject]], $broadcast->subject);
@@ -132,7 +158,7 @@ class AdminProviderBroadcastController extends Controller
 
         ErrorHelper::flashNotification('Draft deleted.', 'success');
 
-        return redirect()->route('admin.broadcasts.index');
+        return redirect()->route($this->area() . '.index');
     }
 
     /**
@@ -157,11 +183,11 @@ class AdminProviderBroadcastController extends Controller
             ->paginate(50)
             ->withQueryString();
 
-        return view('admin.broadcasts.show', compact('broadcast', 'recipients', 'status'));
+        return $this->page('show', compact('broadcast', 'recipients', 'status'));
     }
 
     /**
-     * Render the email exactly as a provider will receive it.
+     * Render the email exactly as a recipient will receive it.
      *
      * Reads from the POSTed form rather than the saved row so the preview
      * reflects unsaved edits — the same guarantee the blog preview gives, but
@@ -178,7 +204,7 @@ class AdminProviderBroadcastController extends Controller
         $html = (new BroadcastEmail(
             broadcast: $broadcast,
             recipientName: $user?->name ?: 'Your Business Name',
-            dashboardUrl: $this->broadcasts->dashboardUrl(),
+            dashboardUrl: $this->broadcasts->dashboardUrl($broadcast),
             unsubscribeUrl: '#',
         ))->render();
 
@@ -203,7 +229,7 @@ class AdminProviderBroadcastController extends Controller
             Mail::to($validated['test_email'])->send(new BroadcastEmail(
                 broadcast: $broadcast,
                 recipientName: $user?->name ?: 'Your Business Name',
-                dashboardUrl: $this->broadcasts->dashboardUrl(),
+                dashboardUrl: $this->broadcasts->dashboardUrl($broadcast),
                 unsubscribeUrl: $user ? $this->broadcasts->unsubscribeUrl($user) : '#',
             ));
 
@@ -217,7 +243,7 @@ class AdminProviderBroadcastController extends Controller
             ErrorHelper::flashNotification('Test send failed: ' . $e->getMessage(), 'error');
         }
 
-        return redirect()->route('admin.broadcasts.edit', $broadcast);
+        return redirect()->route($this->area() . '.edit', $broadcast);
     }
 
     /**
@@ -235,29 +261,29 @@ class AdminProviderBroadcastController extends Controller
         if (!$broadcast->isSendable()) {
             ErrorHelper::flashNotification('This broadcast has already been sent.', 'error');
 
-            return redirect()->route('admin.broadcasts.show', $broadcast);
+            return redirect()->route($this->area() . '.show', $broadcast);
         }
 
         // The screen may show an audience that was never saved; never mail a different one.
         if ($request->input('audience', $broadcast->audience) !== $broadcast->audience) {
             ErrorHelper::flashNotification('Save the draft first: the audience changed.', 'error');
 
-            return redirect()->route('admin.broadcasts.edit', $broadcast);
+            return redirect()->route($this->area() . '.edit', $broadcast);
         }
 
         if (trim(AdminHtml::toText($broadcast->body)) === '') {
             ErrorHelper::flashNotification('The email body is empty. Write the message before sending.', 'error');
 
-            return redirect()->route('admin.broadcasts.edit', $broadcast);
+            return redirect()->route($this->area() . '.edit', $broadcast);
         }
 
         try {
             $queued = $this->broadcasts->queue($broadcast);
 
             if ($queued < 1) {
-                ErrorHelper::flashNotification('No provider matches this audience.', 'error');
+                ErrorHelper::flashNotification('Nobody matches this audience.', 'error');
 
-                return redirect()->route('admin.broadcasts.edit', $broadcast);
+                return redirect()->route($this->area() . '.edit', $broadcast);
             }
 
             $this->logAction('send', $broadcast, ['recipients' => $queued], $broadcast->subject);
@@ -268,14 +294,14 @@ class AdminProviderBroadcastController extends Controller
                 'admin_id' => Auth::id(),
             ]);
 
-            ErrorHelper::flashNotification("Broadcast queued for {$queued} provider(s). Delivery progress is shown below.", 'success');
+            ErrorHelper::flashNotification("Broadcast queued for {$queued} {$broadcast->audienceNoun()}. Delivery progress is shown below.", 'success');
 
-            return redirect()->route('admin.broadcasts.show', $broadcast);
+            return redirect()->route($this->area() . '.show', $broadcast);
         } catch (\Exception $e) {
             $error = ErrorHelper::handle($e);
             ErrorHelper::flashNotification($error['message'], $error['type']);
 
-            return redirect()->route('admin.broadcasts.edit', $broadcast);
+            return redirect()->route($this->area() . '.edit', $broadcast);
         }
     }
 
@@ -296,21 +322,25 @@ class AdminProviderBroadcastController extends Controller
 
     private function audienceCounts(): array
     {
-        return [
-            ProviderBroadcast::AUDIENCE_ALL => $this->broadcasts->audienceCount(ProviderBroadcast::AUDIENCE_ALL),
-            ProviderBroadcast::AUDIENCE_INCOMPLETE => $this->broadcasts->audienceCount(ProviderBroadcast::AUDIENCE_INCOMPLETE),
-        ];
+        return collect(ProviderBroadcast::AUDIENCES)
+            ->map(fn ($label, $audience) => $this->broadcasts->audienceCount($audience))
+            ->all();
     }
 
     protected function validateBroadcast(Request $request): array
     {
+        // Set here, not trusted from the form: this page can only email clients.
+        if ($this->clientsOnly()) {
+            $request->merge(['audience' => ProviderBroadcast::AUDIENCE_CLIENTS]);
+        }
+
         $validated = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'preheader' => ['nullable', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:200000'],
             'cta_label' => ['nullable', 'string', 'max:80'],
             'cta_url' => ['nullable', 'url', 'max:2048', 'required_with:cta_label'],
-            'audience' => ['sometimes', Rule::in([ProviderBroadcast::AUDIENCE_ALL, ProviderBroadcast::AUDIENCE_INCOMPLETE])],
+            'audience' => ['sometimes', Rule::in(array_keys(ProviderBroadcast::AUDIENCES))],
         ], [
             'cta_url.required_with' => 'A button label needs a button link.',
         ]);

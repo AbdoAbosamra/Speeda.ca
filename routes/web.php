@@ -470,16 +470,20 @@ Route::middleware(['auth', 'admin', 'admin.locale', 'throttle:120,1'])->prefix('
     Route::get('/email-journey/{serviceProvider}', [App\Http\Controllers\Admin\AdminEmailJourneyController::class, 'show'])->name('email_journey.show');
     Route::post('/email-journey/{serviceProvider}/send-test', [App\Http\Controllers\Admin\AdminEmailJourneyController::class, 'sendTest'])->name('email_journey.send_test');
 
-    // Provider Broadcasts (admin writes a one-off email and sends it to providers)
-    // The literal /preview segment is declared before the {broadcast} wildcard
-    // so it is not swallowed by model binding.
-    Route::post('broadcasts/preview', [App\Http\Controllers\Admin\AdminProviderBroadcastController::class, 'preview'])->name('broadcasts.preview');
-    Route::post('broadcasts/{broadcast}/send-test', [App\Http\Controllers\Admin\AdminProviderBroadcastController::class, 'sendTest'])->name('broadcasts.send_test');
-    Route::post('broadcasts/{broadcast}/send', [App\Http\Controllers\Admin\AdminProviderBroadcastController::class, 'send'])->name('broadcasts.send');
-    Route::get('broadcasts/{broadcast}/progress', [App\Http\Controllers\Admin\AdminProviderBroadcastController::class, 'progress'])->name('broadcasts.progress');
-    Route::resource('broadcasts', App\Http\Controllers\Admin\AdminProviderBroadcastController::class)
-        ->parameters(['broadcasts' => 'broadcast'])
-        ->names('broadcasts');
+    // Broadcast emails (admin writes a one-off email and sends it). One controller,
+    // two pages: providers or clients, and clients only.
+    // The literal /preview segment is declared before the wildcard so it is not
+    // swallowed by model binding.
+    foreach (['broadcasts' => 'broadcast', 'client-broadcasts' => 'client_broadcast'] as $path => $param) {
+        $name = str_replace('-', '_', $path);
+        $controller = App\Http\Controllers\Admin\AdminProviderBroadcastController::class;
+
+        Route::post("{$path}/preview", [$controller, 'preview'])->name("{$name}.preview");
+        Route::post("{$path}/{{$param}}/send-test", [$controller, 'sendTest'])->name("{$name}.send_test");
+        Route::post("{$path}/{{$param}}/send", [$controller, 'send'])->name("{$name}.send");
+        Route::get("{$path}/{{$param}}/progress", [$controller, 'progress'])->name("{$name}.progress");
+        Route::resource($path, $controller)->parameters([$path => $param])->names($name);
+    }
 });
 
 // Service Provider Notification Routes

@@ -4,12 +4,14 @@
     <div class="admin-cms-page" dir="ltr">
         <div class="container-fluid px-4 px-xl-5 py-4 py-lg-5">
             <x-admin.header
-                eyebrow="Provider Emails"
-                title="Email All Providers"
-                subtitle="Write a one-off email and send it to every active service provider."
+                :eyebrow="$clientsOnly ? 'Client Emails' : 'Emails'"
+                :title="$clientsOnly ? 'Email All Clients' : 'Email Providers & Clients'"
+                :subtitle="$clientsOnly
+                    ? 'Write a one-off email and send it to every active client.'
+                    : 'Write a one-off email and send it to service providers or to clients.'"
             >
                 <x-slot:actions>
-                    <a href="{{ route('admin.broadcasts.create') }}" class="admin-btn admin-btn-primary text-white">
+                    <a href="{{ route($area . '.create') }}" class="admin-btn admin-btn-primary text-white">
                         <i class="fas fa-plus"></i>
                         <span>Compose Email</span>
                     </a>
@@ -17,9 +19,15 @@
             </x-admin.header>
 
             <div class="broadcast-stat-row">
+                @unless($clientsOnly)
+                    <div class="broadcast-stat">
+                        <span class="broadcast-stat-value">{{ number_format($audienceCounts['all']) }}</span>
+                        <span class="broadcast-stat-label">Providers reachable now</span>
+                    </div>
+                @endunless
                 <div class="broadcast-stat">
-                    <span class="broadcast-stat-value">{{ number_format($audienceCount) }}</span>
-                    <span class="broadcast-stat-label">Providers reachable now</span>
+                    <span class="broadcast-stat-value">{{ number_format($audienceCounts['clients']) }}</span>
+                    <span class="broadcast-stat-label">Clients reachable now</span>
                 </div>
                 <div class="broadcast-stat">
                     <span class="broadcast-stat-value">{{ number_format($counts['sent']) }}</span>
@@ -36,6 +44,9 @@
                     <thead>
                         <tr>
                             <th>Subject</th>
+                            @unless($clientsOnly)
+                                <th>Sent to</th>
+                            @endunless
                             <th>Status</th>
                             <th>Delivery</th>
                             <th>Author</th>
@@ -52,6 +63,9 @@
                                         <div class="text-muted small">{{ Str::limit($broadcast->preheader, 80) }}</div>
                                     @endif
                                 </td>
+                                @unless($clientsOnly)
+                                    <td>{{ \App\Models\ProviderBroadcast::AUDIENCES[$broadcast->audience] }}</td>
+                                @endunless
                                 <td>
                                     @php
                                         $badge = match($broadcast->status) {
@@ -77,12 +91,12 @@
                                 <td>{{ optional($broadcast->sent_at ?: $broadcast->created_at)->format('M j, Y H:i') }}</td>
                                 <td class="text-end">
                                     @if($broadcast->isEditable())
-                                        <a href="{{ route('admin.broadcasts.edit', $broadcast) }}" class="admin-btn admin-btn-sm admin-btn-secondary">
+                                        <a href="{{ route($area . '.edit', $broadcast) }}" class="admin-btn admin-btn-sm admin-btn-secondary">
                                             <i class="fas fa-pen"></i>
                                             <span>Edit</span>
                                         </a>
                                     @else
-                                        <a href="{{ route('admin.broadcasts.show', $broadcast) }}" class="admin-btn admin-btn-sm admin-btn-secondary">
+                                        <a href="{{ route($area . '.show', $broadcast) }}" class="admin-btn admin-btn-sm admin-btn-secondary">
                                             <i class="fas fa-chart-simple"></i>
                                             <span>Report</span>
                                         </a>
@@ -91,7 +105,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-5">
+                                <td colspan="{{ $clientsOnly ? 6 : 7 }}" class="text-center text-muted py-5">
                                     No emails yet. Use <strong>Compose Email</strong> to write your first one.
                                 </td>
                             </tr>

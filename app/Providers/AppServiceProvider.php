@@ -9,11 +9,13 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use App\Models\ProviderBroadcast;
 use App\Models\User;
 use App\Models\ServiceProvider as ServiceProviderModel;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\ServiceProviderObserver;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
@@ -50,6 +52,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The clients email page must never open an email written for providers.
+        Route::bind('client_broadcast', fn ($id) => ProviderBroadcast::query()
+            ->where('audience', ProviderBroadcast::AUDIENCE_CLIENTS)
+            ->findOrFail($id));
+
         // Read-only API (/api/v1): per token, so one client cannot starve another.
         RateLimiter::for('api-v1', fn (Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(60)
             ->by('api-v1:'.($request->user()?->currentAccessToken()?->id ?? $request->ip())));

@@ -12,7 +12,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * A single admin-composed broadcast, addressed to one provider.
+ * A single admin-composed broadcast, addressed to one provider or client.
  *
  * Deliberately NOT a TemplatedEmail subclass: those resolve their copy from
  * EmailTemplate defaults, whereas every word here comes from what the admin
@@ -86,6 +86,7 @@ class BroadcastEmail extends Mailable
             view: 'emails.provider.broadcast',
             with: [
                 'copy' => $copy,
+                'forClients' => $this->broadcast->isForClients(),
                 'plainBody' => AdminHtml::toText($copy['body']),
                 'unsubscribeUrl' => $this->unsubscribeUrl,
                 'dashboardUrl' => $this->dashboardUrl,

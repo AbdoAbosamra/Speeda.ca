@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 /**
- * End-to-end cover for the admin "Email All Providers" feature: composing,
+ * End-to-end cover for the admin broadcast emails to providers: composing,
  * previewing, the guarded send, delivery bookkeeping, and unsubscribing.
  */
 class ProviderBroadcastTest extends TestCase
@@ -94,7 +94,7 @@ class ProviderBroadcastTest extends TestCase
     {
         $this->actingAs($this->admin);
 
-        $this->get(route('admin.broadcasts.index'))->assertOk()->assertSee('Email All Providers');
+        $this->get(route('admin.broadcasts.index'))->assertOk()->assertSee('Email Providers & Clients');
         $this->get(route('admin.broadcasts.create'))->assertOk()->assertSee('Compose Email');
     }
 
@@ -150,7 +150,7 @@ class ProviderBroadcastTest extends TestCase
         $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee(route('admin.broadcasts.index'), false)
-            ->assertSee('Email All Providers');
+            ->assertSee('Email Providers & Clients');
     }
 
     public function test_admin_can_save_a_draft(): void
@@ -297,7 +297,7 @@ class ProviderBroadcastTest extends TestCase
         $broadcast = $this->draft(['audience' => ProviderBroadcast::AUDIENCE_INCOMPLETE]);
 
         $this->post(route('admin.broadcasts.send', $broadcast), ['confirm' => 'SEND'])
-            ->assertSessionHas('notification', fn ($n) => str_contains(json_encode($n), 'No provider matches this audience.'));
+            ->assertSessionHas('notification', fn ($n) => str_contains(json_encode($n), 'Nobody matches this audience.'));
 
         $this->assertSame(ProviderBroadcast::STATUS_DRAFT, $broadcast->fresh()->status);
         $this->assertSame(0, ProviderBroadcastRecipient::count());

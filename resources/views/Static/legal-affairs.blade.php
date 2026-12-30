@@ -44,7 +44,7 @@
 
         .header h1 {
             font-size: 3em;
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
             font-weight: 700;
         }
 
@@ -60,12 +60,12 @@
         .legal-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 30px;
+            gap: calc(30px * var(--pad, 1));
         }
 
         .legal-card {
             background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-            padding: 40px;
+            padding: calc(40px * var(--pad, 1));
             border-radius: 20px;
             border: 3px solid #e0e0e0;
             transition: all 0.4s ease;
@@ -97,7 +97,7 @@
 
         .legal-icon {
             font-size: 4em;
-            margin-bottom: 25px;
+            margin-bottom: calc(25px * var(--pad, 1));
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -107,13 +107,13 @@
         .legal-card h2 {
             color: #2c3e50;
             font-size: 1.8em;
-            margin-bottom: 20px;
+            margin-bottom: calc(20px * var(--pad, 1));
             font-weight: 700;
         }
 
         .legal-card p {
             color: #666;
-            margin-bottom: 25px;
+            margin-bottom: calc(25px * var(--pad, 1));
             line-height: 1.8;
             font-size: 1.05em;
         }
@@ -122,7 +122,7 @@
             display: inline-block;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 15px 35px;
+            padding: calc(15px * var(--pad, 1)) calc(35px * var(--pad, 1));
             border-radius: 30px;
             text-decoration: none;
             font-weight: 600;
@@ -136,21 +136,21 @@
         }
 
         .legal-card a i {
-            margin-left: 10px;
+            margin-left: calc(10px * var(--pad, 1));
         }
 
         body[dir="rtl"] .legal-card a i {
             margin-left: 0;
-            margin-right: 10px;
+            margin-right: calc(10px * var(--pad, 1));
         }
 
         @media (max-width: 768px) {
             body {
-                padding: 20px 10px;
+                padding: calc(20px * var(--pad, 1)) calc(10px * var(--pad, 1));
             }
 
             .header {
-                padding: 40px 25px;
+                padding: calc(40px * var(--pad, 1)) calc(25px * var(--pad, 1));
             }
 
             .header h1 {
@@ -158,7 +158,7 @@
             }
 
             .content {
-                padding: 40px 25px;
+                padding: calc(40px * var(--pad, 1)) calc(25px * var(--pad, 1));
             }
 
             .legal-cards {
@@ -168,6 +168,7 @@
     </style>
     @include('partials.google-analytics')
     @include('partials.nav-assets', ['bootstrap' => true])
+    @include('partials.mobile-pad')
 </head>
 <body dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 @include('components.main-nav')

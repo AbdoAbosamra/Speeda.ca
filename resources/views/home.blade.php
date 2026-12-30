@@ -5,14 +5,14 @@
         .hero-subtitle-badge {
             display: inline-flex !important;
             align-items: center !important;
-            padding: 0.6rem 1.4rem !important;
+            padding: calc(0.6rem * var(--pad, 1)) calc(1.4rem * var(--pad, 1)) !important;
             background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
             color: #ffffff !important;
             border-radius: 50px !important;
             font-weight: 700 !important;
             font-size: 0.95rem !important;
             box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3) !important;
-            margin-bottom: 2rem !important;
+            margin-bottom: calc(2rem * var(--pad, 1)) !important;
             letter-spacing: 0.01em !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
         }
@@ -26,7 +26,7 @@
             position: relative !important;
             overflow: hidden !important;
             box-shadow: 0 15px 35px -10px rgba(37, 99, 235, 0.08), 0 0 0 1px rgba(37, 99, 235, 0.02) !important;
-            margin: 1.5rem 0 2.5rem 0 !important;
+            margin: calc(1.5rem * var(--pad, 1)) 0 calc(2.5rem * var(--pad, 1)) 0 !important;
             display: flex !important;
             align-items: center !important;
             gap: 1.8rem !important;
@@ -86,9 +86,9 @@
         .expansion-banner-header {
             display: flex !important;
             align-items: center !important;
-            gap: 1rem !important;
+            gap: calc(1rem * var(--pad, 1)) !important;
             flex-wrap: wrap !important;
-            margin-bottom: 0.6rem !important;
+            margin-bottom: calc(0.6rem * var(--pad, 1)) !important;
         }
         .expansion-banner-title {
             font-size: 1.35rem !important;
@@ -108,10 +108,10 @@
         .expansion-banner-badge {
             display: inline-flex !important;
             align-items: center !important;
-            gap: 6px !important;
+            gap: calc(6px * var(--pad, 1)) !important;
             background: rgba(37, 99, 235, 0.08) !important;
             color: #2563eb !important;
-            padding: 0.35rem 0.85rem !important;
+            padding: calc(0.35rem * var(--pad, 1)) calc(0.85rem * var(--pad, 1)) !important;
             border-radius: 50px !important;
             font-weight: 700 !important;
             font-size: 0.75rem !important;
@@ -145,7 +145,7 @@
         .expansion-banner-bullet {
             display: flex !important;
             align-items: center !important;
-            gap: 0.55rem !important;
+            gap: calc(0.55rem * var(--pad, 1)) !important;
             transition: all 0.3s ease !important;
         }
         .expansion-banner-card:hover .expansion-banner-bullet {
@@ -163,7 +163,7 @@
             width: 1.5px !important;
             height: 15px !important;
             background-color: #cbd5e1 !important;
-            margin-left: 1.5rem !important;
+            margin-left: calc(1.5rem * var(--pad, 1)) !important;
             display: inline-block !important;
         }
         .expansion-banner-skyline {
@@ -190,14 +190,14 @@
         }
         [dir="rtl"] .expansion-banner-bullet:not(:last-child)::after {
             margin-left: 0 !important;
-            margin-right: 1.5rem !important;
+            margin-right: calc(1.5rem * var(--pad, 1)) !important;
         }
         @media (max-width: 991.98px) {
             .expansion-banner-card {
                 flex-direction: column !important;
                 align-items: flex-start !important;
-                padding: 1.6rem !important;
-                gap: 1.2rem !important;
+                padding: calc(1.6rem * var(--pad, 1)) !important;
+                gap: calc(1.2rem * var(--pad, 1)) !important;
             }
             .expansion-banner-icon-container {
                 width: 60px !important;
@@ -210,7 +210,7 @@
                 display: none !important;
             }
             .expansion-banner-bullets {
-                gap: 0.85rem !important;
+                gap: calc(0.85rem * var(--pad, 1)) !important;
                 flex-direction: column !important;
                 align-items: flex-start !important;
             }
@@ -604,8 +604,8 @@
 
         @push('styles')
         <style>
-            .home-testimonials-head { text-align: center; max-width: 640px; margin: 0 auto 2.5rem; }
-            .home-testimonials-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; color: #0F1F3D; margin-bottom: 0.5rem; }
+            .home-testimonials-head { text-align: center; max-width: 640px; margin: 0 auto calc(2.5rem * var(--pad, 1)); }
+            .home-testimonials-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; color: #0F1F3D; margin-bottom: calc(0.5rem * var(--pad, 1)); }
             .home-testimonials-subtitle { color: #64748B; font-size: 1rem; }
 
             .home-testimonials-grid {
@@ -618,7 +618,7 @@
                  * scroll sideways.
                  */
                 grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 1.5rem;
+                gap: calc(1.5rem * var(--pad, 1));
                 align-items: stretch;
             }
 
@@ -642,11 +642,11 @@
                 background: #ffffff;
                 border: 1px solid #E9EDF5;
                 border-radius: 20px;
-                padding: 2.25rem 1.75rem 1.5rem;
+                padding: calc(2.25rem * var(--pad, 1)) calc(1.75rem * var(--pad, 1)) calc(1.5rem * var(--pad, 1));
                 box-shadow: 0 4px 24px rgba(15, 31, 61, 0.06);
                 display: flex;
                 flex-direction: column;
-                gap: 1rem;
+                gap: calc(1rem * var(--pad, 1));
                 min-width: 0; /* let the grid actually shrink this track */
                 transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
             }
@@ -702,11 +702,11 @@
             .home-testimonial-author {
                 display: flex;
                 align-items: center;
-                gap: 0.85rem;
+                gap: calc(0.85rem * var(--pad, 1));
                 border-top: 1px solid #F1F5F9;
                 min-width: 0;
                 background: #ffffff;
-                padding: 1rem 0 0;
+                padding: calc(1rem * var(--pad, 1)) 0 0;
             }
             .home-testimonial-avatar {
                 width: 52px;
@@ -737,7 +737,7 @@
             .home-testimonial-city {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.3rem;
+                gap: calc(0.3rem * var(--pad, 1));
                 font-size: 0.85rem;
                 color: #64748B;
                 white-space: nowrap;

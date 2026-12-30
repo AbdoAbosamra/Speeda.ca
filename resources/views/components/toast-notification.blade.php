@@ -53,7 +53,7 @@ Usage: Include at bottom of layout: <x-toast-notification />
     }
 
     .toast-body {
-        padding: 1rem;
+        padding: calc(1rem * var(--pad, 1));
     }
 
     .toast-title {

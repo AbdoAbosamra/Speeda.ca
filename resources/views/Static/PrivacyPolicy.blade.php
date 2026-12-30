@@ -45,13 +45,13 @@
 
         .header h1 {
             font-size: 2.5em;
-            margin-bottom: 10px;
+            margin-bottom: calc(10px * var(--pad, 1));
             font-weight: 700;
         }
 
         .header h1 .icon {
             font-style: normal;
-            margin-right: 10px;
+            margin-right: calc(10px * var(--pad, 1));
         }
 
         .header p {
@@ -66,8 +66,8 @@
 
 
         .section {
-            margin-bottom: 40px;
-            padding-bottom: 30px;
+            margin-bottom: calc(40px * var(--pad, 1));
+            padding-bottom: calc(30px * var(--pad, 1));
             border-bottom: 1px solid #e0e0e0;
         }
 
@@ -79,7 +79,7 @@
             color: #667eea;
             font-size: 1.5em;
             font-weight: 600;
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
             display: flex;
             align-items: center;
         }
@@ -112,7 +112,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin-right: 15px;
+            margin-right: calc(15px * var(--pad, 1));
             font-weight: 700;
             flex-shrink: 0;
         }
@@ -120,7 +120,7 @@
         /* 7 حلول مختلفة لإجبار الأرقام على اليمين في RTL */
         body[dir="rtl"] .section-number {
             /* الحل 1: margin من اليمين فقط */
-            margin-right: 15px !important;
+            margin-right: calc(15px * var(--pad, 1)) !important;
             margin-left: 0 !important;
 
             /* الحل 2: اتجاه LTR للرقم نفسه */
@@ -164,18 +164,18 @@
         }
 
         .section-content p {
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
         }
 
         .subsection {
-            margin: 20px 0;
-            padding-left: 20px;
+            margin: calc(20px * var(--pad, 1)) 0;
+            padding-left: calc(20px * var(--pad, 1));
             border-left: 3px solid #667eea;
         }
 
         body[dir="rtl"] .subsection {
             padding-left: 0;
-            padding-right: 20px;
+            padding-right: calc(20px * var(--pad, 1));
             border-left: none;
             border-right: 3px solid #667eea;
         }
@@ -183,18 +183,18 @@
         .subsection-title {
             font-weight: 600;
             color: #667eea;
-            margin-bottom: 10px;
+            margin-bottom: calc(10px * var(--pad, 1));
         }
 
         .definition-list {
             background: #f8f9fa;
-            padding: 20px;
+            padding: calc(20px * var(--pad, 1));
             border-radius: 10px;
-            margin: 15px 0;
+            margin: calc(15px * var(--pad, 1)) 0;
         }
 
         .definition-item {
-            margin-bottom: 12px;
+            margin-bottom: calc(12px * var(--pad, 1));
         }
 
         .definition-term {
@@ -208,12 +208,12 @@
         }
 
         .bullet-list li {
-            padding: 8px 0 8px 30px;
+            padding: calc(8px * var(--pad, 1)) 0 calc(8px * var(--pad, 1)) 30px;
             position: relative;
         }
 
         body[dir="rtl"] .bullet-list li {
-            padding: 8px 30px 8px 0;
+            padding: calc(8px * var(--pad, 1)) 30px calc(8px * var(--pad, 1)) 0;
         }
 
         .bullet-list li:before {
@@ -233,8 +233,8 @@
         .highlight-box {
             background: #fff3cd;
             border-left: 4px solid #ffc107;
-            padding: 20px;
-            margin: 20px 0;
+            padding: calc(20px * var(--pad, 1));
+            margin: calc(20px * var(--pad, 1)) 0;
             border-radius: 5px;
         }
 
@@ -246,14 +246,14 @@
         .contact-box {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 30px;
+            padding: calc(30px * var(--pad, 1));
             border-radius: 15px;
             text-align: center;
-            margin-top: 40px;
+            margin-top: calc(40px * var(--pad, 1));
         }
 
         .contact-box h3 {
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
             font-size: 1.5em;
         }
 
@@ -273,16 +273,16 @@
             text-align: center;
             color: #888;
             font-style: italic;
-            margin-bottom: 30px;
+            margin-bottom: calc(30px * var(--pad, 1));
         }
 
         @media (max-width: 768px) {
             body {
-                padding: 20px 10px;
+                padding: calc(20px * var(--pad, 1)) calc(10px * var(--pad, 1));
             }
 
             .header {
-                padding: 60px 20px 30px;
+                padding: calc(60px * var(--pad, 1)) calc(20px * var(--pad, 1)) calc(30px * var(--pad, 1));
             }
 
 
@@ -292,7 +292,7 @@
             }
 
             .content {
-                padding: 30px 20px;
+                padding: calc(30px * var(--pad, 1)) calc(20px * var(--pad, 1));
             }
 
             .section-title {
@@ -302,6 +302,7 @@
     </style>
     @include('partials.google-analytics')
     @include('partials.nav-assets', ['bootstrap' => true])
+    @include('partials.mobile-pad')
 </head>
 <body dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 @include('components.main-nav')
@@ -924,7 +925,7 @@
                     </h2>
                     <div class="section-content">
                         <p>لأي استفسارات أو ملاحظات تتعلق بسياسة الخصوصية، يُرجى التواصل معنا عبر:</p>
-                        <div class="contact-box" style="margin-top: 20px;">
+                        <div class="contact-box" style="margin-top: calc(20px * var(--pad, 1));">
                             <p><strong>Bnine General Trading Inc.</strong></p>
                             <p>المالك والمشغّل لمنصة SPEEDA</p>
                             <p>📍 المقر الرئيسي: أوتاوا، أونتاريو، كندا</p>

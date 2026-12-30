@@ -57,13 +57,13 @@
             margin: 0 auto;
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: calc(22px * var(--pad, 1));
         }
 
         .password-auth-brand {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: calc(10px * var(--pad, 1));
             color: var(--auth-ink);
             text-decoration: none;
             font-weight: 800;
@@ -84,7 +84,7 @@
         .password-auth-menu {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
             margin-inline-start: auto;
         }
 
@@ -93,9 +93,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
             min-height: 42px;
-            padding: 0 14px;
+            padding: 0 calc(14px * var(--pad, 1));
             border-radius: 8px;
             color: #334155;
             text-decoration: none;
@@ -124,7 +124,7 @@
         .password-auth-nav .language-btn {
             min-width: 132px;
             min-height: 42px;
-            padding: 0 12px;
+            padding: 0 calc(12px * var(--pad, 1));
             border-radius: 8px;
             font-size: 0.88rem;
             box-shadow: none;
@@ -164,9 +164,9 @@
         .password-auth-mark {
             display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: calc(12px * var(--pad, 1));
             width: fit-content;
-            padding: 10px 14px;
+            padding: calc(10px * var(--pad, 1)) calc(14px * var(--pad, 1));
             border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 8px;
             background: rgba(255, 255, 255, 0.11);
@@ -185,7 +185,7 @@
 
         .password-auth-visual h1 {
             max-width: 430px;
-            margin: 0 0 12px;
+            margin: 0 0 calc(12px * var(--pad, 1));
             font-size: clamp(2rem, 4vw, 3.2rem);
             line-height: 1.05;
             letter-spacing: 0;
@@ -200,7 +200,7 @@
         }
 
         .password-auth-card {
-            padding: clamp(28px, 5vw, 56px);
+            padding: calc(clamp(28px, 5vw, 56px) * var(--pad, 1));
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -209,10 +209,10 @@
         .password-auth-kicker {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
             width: fit-content;
-            margin-bottom: 18px;
-            padding: 8px 12px;
+            margin-bottom: calc(18px * var(--pad, 1));
+            padding: calc(8px * var(--pad, 1)) calc(12px * var(--pad, 1));
             border-radius: 8px;
             background: #ecfeff;
             color: #0e7490;
@@ -229,7 +229,7 @@
         }
 
         .password-auth-card__intro {
-            margin: 14px 0 28px;
+            margin: calc(14px * var(--pad, 1)) 0 calc(28px * var(--pad, 1));
             color: var(--auth-muted);
             font-size: 1rem;
             line-height: 1.7;
@@ -237,12 +237,12 @@
 
         .password-form {
             display: grid;
-            gap: 18px;
+            gap: calc(18px * var(--pad, 1));
         }
 
         .password-field {
             display: grid;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
         }
 
         .password-field label {
@@ -266,7 +266,7 @@
 
         .password-input-wrap input {
             width: 100%;
-            min-height: 52px;
+            min-height: max(44px, calc(52px * var(--pad, 1)));
             padding: 0 48px;
             border: 1px solid var(--auth-line);
             border-radius: 8px;
@@ -333,9 +333,9 @@
         .password-alert {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 20px;
-            padding: 13px 14px;
+            gap: calc(10px * var(--pad, 1));
+            margin-bottom: calc(20px * var(--pad, 1));
+            padding: calc(13px * var(--pad, 1)) calc(14px * var(--pad, 1));
             border-radius: 8px;
             font-weight: 700;
             line-height: 1.5;
@@ -351,7 +351,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: calc(10px * var(--pad, 1));
             width: 100%;
             min-height: 52px;
             margin-top: 4px;
@@ -374,7 +374,7 @@
         }
 
         .password-auth-footer {
-            margin-top: 24px;
+            margin-top: calc(24px * var(--pad, 1));
             color: var(--auth-muted);
             font-size: 0.95rem;
             text-align: center;
@@ -393,7 +393,7 @@
         @media (max-width: 880px) {
             .password-auth-nav__inner {
                 min-height: auto;
-                padding: 14px 0;
+                padding: calc(14px * var(--pad, 1)) 0;
                 flex-wrap: wrap;
             }
 
@@ -411,7 +411,7 @@
 
             .password-auth-main {
                 min-height: auto;
-                padding: 24px 0;
+                padding: calc(24px * var(--pad, 1)) 0;
             }
 
             .password-auth-shell {
@@ -420,7 +420,7 @@
 
             .password-auth-visual {
                 min-height: 240px;
-                padding: 28px;
+                padding: calc(28px * var(--pad, 1));
             }
 
             .password-auth-visual h1 {
@@ -441,15 +441,15 @@
             .password-auth-action,
             .password-auth-nav .language-btn {
                 min-width: auto;
-                padding-inline: 12px;
+                padding-inline: calc(12px * var(--pad, 1));
             }
 
             .password-auth-card {
-                padding: 24px 18px;
+                padding: calc(24px * var(--pad, 1)) calc(18px * var(--pad, 1));
             }
 
             .password-auth-visual {
-                padding: 24px 18px;
+                padding: calc(24px * var(--pad, 1)) calc(18px * var(--pad, 1));
             }
 
             .password-input-wrap input {
@@ -459,6 +459,7 @@
         }
     </style>
     @include('partials.google-analytics')
+    @include('partials.mobile-pad')
 </head>
 <body class="password-auth-page">
     <header class="password-auth-nav">

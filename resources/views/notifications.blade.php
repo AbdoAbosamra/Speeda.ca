@@ -150,7 +150,7 @@
     background: white;
     border: 2px solid var(--primary-200, #bfdbfe);
     color: var(--primary-600, #2563eb);
-    padding: 0.5rem 1.25rem;
+    padding: calc(0.5rem * var(--pad, 1)) calc(1.25rem * var(--pad, 1));
     border-radius: 12px;
     font-weight: 600;
     transition: all 0.2s ease;
@@ -170,14 +170,14 @@
 
 .filter-tabs {
     display: flex;
-    gap: 0.5rem;
+    gap: calc(0.5rem * var(--pad, 1));
     flex-wrap: wrap;
 }
 
 .filter-tab {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem * var(--pad, 1));
     padding: 0.625rem 1.25rem;
     background: white;
     border: 2px solid var(--border-default, #e2e8f0);
@@ -206,7 +206,7 @@
     justify-content: center;
     min-width: 24px;
     height: 24px;
-    padding: 0 0.5rem;
+    padding: 0 calc(0.5rem * var(--pad, 1));
     background: rgba(0, 0, 0, 0.1);
     border-radius: 9999px;
     font-size: 0.75rem;
@@ -219,9 +219,9 @@
 
 .notification-card {
     display: flex;
-    gap: 1rem;
+    gap: calc(1rem * var(--pad, 1));
     padding: 1.25rem 1.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: calc(0.75rem * var(--pad, 1));
     background: white;
     border: 1px solid var(--border-default, #e2e8f0);
     border-radius: 16px;
@@ -294,7 +294,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: calc(0.5rem * var(--pad, 1));
     flex-wrap: wrap;
 }
 
@@ -328,21 +328,21 @@
 
 .notifications-empty {
     text-align: center;
-    padding: 4rem 2rem;
+    padding: calc(4rem * var(--pad, 1)) calc(2rem * var(--pad, 1));
 }
 
 .empty-icon {
     font-size: 4rem;
     color: var(--text-muted, #94a3b8);
     opacity: 0.3;
-    margin-bottom: 1.5rem;
+    margin-bottom: calc(1.5rem * var(--pad, 1));
 }
 
 .empty-title {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--text-primary, #0f172a);
-    margin-bottom: 0.5rem;
+    margin-bottom: calc(0.5rem * var(--pad, 1));
 }
 
 .empty-subtitle {
@@ -382,7 +382,7 @@
     background: linear-gradient(135deg, var(--primary-500, #3b82f6), var(--primary-600, #2563eb));
     color: white;
     border-radius: 20px 20px 0 0;
-    padding: 1.5rem 2rem;
+    padding: calc(1.5rem * var(--pad, 1)) calc(2rem * var(--pad, 1));
 }
 
 #notificationModal .modal-title {
@@ -394,7 +394,7 @@
 }
 
 #notificationModal .modal-body {
-    padding: 2rem;
+    padding: calc(2rem * var(--pad, 1));
 }
 
 #notificationModal .modal-meta {
@@ -411,13 +411,13 @@
 
 #notificationModal .modal-footer {
     border-top: 1px solid var(--border-default, #e2e8f0);
-    padding: 1rem 2rem;
+    padding: calc(1rem * var(--pad, 1)) calc(2rem * var(--pad, 1));
 }
 
 /* Responsive */
 @media (max-width: 768px) {
     .notifications-header {
-        padding: 1rem;
+        padding: calc(1rem * var(--pad, 1));
     }
     
     .filter-tabs {
@@ -427,12 +427,12 @@
     .filter-tab {
         flex: 1;
         justify-content: center;
-        padding: 0.5rem 0.75rem;
+        padding: calc(0.5rem * var(--pad, 1)) calc(0.75rem * var(--pad, 1));
         font-size: 0.875rem;
     }
     
     .notification-card {
-        padding: 1rem;
+        padding: calc(1rem * var(--pad, 1));
     }
     
     .notification-icon {

@@ -85,14 +85,14 @@
     <style>
         .speeda-pagination {
             width: 100%;
-            margin-top: 1.5rem;
+            margin-top: calc(1.5rem * var(--pad, 1));
         }
 
         .speeda-pagination__card {
             background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);
             border-radius: 28px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
-            padding: 16px 24px;
+            padding: calc(16px * var(--pad, 1)) calc(24px * var(--pad, 1));
             border: 1px solid rgba(203, 213, 225, 0.4);
         }
 
@@ -101,9 +101,9 @@
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
+            gap: calc(12px * var(--pad, 1));
+            margin-bottom: calc(20px * var(--pad, 1));
+            padding-bottom: calc(12px * var(--pad, 1));
             border-bottom: 1px solid #eef2f6;
         }
 
@@ -111,11 +111,11 @@
             font-size: 14px;
             color: #475569;
             background: #f8fafc;
-            padding: 6px 14px;
+            padding: calc(6px * var(--pad, 1)) calc(14px * var(--pad, 1));
             border-radius: 40px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: calc(6px * var(--pad, 1));
         }
 
         .speeda-pagination__emoji {
@@ -136,11 +136,11 @@
             font-size: 13px;
             color: #475569;
             background: #f1f5f9;
-            padding: 4px 12px;
+            padding: 4px calc(12px * var(--pad, 1));
             border-radius: 30px;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
         }
 
         .speeda-pagination__progress-bar {
@@ -172,7 +172,7 @@
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
         }
 
         .speeda-pagination__nav {
@@ -181,7 +181,7 @@
             justify-content: center;
             min-width: 40px;
             height: 40px;
-            padding: 0 14px;
+            padding: 0 calc(14px * var(--pad, 1));
             background: #ffffff;
             color: #1e293b;
             border: 1px solid #e2e8f0;
@@ -284,7 +284,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 14px;
+            padding: 4px calc(14px * var(--pad, 1));
             background: #f1f5f9;
             border-radius: 20px;
             font-size: 14px;

@@ -34,7 +34,7 @@
         .hero-section {
             background: var(--primary-gradient);
             color: white;
-            padding: 5rem 0 3rem;
+            padding: calc(5rem * var(--pad, 1)) 0 calc(3rem * var(--pad, 1));
             position: relative;
             overflow: hidden;
         }
@@ -65,7 +65,7 @@
         .hero-content h1 {
             font-size: 3.5rem;
             font-weight: 800;
-            margin-bottom: 1rem;
+            margin-bottom: calc(1rem * var(--pad, 1));
             text-shadow: 0 4px 20px rgba(0,0,0,0.2);
         }
 
@@ -78,14 +78,14 @@
 
         /* Content Sections */
         .content-section {
-            padding: 4rem 0;
+            padding: calc(4rem * var(--pad, 1)) 0;
         }
 
         .section-card {
             background: white;
             border-radius: 24px;
             padding: 3rem;
-            margin-bottom: 2rem;
+            margin-bottom: calc(2rem * var(--pad, 1));
             box-shadow: 0 10px 40px rgba(0,0,0,0.08);
             transition: all 0.3s ease;
             border: 1px solid rgba(102, 126, 234, 0.1);
@@ -103,10 +103,10 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: 1.5rem;
+            margin-bottom: calc(1.5rem * var(--pad, 1));
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: calc(1rem * var(--pad, 1));
         }
 
         .section-title i {
@@ -120,20 +120,20 @@
             font-size: 1.1rem;
             color: var(--text-secondary);
             line-height: 1.8;
-            margin-bottom: 1rem;
+            margin-bottom: calc(1rem * var(--pad, 1));
         }
 
         /* Values Grid */
         .values-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
+            gap: calc(2rem * var(--pad, 1));
+            margin-top: calc(2rem * var(--pad, 1));
         }
 
         .value-card {
             background: white;
-            padding: 2rem;
+            padding: calc(2rem * var(--pad, 1));
             border-radius: 16px;
             text-align: center;
             transition: all 0.3s ease;
@@ -154,7 +154,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 1rem;
+            margin: 0 auto calc(1rem * var(--pad, 1));
             font-size: 1.8rem;
             color: white;
         }
@@ -163,7 +163,7 @@
             font-size: 1.3rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin-bottom: 0.5rem;
+            margin-bottom: calc(0.5rem * var(--pad, 1));
         }
 
         .value-text {
@@ -175,15 +175,15 @@
         .features-list {
             list-style: none;
             padding: 0;
-            margin-top: 1.5rem;
+            margin-top: calc(1.5rem * var(--pad, 1));
         }
 
         .features-list li {
-            padding: 1rem 0;
+            padding: calc(1rem * var(--pad, 1)) 0;
             border-bottom: 1px solid #e2e8f0;
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: calc(1rem * var(--pad, 1));
             font-size: 1.1rem;
         }
 
@@ -200,25 +200,25 @@
         .cta-section {
             background: var(--primary-gradient);
             color: white;
-            padding: 4rem 0;
+            padding: calc(4rem * var(--pad, 1)) 0;
             text-align: center;
-            margin-top: 3rem;
+            margin-top: calc(3rem * var(--pad, 1));
         }
 
         .cta-section h2 {
             font-size: 2.5rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: calc(1.5rem * var(--pad, 1));
         }
 
         .cta-buttons {
             display: flex;
-            gap: 1rem;
+            gap: calc(1rem * var(--pad, 1));
             justify-content: center;
             flex-wrap: wrap;
         }
 
         .cta-btn {
-            padding: 1rem 2.5rem;
+            padding: calc(1rem * var(--pad, 1)) calc(2.5rem * var(--pad, 1));
             border-radius: 50px;
             font-weight: 600;
             font-size: 1.1rem;
@@ -226,7 +226,7 @@
             transition: all 0.3s ease;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: calc(0.5rem * var(--pad, 1));
         }
 
         .cta-btn-primary {
@@ -265,7 +265,7 @@
             }
 
             .section-card {
-                padding: 2rem;
+                padding: calc(2rem * var(--pad, 1));
             }
 
             .values-grid {
@@ -275,6 +275,7 @@
     </style>
     @include('partials.google-analytics')
     @include('partials.nav-assets')
+    @include('partials.mobile-pad')
 </head>
 <body>
     <!-- Include Main Navigation -->
@@ -390,7 +391,7 @@
     <section class="cta-section">
         <div class="container">
             <h2>{{ __('about.cta_title') }}</h2>
-            <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.95;">{{ __('about.cta_subtitle') }}</p>
+            <p style="font-size: 1.2rem; margin-bottom: calc(2rem * var(--pad, 1)); opacity: 0.95;">{{ __('about.cta_subtitle') }}</p>
             <div class="cta-buttons">
                 <a href="{{ route('service-providers.index') }}" class="cta-btn cta-btn-primary">
                     <i class="fas fa-search"></i>

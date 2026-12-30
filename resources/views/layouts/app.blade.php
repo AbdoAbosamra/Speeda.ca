@@ -25,6 +25,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @include('partials.google-analytics')
+    @include('partials.mobile-pad')
 </head>
 
 <body class="antialiased bg-light @if(request()->routeIs('admin.*')) admin-route-active @endif">

@@ -40,7 +40,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 32px 16px;
+            padding: calc(32px * var(--pad, 1)) calc(16px * var(--pad, 1));
         }
 
         .card {
@@ -48,41 +48,41 @@
             max-width: 560px;
             background: #fff;
             border-radius: 24px;
-            padding: 40px;
+            padding: calc(40px * var(--pad, 1));
             box-shadow: 0 24px 64px rgba(15, 31, 61, .22);
         }
 
-        .brand { text-align: center; margin-bottom: 24px; }
+        .brand { text-align: center; margin-bottom: calc(24px * var(--pad, 1)); }
         .brand-logo { height: 52px; }
 
-        h1 { font-size: 1.5rem; font-weight: 700; color: #1f2937; margin: 0 0 8px; text-align: center; }
-        .intro { color: #6b7280; text-align: center; margin: 0 0 24px; line-height: 1.6; font-size: .95rem; }
+        h1 { font-size: 1.5rem; font-weight: 700; color: #1f2937; margin: 0 0 calc(8px * var(--pad, 1)); text-align: center; }
+        .intro { color: #6b7280; text-align: center; margin: 0 0 calc(24px * var(--pad, 1)); line-height: 1.6; font-size: .95rem; }
 
         .identity {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: calc(12px * var(--pad, 1));
             background: #f8faff;
             border: 1px solid #e5e7eb;
             border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 24px;
+            padding: calc(14px * var(--pad, 1)) calc(16px * var(--pad, 1));
+            margin-bottom: calc(24px * var(--pad, 1));
         }
 
         .identity i { color: #ea4335; font-size: 1.25rem; }
         .identity-label { font-size: .75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; }
         .identity-email { font-weight: 600; color: #1f2937; word-break: break-all; }
 
-        .form-group { margin-bottom: 18px; }
+        .form-group { margin-bottom: calc(18px * var(--pad, 1)); }
 
-        .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+        .roles { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--pad, 1)); margin-bottom: calc(22px * var(--pad, 1)); }
 
         .role-card {
             position: relative;
             display: flex;
             flex-direction: column;
             gap: 4px;
-            padding: 16px 14px;
+            padding: calc(16px * var(--pad, 1)) calc(14px * var(--pad, 1));
             border: 2px solid #e5e7eb;
             border-radius: 14px;
             cursor: pointer;
@@ -110,17 +110,17 @@
             display: block;
             font-weight: 600;
             color: #374151;
-            margin-bottom: 8px;
+            margin-bottom: calc(8px * var(--pad, 1));
             font-size: .9rem;
         }
 
-        .form-label i { color: #667eea; margin-inline-end: 6px; }
+        .form-label i { color: #667eea; margin-inline-end: calc(6px * var(--pad, 1)); }
         .req { color: #ef4444; }
         .opt { color: #9ca3af; font-weight: 400; font-size: .8rem; }
 
         .form-input, .form-select, .select-trigger {
             width: 100%;
-            padding: 13px 16px;
+            padding: calc(13px * var(--pad, 1)) calc(16px * var(--pad, 1));
             border: 2px solid #e5e7eb;
             border-radius: 12px;
             font-family: inherit;
@@ -144,7 +144,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: calc(12px * var(--pad, 1));
             text-align: start;
             cursor: pointer;
         }
@@ -180,7 +180,7 @@
         .select-options.show { display: block; }
 
         .select-option {
-            padding: 11px 16px;
+            padding: calc(11px * var(--pad, 1)) calc(16px * var(--pad, 1));
             color: #374151;
             cursor: pointer;
             transition: background .15s, color .15s;
@@ -192,7 +192,7 @@
         }
 
         .select-group-header {
-            padding: 9px 16px;
+            padding: calc(9px * var(--pad, 1)) calc(16px * var(--pad, 1));
             border-top: 1px solid #e5e7eb;
             background: #f8faff;
             color: #667eea;
@@ -206,7 +206,7 @@
         .phone-shell {
             display: flex;
             align-items: stretch;
-            gap: 10px;
+            gap: calc(10px * var(--pad, 1));
         }
 
         .country-badge {
@@ -214,7 +214,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: calc(6px * var(--pad, 1));
             border: 2px solid #e5e7eb;
             border-radius: 12px;
             background: #f8faff;
@@ -228,8 +228,8 @@
         .phone-hint, .phone-valid {
             display: flex;
             align-items: center;
-            gap: 6px;
-            margin-top: 7px;
+            gap: calc(6px * var(--pad, 1));
+            margin-top: calc(7px * var(--pad, 1));
             color: #6b7280;
             font-size: .78rem;
         }
@@ -240,17 +240,17 @@
         .field-error {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: calc(6px * var(--pad, 1));
             color: #ef4444;
             font-size: .82rem;
-            margin-top: 6px;
+            margin-top: calc(6px * var(--pad, 1));
         }
 
         .terms {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
-            margin: 22px 0;
+            gap: calc(10px * var(--pad, 1));
+            margin: calc(22px * var(--pad, 1)) 0;
             font-size: .88rem;
             color: #4b5563;
             line-height: 1.6;
@@ -260,7 +260,7 @@
 
         .submit {
             width: 100%;
-            padding: 15px;
+            padding: calc(15px * var(--pad, 1));
             border: 0;
             border-radius: 12px;
             background: linear-gradient(135deg, #667eea, #764ba2);
@@ -274,24 +274,25 @@
 
         .submit:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(102, 126, 234, .35); }
 
-        .bail { display: block; text-align: center; margin-top: 18px; color: #9ca3af; font-size: .85rem; }
+        .bail { display: block; text-align: center; margin-top: calc(18px * var(--pad, 1)); color: #9ca3af; font-size: .85rem; }
 
         .alert {
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #b91c1c;
             border-radius: 12px;
-            padding: 12px 16px;
-            margin-bottom: 20px;
+            padding: calc(12px * var(--pad, 1)) calc(16px * var(--pad, 1));
+            margin-bottom: calc(20px * var(--pad, 1));
             font-size: .9rem;
         }
 
         @media (max-width: 520px) {
-            .card { padding: 28px 22px; border-radius: 18px; }
-            .phone-shell { gap: 8px; }
+            .card { padding: calc(28px * var(--pad, 1)) calc(22px * var(--pad, 1)); border-radius: 18px; }
+            .phone-shell { gap: calc(8px * var(--pad, 1)); }
             .country-badge { min-width: 88px; }
         }
     </style>
+    @include('partials.mobile-pad')
 </head>
 
 <body>
@@ -461,7 +462,7 @@
                 <span>{{ __('auth.agree_terms_privacy') }}</span>
             </label>
             @error('terms')
-                <div class="field-error" style="margin-top:-12px;margin-bottom:14px;">
+                <div class="field-error" style="margin-top:-12px;margin-bottom:calc(14px * var(--pad, 1));">
                     <i class="fas fa-exclamation-circle"></i>{{ $message }}
                 </div>
             @enderror

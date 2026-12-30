@@ -37,12 +37,12 @@
         .photo-consent-note {
             display: flex;
             align-items: flex-start;
-            gap: .85rem;
+            gap: calc(.85rem * var(--pad, 1));
             background: #eff6ff;
             border: 1px solid #bfdbfe;
             border-radius: 16px;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1.25rem;
+            padding: calc(1rem * var(--pad, 1)) calc(1.25rem * var(--pad, 1));
+            margin-bottom: calc(1.25rem * var(--pad, 1));
         }
         .photo-consent-note > i {
             font-size: 1.25rem;
@@ -53,7 +53,7 @@
         .photo-consent-note-text strong { display: block; color: #1e3a8a; font-size: .95rem; }
         .photo-consent-note-text p { margin: .25rem 0 0; color: #1e40af; font-size: .85rem; }
         .photo-consent-note-text a {
-            display: inline-flex; align-items: center; gap: .3rem; margin-top: .5rem;
+            display: inline-flex; align-items: center; gap: calc(.3rem * var(--pad, 1)); margin-top: calc(.5rem * var(--pad, 1));
             color: #1d4ed8; font-weight: 700; font-size: .85rem; text-decoration: none;
         }
         .photo-consent-note-text a:hover { text-decoration: underline; }
@@ -189,7 +189,7 @@
                                     <a href="{{ $waUrl }}" target="_blank" rel="noopener"
                                         onclick="revealContactInfo(@js($serviceProvider->whatsappDisplay()))"
                                         class="btn w-100 d-inline-flex align-items-center justify-content-center"
-                                        style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; padding: 0.75rem 1.5rem; font-weight: 600; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); font-size: 1rem;">
+                                        style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; padding: calc(0.75rem * var(--pad, 1)) calc(1.5rem * var(--pad, 1)); font-weight: 600; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); font-size: 1rem;">
                                         <i class="fab fa-whatsapp me-2 fs-5"></i> {{ __('service_provider.contact_whatsapp') }}
                                     </a>
                                 </div>
@@ -633,7 +633,7 @@
                                                     <div class="alert alert-danger p-2 small mb-3 rounded d-flex align-items-center">
                                                         <i class="fas fa-exclamation-triangle me-2"></i>
                                                         <span x-text="errorMessage"></span>
-                                                        <button type="button" class="btn-close ms-auto" @click="errorMessage = ''" style="padding: 0.5rem;"></button>
+                                                        <button type="button" class="btn-close ms-auto" @click="errorMessage = ''" style="padding: calc(0.5rem * var(--pad, 1));"></button>
                                                     </div>
                                                 </div>
 
@@ -949,11 +949,11 @@
                                 <div class="reviews-container">
                                     @foreach($reviews as $review)
                                         <div class="review-card"
-                                            style="background: white; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+                                            style="background: white; border-radius: 16px; padding: calc(1.5rem * var(--pad, 1)); margin-bottom: calc(1rem * var(--pad, 1)); box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
                                             <div class="review-header"
-                                                style="display: flex; align-items: center; margin-bottom: 1rem;">
+                                                style="display: flex; align-items: center; margin-bottom: calc(1rem * var(--pad, 1));">
                                                 <div class="review-avatar"
-                                                    style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 1rem;">
+                                                    style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: calc(1rem * var(--pad, 1));">
                                                     {{ strtoupper(substr($review->client->name ?? 'U', 0, 1)) }}
                                                 </div>
                                                 <div class="flex-grow-1">
@@ -1116,7 +1116,7 @@
                             <a href="{{ $waUrl }}" target="_blank" rel="noopener"
                                 onclick="revealContactInfo(@js($serviceProvider->whatsappDisplay()))"
                                 class="btn w-100 mb-3 d-inline-flex align-items-center justify-content-center"
-                                style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; padding: 0.75rem 2rem; font-weight: 600; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);">
+                                style="background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; padding: calc(0.75rem * var(--pad, 1)) calc(2rem * var(--pad, 1)); font-weight: 600; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);">
                                 <i class="fab fa-whatsapp me-2"></i> {{ __('service_provider.contact_whatsapp') }}
                             </a>
                         @endif

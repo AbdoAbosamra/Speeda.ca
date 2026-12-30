@@ -44,7 +44,7 @@
 
         .header h1 {
             font-size: 3em;
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
             font-weight: 700;
         }
 
@@ -59,19 +59,19 @@
 
         .contact-section {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 40px;
+            padding: calc(40px * var(--pad, 1));
             border-radius: 20px;
-            margin-bottom: 50px;
+            margin-bottom: calc(50px * var(--pad, 1));
             border: 3px solid #dee2e6;
         }
 
         .contact-section h2 {
             color: #667eea;
             font-size: 2em;
-            margin-bottom: 25px;
+            margin-bottom: calc(25px * var(--pad, 1));
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: calc(15px * var(--pad, 1));
         }
 
         body[dir="rtl"] .contact-section h2 {
@@ -81,13 +81,13 @@
         .contact-methods {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-            margin-top: 30px;
+            gap: calc(25px * var(--pad, 1));
+            margin-top: calc(30px * var(--pad, 1));
         }
 
         .contact-card {
             background: white;
-            padding: 30px;
+            padding: calc(30px * var(--pad, 1));
             border-radius: 15px;
             border: 2px solid #e0e0e0;
             transition: all 0.3s ease;
@@ -102,7 +102,7 @@
 
         .contact-icon {
             font-size: 3em;
-            margin-bottom: 20px;
+            margin-bottom: calc(20px * var(--pad, 1));
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -112,13 +112,13 @@
         .contact-card h3 {
             color: #667eea;
             font-size: 1.4em;
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
             font-weight: 600;
         }
 
         .contact-card p {
             color: #666;
-            margin-bottom: 15px;
+            margin-bottom: calc(15px * var(--pad, 1));
             line-height: 1.6;
         }
 
@@ -126,7 +126,7 @@
             display: inline-block;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 12px 30px;
+            padding: calc(12px * var(--pad, 1)) calc(30px * var(--pad, 1));
             border-radius: 25px;
             text-decoration: none;
             font-weight: 600;
@@ -141,10 +141,10 @@
         .faq-section h2 {
             color: #667eea;
             font-size: 2em;
-            margin-bottom: 30px;
+            margin-bottom: calc(30px * var(--pad, 1));
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: calc(15px * var(--pad, 1));
         }
 
         body[dir="rtl"] .faq-section h2 {
@@ -153,9 +153,9 @@
 
         .faq-item {
             background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-            padding: 25px 30px;
+            padding: calc(25px * var(--pad, 1)) calc(30px * var(--pad, 1));
             border-radius: 15px;
-            margin-bottom: 20px;
+            margin-bottom: calc(20px * var(--pad, 1));
             border: 2px solid #e0e0e0;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -173,7 +173,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 15px;
+            gap: calc(15px * var(--pad, 1));
         }
 
         body[dir="rtl"] .faq-question {
@@ -190,8 +190,8 @@
         }
 
         .faq-answer {
-            margin-top: 15px;
-            padding-top: 15px;
+            margin-top: calc(15px * var(--pad, 1));
+            padding-top: calc(15px * var(--pad, 1));
             border-top: 2px solid #e0e0e0;
             color: #666;
             line-height: 1.8;
@@ -210,11 +210,11 @@
 
         @media (max-width: 768px) {
             body {
-                padding: 20px 10px;
+                padding: calc(20px * var(--pad, 1)) calc(10px * var(--pad, 1));
             }
 
             .header {
-                padding: 40px 25px;
+                padding: calc(40px * var(--pad, 1)) calc(25px * var(--pad, 1));
             }
 
             .header h1 {
@@ -222,7 +222,7 @@
             }
 
             .content {
-                padding: 40px 25px;
+                padding: calc(40px * var(--pad, 1)) calc(25px * var(--pad, 1));
             }
 
             .contact-methods {
@@ -232,6 +232,7 @@
     </style>
     @include('partials.google-analytics')
     @include('partials.nav-assets', ['bootstrap' => true])
+    @include('partials.mobile-pad')
 </head>
 <body dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 @include('components.main-nav')
@@ -249,7 +250,7 @@
                     <i class="fas fa-comments"></i>
                     {{ __('help.contact_us') }}
                 </h2>
-                <p style="font-size: 1.1em; color: #666; margin-bottom: 20px;">
+                <p style="font-size: 1.1em; color: #666; margin-bottom: calc(20px * var(--pad, 1));">
                     {{ __('help.contact_description') }}
                 </p>
 

@@ -42,7 +42,7 @@
         .legal-page-hero {
             background: #12313f;
             color: #fff;
-            padding: clamp(3rem, 8vw, 5.5rem) 1rem clamp(2.5rem, 6vw, 4rem);
+            padding: calc(clamp(3rem, 8vw, 5.5rem) * var(--pad, 1)) calc(1rem * var(--pad, 1)) calc(clamp(2.5rem, 6vw, 4rem) * var(--pad, 1));
         }
 
         .legal-page-hero-inner {
@@ -51,7 +51,7 @@
         }
 
         .legal-page-eyebrow {
-            margin: 0 0 0.75rem;
+            margin: 0 0 calc(0.75rem * var(--pad, 1));
             color: #9fe3c2;
             font-weight: 800;
             letter-spacing: 0;
@@ -69,7 +69,7 @@
 
         .legal-page-hero p:not(.legal-page-eyebrow) {
             max-width: 740px;
-            margin: 1rem 0 0;
+            margin: calc(1rem * var(--pad, 1)) 0 0;
             color: #dce8ec;
             font-size: 1.05rem;
             line-height: 1.7;
@@ -77,8 +77,8 @@
 
         .legal-page-date {
             display: inline-flex;
-            margin-top: 1.25rem;
-            padding: 0.4rem 0.7rem;
+            margin-top: calc(1.25rem * var(--pad, 1));
+            padding: calc(0.4rem * var(--pad, 1)) calc(0.7rem * var(--pad, 1));
             border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 999px;
             color: #ecfdf5;
@@ -89,14 +89,14 @@
         .legal-page-body-wrap {
             width: min(940px, calc(100% - 2rem));
             margin: 0 auto;
-            padding: clamp(2rem, 5vw, 4rem) 0;
+            padding: calc(clamp(2rem, 5vw, 4rem) * var(--pad, 1)) 0;
         }
 
         .legal-page-body {
             background: #fff;
             border: 1px solid #dbe3ef;
             border-radius: 1rem;
-            padding: clamp(1.25rem, 4vw, 2.5rem);
+            padding: calc(clamp(1.25rem, 4vw, 2.5rem) * var(--pad, 1));
             box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
             font-size: 1.02rem;
             line-height: 1.82;
@@ -112,7 +112,7 @@
             color: #12313f;
             line-height: 1.3;
             font-weight: 900;
-            margin: 2rem 0 0.75rem;
+            margin: calc(2rem * var(--pad, 1)) 0 calc(0.75rem * var(--pad, 1));
             letter-spacing: 0;
         }
 
@@ -129,7 +129,7 @@
         .legal-page-body ol,
         .legal-page-body blockquote,
         .legal-page-body table {
-            margin-bottom: 1.1rem;
+            margin-bottom: calc(1.1rem * var(--pad, 1));
         }
 
         .legal-page-body ul,
@@ -138,7 +138,7 @@
         }
 
         .legal-page-body li {
-            margin-bottom: 0.45rem;
+            margin-bottom: calc(0.45rem * var(--pad, 1));
         }
 
         .legal-page-body a {
@@ -150,7 +150,7 @@
 
         .legal-page-body blockquote {
             border-inline-start: 4px solid #0f766e;
-            padding: 0.85rem 1rem;
+            padding: calc(0.85rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: #eefdf8;
             border-radius: 0.5rem;
             color: #24434a;
@@ -166,7 +166,7 @@
         .legal-page-body th,
         .legal-page-body td {
             border: 1px solid #dbe3ef;
-            padding: 0.65rem 0.75rem;
+            padding: calc(0.65rem * var(--pad, 1)) calc(0.75rem * var(--pad, 1));
             vertical-align: top;
         }
 

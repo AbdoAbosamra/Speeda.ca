@@ -44,7 +44,7 @@
                     </a>
 
                 </div>
-                <p style="margin-top:25px"><a href="mailto:support@speeda.ca">support@speeda.ca</a></p>
+                <p style="margin-top:calc(25px * var(--pad, 1))"><a href="mailto:support@speeda.ca">support@speeda.ca</a></p>
             </div>
         </div>
     </div>

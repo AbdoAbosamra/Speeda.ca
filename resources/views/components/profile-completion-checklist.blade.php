@@ -29,11 +29,11 @@
 
 @once
     <style>
-        .sp-checklist{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;}
-        .sp-checklist-item{display:flex;align-items:center;gap:.4rem;padding:.35rem .75rem;border-radius:999px;font-size:.85rem;font-weight:600;border:1px solid transparent;}
+        .sp-checklist{list-style:none;margin:calc(.75rem * var(--pad, 1)) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:calc(.5rem * var(--pad, 1));}
+        .sp-checklist-item{display:flex;align-items:center;gap:calc(.4rem * var(--pad, 1));padding:calc(.35rem * var(--pad, 1)) calc(.75rem * var(--pad, 1));border-radius:999px;font-size:.85rem;font-weight:600;border:1px solid transparent;}
         .sp-checklist-item.is-done{background:#ecfdf5;border-color:#a7f3d0;color:#047857;}
         .sp-checklist-item.is-missing{background:#fff7ed;border-color:#fed7aa;color:#c2410c;}
-        .sp-checklist-link{display:flex;align-items:center;gap:.4rem;color:inherit;text-decoration:none;}
+        .sp-checklist-link{display:flex;align-items:center;gap:calc(.4rem * var(--pad, 1));color:inherit;text-decoration:none;}
         .sp-checklist-link:hover span{text-decoration:underline;}
     </style>
     <script>

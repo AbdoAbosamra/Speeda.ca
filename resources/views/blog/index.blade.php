@@ -130,12 +130,12 @@
                                         onmouseout="this.style.transform='scale(1)'"
                                     >
                                     @if($post->category)
-                                        <div style="position: absolute; top: 12px; right: 12px; background: rgba(102, 126, 234, 0.95); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 2;">
+                                        <div style="position: absolute; top: 12px; right: 12px; background: rgba(102, 126, 234, 0.95); color: white; padding: calc(6px * var(--pad, 1)) calc(12px * var(--pad, 1)); border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 2;">
                                             <i class="fas fa-tag me-1"></i> {{ $post->category->translated_name ?? $post->category->name }}
                                         </div>
                                     @endif
                                     @if($post->locations->isNotEmpty())
-                                        <div style="position: absolute; bottom: 12px; left: 12px; max-width: calc(100% - 24px); background: rgba(255, 255, 255, 0.9); color: #4a5568; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                        <div style="position: absolute; bottom: 12px; left: 12px; max-width: calc(100% - 24px); background: rgba(255, 255, 255, 0.9); color: #4a5568; padding: calc(6px * var(--pad, 1)) calc(12px * var(--pad, 1)); border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                                             <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ $post->locations->map->localized_name->implode(' – ') }}
                                         </div>
                                     @endif
@@ -156,9 +156,9 @@
                     </div>
                 @empty
                     <div class="col-12">
-                        <div class="card border-0 shadow-sm" style="border-radius: 12px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 3rem;">
+                        <div class="card border-0 shadow-sm" style="border-radius: 12px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: calc(3rem * var(--pad, 1));">
                             <div class="text-center">
-                                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-newspaper"></i></div>
+                                <div style="font-size: 3rem; margin-bottom: calc(1rem * var(--pad, 1));"><i class="fas fa-newspaper"></i></div>
                                 <h2 class="h4 fw-bold text-dark mb-2">{{ __('blog.empty_title') }}</h2>
                                 <p class="text-muted mb-0">{{ __('blog.empty_description') }}</p>
                             </div>

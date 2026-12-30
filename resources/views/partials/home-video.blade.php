@@ -76,7 +76,7 @@
         .home-shell.home-video-panel {
             position: relative;
             overflow: hidden;
-            padding: clamp(1.75rem, 4vw, 3rem);
+            padding: calc(clamp(1.75rem, 4vw, 3rem) * var(--pad, 1));
             background: linear-gradient(135deg, #ffffff 0%, #f8fbff 55%, #eaf2ff 100%);
             border: 1px solid #d7e5fb;
             border-radius: 28px;
@@ -87,7 +87,7 @@
             position: relative;
             text-align: center;
             max-width: 680px;
-            margin: 0 auto clamp(1.5rem, 3vw, 2.25rem);
+            margin: 0 auto calc(clamp(1.5rem, 3vw, 2.25rem) * var(--pad, 1));
         }
 
         .home-video-title {
@@ -102,7 +102,7 @@
             color: #475569 !important;
             font-size: clamp(.95rem, 1.6vw, 1.05rem);
             line-height: 1.7;
-            margin: .75rem 0 0;
+            margin: calc(.75rem * var(--pad, 1)) 0 0;
         }
 
         .home-video-frame {
@@ -171,7 +171,7 @@
         }
 
         /* The play glyph is optically centred by nudging it right. */
-        .home-video-play svg { margin-inline-start: 5px; }
+        .home-video-play svg { margin-inline-start: calc(5px * var(--pad, 1)); }
 
         .home-video-facade:hover .home-video-poster,
         .home-video-facade:focus-visible .home-video-poster { transform: scale(1.04); }

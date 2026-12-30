@@ -41,11 +41,11 @@
     background: linear-gradient(145deg, #ffffff, #f8fafc);
     border: 2px solid var(--border-color, #e2e8f0);
     border-radius: 12px;
-    padding: 0.75rem 1.25rem;
+    padding: calc(0.75rem * var(--pad, 1)) calc(1.25rem * var(--pad, 1));
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--pad, 1));
     font-size: 0.95rem;
     font-weight: 600;
     transition: all 0.3s ease;
@@ -68,7 +68,7 @@
     background: white;
     border: 2px solid var(--border-color, #e2e8f0);
     border-radius: 12px;
-    margin-top: 8px;
+    margin-top: calc(8px * var(--pad, 1));
     min-width: 180px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
     display: none;
@@ -88,14 +88,14 @@
 
 .language-option {
     width: 100%;
-    padding: 0.875rem 1.25rem;
+    padding: calc(0.875rem * var(--pad, 1)) calc(1.25rem * var(--pad, 1));
     background: white;
     border: none;
     border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: calc(12px * var(--pad, 1));
     transition: all 0.2s ease;
     text-align: left;
     font-size: 0.9rem;
@@ -107,7 +107,7 @@
 .language-option:hover {
     background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(6, 182, 212, 0.05));
     color: var(--primary-color, #3b82f6);
-    padding-left: 1.5rem;
+    padding-left: calc(1.5rem * var(--pad, 1));
 }
 
 .language-option:last-child {
@@ -137,8 +137,8 @@
 }
 
 [dir="rtl"] .language-option:hover {
-    padding-right: 1.5rem;
-    padding-left: 1.25rem;
+    padding-right: calc(1.5rem * var(--pad, 1));
+    padding-left: calc(1.25rem * var(--pad, 1));
 }
 
 [dir="rtl"] .language-btn {

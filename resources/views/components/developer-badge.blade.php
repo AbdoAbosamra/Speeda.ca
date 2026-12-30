@@ -9,7 +9,7 @@
             --dev-badge-gold: #ffd76a;
             display: inline-flex;
             align-items: center;
-            gap: 0.45em;
+            gap: calc(0.45em * var(--pad, 1));
             position: relative;
             overflow: hidden;
             border-radius: 999px;
@@ -46,12 +46,12 @@
         }
 
         .dev-badge--sm {
-            padding: 0.32em 0.7em;
+            padding: calc(0.32em * var(--pad, 1)) calc(0.7em * var(--pad, 1));
             font-size: 0.72rem;
         }
 
         .dev-badge--lg {
-            padding: 0.5em 1em;
+            padding: calc(0.5em * var(--pad, 1)) calc(1em * var(--pad, 1));
             font-size: 0.95rem;
             box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5),
                         inset 0 1px 0 rgba(255, 255, 255, 0.3);

@@ -22,7 +22,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1rem;
+            padding: 2rem calc(1rem * var(--pad, 1)) calc(2rem * var(--pad, 1)); /* the language button floats over the top */
             position: relative;
         }
 
@@ -101,7 +101,7 @@
             background-size: 200% 200%;
             animation: headerGradient 10s ease infinite;
             color: white;
-            padding: 2.5rem;
+            padding: 2.5rem calc(2.5rem * var(--pad, 1)) calc(2.5rem * var(--pad, 1)); /* same button */
             text-align: center;
             position: relative;
             overflow: hidden;
@@ -168,7 +168,7 @@
         .auth-header h1 {
             font-weight: 700;
             font-size: 2rem;
-            margin-bottom: 0.75rem;
+            margin-bottom: calc(0.75rem * var(--pad, 1));
             position: relative;
             z-index: 1;
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
@@ -185,19 +185,19 @@
         }
 
         .form-container {
-            padding: 2rem;
+            padding: calc(2rem * var(--pad, 1));
         }
 
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: calc(1.5rem * var(--pad, 1));
             position: relative;
         }
 
         .form-label {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.625rem;
+            gap: calc(0.5rem * var(--pad, 1));
+            margin-bottom: calc(0.625rem * var(--pad, 1));
             font-weight: 600;
             font-size: 0.95rem;
             color: #1f2937;
@@ -211,7 +211,7 @@
 
         .form-input {
             width: 100%;
-            padding: 0.9375rem 1.125rem;
+            padding: calc(0.9375rem * var(--pad, 1)) calc(1.125rem * var(--pad, 1));
             border: 2px solid #e2e8f0;
             border-radius: 12px;
             font-size: 1rem;
@@ -272,7 +272,7 @@
         }
 
         .gap-2 {
-            gap: 0.5rem;
+            gap: calc(0.5rem * var(--pad, 1));
         }
 
         .w-1\/3 {
@@ -340,7 +340,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.75rem 1rem;
+            padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: white;
             border: 1px solid #d1d5db;
             border-radius: 8px;
@@ -410,7 +410,7 @@
         }
 
         .select-option {
-            padding: 0.75rem 1rem;
+            padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             cursor: pointer;
             transition: all 0.2s ease;
             color: #374151;
@@ -430,7 +430,7 @@
         }
 
         .select-group-header {
-            padding: 0.65rem 1rem;
+            padding: calc(0.65rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             border-top: 1px solid #e5e7eb;
             background: #f8faff;
             color: #4f46e5;
@@ -454,7 +454,7 @@
         .error-message {
             color: #ef4444;
             font-size: 0.875rem;
-            margin-top: 0.5rem;
+            margin-top: calc(0.5rem * var(--pad, 1));
             display: flex;
             align-items: center;
         }
@@ -466,11 +466,11 @@
         .checkbox-container {
             display: flex;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: calc(1.5rem * var(--pad, 1));
         }
 
         .checkbox-input {
-            margin-right: 0.875rem;
+            margin-right: calc(0.875rem * var(--pad, 1));
             width: 1.375rem;
             height: 1.375rem;
             border-radius: 6px;
@@ -505,13 +505,13 @@
             color: white;
             border: none;
             border-radius: 12px;
-            padding: 1.0625rem 1.5rem;
+            padding: calc(1.0625rem * var(--pad, 1)) calc(1.5rem * var(--pad, 1));
             font-size: 1.0625rem;
             font-weight: 700;
             width: 100%;
             cursor: pointer;
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            margin-bottom: 1.5rem;
+            margin-bottom: calc(1.5rem * var(--pad, 1));
             position: relative;
             overflow: hidden;
             letter-spacing: 0.025em;
@@ -583,7 +583,7 @@
 
         .auth-link {
             text-align: center;
-            margin-top: 1.5rem;
+            margin-top: calc(1.5rem * var(--pad, 1));
         }
 
         .auth-link a {
@@ -615,8 +615,8 @@
         }
 
         .session-status {
-            padding: 0.75rem 1rem;
-            margin-bottom: 1.5rem;
+            padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
+            margin-bottom: calc(1.5rem * var(--pad, 1));
             border-radius: 8px;
             background-color: #dbeafe;
             color: #1e40af;
@@ -626,7 +626,7 @@
         }
 
         .session-status i {
-            margin-right: 0.5rem;
+            margin-right: calc(0.5rem * var(--pad, 1));
         }
 
         .error-session {
@@ -637,9 +637,9 @@
         .input-error {
             display: none;
             align-items: flex-start;
-            gap: 0.625rem;
-            margin-top: 0.625rem;
-            padding: 0.875rem 1rem;
+            gap: calc(0.625rem * var(--pad, 1));
+            margin-top: calc(0.625rem * var(--pad, 1));
+            padding: calc(0.875rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
             border-radius: 10px;
             font-size: 0.8125rem;
@@ -683,14 +683,14 @@
 
         .role-selection {
             display: flex;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: calc(1rem * var(--pad, 1));
+            margin-bottom: calc(1.5rem * var(--pad, 1));
         }
 
         .role-option {
             flex: 1;
             text-align: center;
-            padding: 1.25rem;
+            padding: calc(1.25rem * var(--pad, 1));
             border: 2px solid #e5e7eb;
             border-radius: 14px;
             cursor: pointer;
@@ -735,7 +735,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.625rem;
+            gap: calc(0.625rem * var(--pad, 1));
             position: relative;
             z-index: 1;
         }
@@ -759,17 +759,17 @@
 
         .tab-container {
             display: flex;
-            margin-bottom: 2rem;
+            margin-bottom: calc(2rem * var(--pad, 1));
             background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
             border-radius: 14px;
-            padding: 6px;
+            padding: calc(6px * var(--pad, 1));
             box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
         }
 
         .tab {
             flex: 1;
             text-align: center;
-            padding: 1rem;
+            padding: calc(1rem * var(--pad, 1));
             border-radius: 10px;
             cursor: pointer;
             font-weight: 600;
@@ -802,11 +802,11 @@
         .phone-hint {
             font-size: 0.8125rem;
             color: #4b5563;
-            margin-top: 0.625rem;
+            margin-top: calc(0.625rem * var(--pad, 1));
             display: flex;
             align-items: flex-start;
-            gap: 0.625rem;
-            padding: 0.875rem 1rem;
+            gap: calc(0.625rem * var(--pad, 1));
+            padding: calc(0.875rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
             border-radius: 10px;
             line-height: 1.5;
@@ -841,8 +841,8 @@
             height: 46px;
             background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
             border-radius: 12px;
-            padding: 0 1rem;
-            gap: 10px;
+            padding: 0 calc(1rem * var(--pad, 1));
+            gap: calc(10px * var(--pad, 1));
             box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3),
                 0 2px 6px rgba(0, 0, 0, 0.1),
                 inset 0 -2px 8px rgba(0, 0, 0, 0.15),
@@ -928,7 +928,7 @@
             letter-spacing: 1.5px;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
             background: rgba(255, 255, 255, 0.15);
-            padding: 3px 8px;
+            padding: 3px calc(8px * var(--pad, 1));
             border-radius: 6px;
             border: 1px solid rgba(255, 255, 255, 0.25);
             position: relative;
@@ -949,7 +949,7 @@
         @media (max-width: 640px) {
             .whatsapp-country-badge {
                 height: 42px;
-                gap: 8px;
+                gap: calc(8px * var(--pad, 1));
             }
 
             .whatsapp-country-badge .flag-emoji {
@@ -962,7 +962,7 @@
 
             .whatsapp-country-badge .country-name {
                 font-size: 0.75rem;
-                padding: 2px 6px;
+                padding: 2px calc(6px * var(--pad, 1));
             }
         }
 
@@ -977,11 +977,11 @@
         .phone-format {
             font-size: 0.8125rem;
             color: #065f46;
-            margin-top: 0.625rem;
+            margin-top: calc(0.625rem * var(--pad, 1));
             display: flex;
             align-items: flex-start;
-            gap: 0.625rem;
-            padding: 0.875rem 1rem;
+            gap: calc(0.625rem * var(--pad, 1));
+            padding: calc(0.875rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
             border-radius: 10px;
             font-weight: 500;
@@ -1024,7 +1024,7 @@
         /* =============== WhatsApp-Style Input Container =============== */
         .whatsapp-input-container {
             display: flex;
-            gap: 0.875rem;
+            gap: calc(0.875rem * var(--pad, 1));
             align-items: stretch;
             max-width: 100%;
         }
@@ -1041,7 +1041,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: calc(0.5rem * var(--pad, 1));
             min-width: 0;
         }
 
@@ -1051,7 +1051,7 @@
             border: 2px solid #e5e7eb;
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
             background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
-            padding: 0.875rem 1.25rem 0.875rem 3.25rem;
+            padding: calc(0.875rem * var(--pad, 1)) 1.25rem calc(0.875rem * var(--pad, 1)) 3.25rem;
             font-weight: 500;
             color: #1f2937;
         }
@@ -1117,11 +1117,11 @@
         .whatsapp-hint {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: calc(0.75rem * var(--pad, 1));
             font-size: 0.875rem;
             color: #4b5563;
-            margin-top: 0.5rem;
-            padding: 0.75rem 1rem;
+            margin-top: calc(0.5rem * var(--pad, 1));
+            padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
             border-radius: 10px;
             line-height: 1.4;
@@ -1139,11 +1139,11 @@
         .whatsapp-success {
             display: flex !important;
             align-items: center;
-            gap: 0.75rem;
+            gap: calc(0.75rem * var(--pad, 1));
             font-size: 0.875rem;
             color: #065f46;
-            margin-top: 0.5rem;
-            padding: 0.75rem 1rem;
+            margin-top: calc(0.5rem * var(--pad, 1));
+            padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
             border-radius: 10px;
             line-height: 1.4;
@@ -1207,7 +1207,7 @@
         @media (max-width: 640px) {
             .whatsapp-input-container {
                 flex-direction: column;
-                gap: 1rem;
+                gap: calc(1rem * var(--pad, 1));
             }
 
             .whatsapp-country-selector {
@@ -1221,7 +1221,7 @@
 
             .whatsapp-mobile-input .form-input {
                 font-size: 1rem;
-                padding: 0.85rem 1.1rem 0.85rem 3rem;
+                padding: calc(0.85rem * var(--pad, 1)) calc(1.1rem * var(--pad, 1)) calc(0.85rem * var(--pad, 1)) 3rem;
             }
 
             .whatsapp-mobile-input .input-icon {
@@ -1232,13 +1232,13 @@
             .whatsapp-hint,
             .whatsapp-success {
                 font-size: 0.8rem;
-                padding: 0.65rem 0.875rem;
+                padding: calc(0.65rem * var(--pad, 1)) calc(0.875rem * var(--pad, 1));
             }
         }
 
         .password-strength {
             height: 5px;
-            margin-top: 0.5rem;
+            margin-top: calc(0.5rem * var(--pad, 1));
             border-radius: 3px;
             background-color: #e5e7eb;
             overflow: hidden;
@@ -1252,11 +1252,11 @@
 
         .password-strength-text {
             font-size: 0.8125rem;
-            margin-top: 0.625rem;
+            margin-top: calc(0.625rem * var(--pad, 1));
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.625rem 0.875rem;
+            padding: calc(0.625rem * var(--pad, 1)) calc(0.875rem * var(--pad, 1));
             background: linear-gradient(135deg, #fafafa 0%, #f3f4f6 100%);
             border-radius: 8px;
             font-weight: 500;
@@ -1265,8 +1265,8 @@
 
         .social-login {
             display: flex;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: calc(1rem * var(--pad, 1));
+            margin-bottom: calc(1.5rem * var(--pad, 1));
         }
 
         .social-button {
@@ -1274,7 +1274,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0.875rem;
+            padding: calc(0.875rem * var(--pad, 1));
             border: 2px solid #e5e7eb;
             border-radius: 12px;
             background: white;
@@ -1307,7 +1307,7 @@
         }
 
         .social-button i {
-            margin-right: 0.625rem;
+            margin-right: calc(0.625rem * var(--pad, 1));
             font-size: 1.1rem;
             transition: transform 0.3s ease;
         }
@@ -1319,7 +1319,7 @@
         .divider {
             display: flex;
             align-items: center;
-            margin: 1.5rem 0;
+            margin: calc(1.5rem * var(--pad, 1)) 0;
         }
 
         .divider::before,
@@ -1331,20 +1331,20 @@
         }
 
         .divider span {
-            padding: 0 1rem;
+            padding: 0 calc(1rem * var(--pad, 1));
             color: #6b7280;
             font-size: 0.875rem;
         }
 
         .terms-container {
-            margin-bottom: 1.5rem;
+            margin-bottom: calc(1.5rem * var(--pad, 1));
         }
 
         .toast {
             position: fixed;
             bottom: 20px;
             right: 20px;
-            padding: 1rem 1.5rem;
+            padding: calc(1rem * var(--pad, 1)) calc(1.5rem * var(--pad, 1));
             background: white;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -1373,7 +1373,7 @@
         }
 
         .toast-icon {
-            margin-right: 0.75rem;
+            margin-right: calc(0.75rem * var(--pad, 1));
             font-size: 1.25rem;
         }
 
@@ -1410,7 +1410,7 @@
             cursor: pointer;
             font-size: 1.25rem;
             padding: 0;
-            margin-left: 0.5rem;
+            margin-left: calc(0.5rem * var(--pad, 1));
         }
 
         .skip-link {
@@ -1419,7 +1419,7 @@
             left: 0;
             background: #4f46e5;
             color: white;
-            padding: 8px;
+            padding: calc(8px * var(--pad, 1));
             z-index: 100;
             transition: top 0.3s;
         }
@@ -1444,11 +1444,11 @@
             background: rgba(255, 255, 255, 0.95);
             border: 2px solid rgba(255, 255, 255, 0.5);
             border-radius: 14px;
-            padding: 10px 16px;
+            padding: calc(10px * var(--pad, 1)) calc(16px * var(--pad, 1));
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: calc(8px * var(--pad, 1));
             font-size: 0.9rem;
             font-weight: 700;
             transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1471,7 +1471,7 @@
             background: white;
             border: 2px solid #e2e8f0;
             border-radius: 12px;
-            margin-top: 8px;
+            margin-top: calc(8px * var(--pad, 1));
             min-width: 140px;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
             display: none;
@@ -1491,14 +1491,14 @@
 
         .language-option-standalone {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             background: white;
             border: none;
             border-bottom: 1px solid #f1f5f9;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: calc(10px * var(--pad, 1));
             transition: all 0.2s ease;
             text-align: left;
             font-size: 0.85rem;
@@ -1508,7 +1508,7 @@
         .language-option-standalone:hover {
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
             color: #667eea;
-            padding-left: 1.5rem;
+            padding-left: calc(1.5rem * var(--pad, 1));
             transform: translateX(4px);
         }
 
@@ -1532,6 +1532,7 @@
         }
     </style>
     @include('partials.google-analytics')
+    @include('partials.mobile-pad')
 </head>
 
 <body>

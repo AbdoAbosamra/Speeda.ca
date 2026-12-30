@@ -160,10 +160,10 @@ Features:
         border: 2px solid #ef4444;
         border-left-width: 6px;
         border-radius: 16px;
-        padding: 1.5rem;
+        padding: calc(1.5rem * var(--pad, 1));
         box-shadow: 0 8px 24px rgba(239, 68, 68, 0.2);
         display: flex;
-        gap: 1rem;
+        gap: calc(1rem * var(--pad, 1));
         align-items: start;
     }
 
@@ -192,16 +192,16 @@ Features:
         font-size: 1.125rem;
         font-weight: 700;
         color: #991b1b;
-        margin: 0 0 0.5rem 0;
+        margin: 0 0 calc(0.5rem * var(--pad, 1)) 0;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: calc(0.5rem * var(--pad, 1));
     }
 
     .error-description {
         font-size: 0.9375rem;
         color: #b91c1c;
-        margin: 0 0 1rem 0;
+        margin: 0 0 calc(1rem * var(--pad, 1)) 0;
         font-weight: 500;
     }
 
@@ -211,14 +211,14 @@ Features:
         margin: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.625rem;
+        gap: calc(0.625rem * var(--pad, 1));
     }
 
     .error-item {
         display: flex;
         align-items: start;
-        gap: 0.625rem;
-        padding: 0.75rem 1rem;
+        gap: calc(0.625rem * var(--pad, 1));
+        padding: calc(0.75rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
         background: white;
         border-radius: 10px;
         font-size: 0.9375rem;

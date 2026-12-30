@@ -53,7 +53,7 @@
             background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
             border: none;
             border-radius: var(--radius-md);
-            padding: 0.6rem 1.8rem;
+            padding: calc(0.6rem * var(--pad, 1)) calc(1.8rem * var(--pad, 1));
             font-weight: 600;
             letter-spacing: 0.025em;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -87,7 +87,7 @@
             color: var(--primary-color);
             background: transparent;
             border-radius: var(--radius-md);
-            padding: 0.4rem 1.4rem;
+            padding: calc(0.4rem * var(--pad, 1)) calc(1.4rem * var(--pad, 1));
             font-weight: 600;
             font-size: 0.9rem;
             transition: all 0.3s ease;
@@ -103,7 +103,7 @@
         .btn-light {
             border-radius: var(--radius-md);
             font-weight: 600;
-            padding: 0.6rem 1.8rem;
+            padding: calc(0.6rem * var(--pad, 1)) calc(1.8rem * var(--pad, 1));
             color: var(--primary-dark);
             background: #fff;
             border: none;
@@ -119,7 +119,7 @@
         /* Breadcrumb */
         .breadcrumb {
             background: transparent;
-            padding: 0.8rem 0;
+            padding: calc(0.8rem * var(--pad, 1)) 0;
             font-size: 0.85rem;
         }
         .breadcrumb-item a {
@@ -136,7 +136,7 @@
 
         /* Page Header */
         .page-header {
-            padding: 1.8rem 0 0.8rem 0;
+            padding: calc(1.8rem * var(--pad, 1)) 0 calc(0.8rem * var(--pad, 1)) 0;
             text-align: center;
         }
         .page-header h1 {
@@ -145,7 +145,7 @@
             background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 0.4rem;
+            margin-bottom: calc(0.4rem * var(--pad, 1));
             letter-spacing: -0.02em;
         }
         .page-header p {
@@ -195,7 +195,7 @@
             font-weight: 700;
             font-size: 1.5rem;
             color: var(--dark-text);
-            margin-bottom: 0.5rem;
+            margin-bottom: calc(0.5rem * var(--pad, 1));
         }
         .search-section p { font-size: 0.95rem; }
 
@@ -213,7 +213,7 @@
         .input-group-text {
             background: white;
             border: none;
-            padding-left: 1.2rem;
+            padding-left: calc(1.2rem * var(--pad, 1));
             color: var(--secondary-color);
         }
         .form-control {
@@ -229,14 +229,14 @@
             background: var(--surface-color);
             border-radius: var(--radius-lg);
             padding: 1.8rem;
-            margin-bottom: 3.5rem;
+            margin-bottom: calc(3.5rem * var(--pad, 1));
             box-shadow: var(--shadow-sm);
             border: 1px solid var(--border-color);
         }
         .quick-nav-title {
             font-weight: 700;
             font-size: 1.15rem;
-            margin-bottom: 1.2rem;
+            margin-bottom: calc(1.2rem * var(--pad, 1));
             color: var(--dark-text);
             text-align: center;
             position: relative;
@@ -247,13 +247,13 @@
             width: 40px;
             height: 3px;
             background: var(--primary-color);
-            margin: 0.4rem auto 0;
+            margin: calc(0.4rem * var(--pad, 1)) auto 0;
             border-radius: 2px;
         }
 
         .quick-nav-item {
             text-align: center;
-            padding: 1.2rem 0.8rem;
+            padding: calc(1.2rem * var(--pad, 1)) calc(0.8rem * var(--pad, 1));
             border-radius: var(--radius-md);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-decoration: none;
@@ -278,7 +278,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 0.8rem;
+            margin: 0 auto calc(0.8rem * var(--pad, 1));
             font-size: 1.5rem;
             color: white;
             box-shadow: var(--shadow-md);
@@ -328,14 +328,14 @@
         .stat-card {
             background: white;
             border-radius: var(--radius-md);
-            padding: 1.5rem;
+            padding: calc(1.5rem * var(--pad, 1));
             text-align: center;
             box-shadow: var(--shadow-sm);
             border: 1px solid var(--border-color);
             transition: all 0.3s ease;
         }
         .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-        .stat-number { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--primary-color); }
+        .stat-number { font-size: 2rem; font-weight: 800; margin-bottom: calc(0.5rem * var(--pad, 1)); color: var(--primary-color); }
 
         .location-alert {
             border-radius: var(--radius-md);
@@ -348,24 +348,24 @@
 
         /* Empty State */
         .empty-state {
-            padding: 3rem 2rem;
+            padding: calc(3rem * var(--pad, 1)) calc(2rem * var(--pad, 1));
             text-align: center;
             background: white;
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-sm);
             border: 1px dashed var(--border-color);
         }
-        .empty-state i { font-size: 3.5rem; color: #cbd5e1; margin-bottom: 1.5rem; display: block; }
+        .empty-state i { font-size: 3.5rem; color: #cbd5e1; margin-bottom: calc(1.5rem * var(--pad, 1)); display: block; }
 
         /* Modal Redesign */
         .modal-content { border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-hover); overflow: hidden; }
-        .modal-header { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; border: none; padding: 1.2rem; }
-        .modal-body { padding: 1.5rem; background: #f8fafc; }
-        .modal-footer { border: none; padding: 1.2rem; background: white; }
+        .modal-header { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; border: none; padding: calc(1.2rem * var(--pad, 1)); }
+        .modal-body { padding: calc(1.5rem * var(--pad, 1)); background: #f8fafc; }
+        .modal-footer { border: none; padding: calc(1.2rem * var(--pad, 1)); background: white; }
         .form-control, .form-control:focus {
             background-color: #f8fafc;
             border: 1px solid var(--border-color);
-            padding: 0.7rem 1rem;
+            padding: calc(0.7rem * var(--pad, 1)) calc(1rem * var(--pad, 1));
             font-size: 0.95rem;
         }
 
@@ -376,8 +376,8 @@
         /* Responsive Design */
         @media (max-width: 768px) {
             .page-header h1 { font-size: 1.8rem; }
-            .search-section { padding: 2rem 1.2rem; margin-bottom: 2.5rem; }
-            .quick-nav { padding: 1.2rem; }
+            .search-section { padding: calc(2rem * var(--pad, 1)) calc(1.2rem * var(--pad, 1)); margin-bottom: calc(2.5rem * var(--pad, 1)); }
+            .quick-nav { padding: calc(1.2rem * var(--pad, 1)); }
         }
     </style>
 @endpush

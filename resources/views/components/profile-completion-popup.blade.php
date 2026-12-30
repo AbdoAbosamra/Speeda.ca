@@ -14,7 +14,7 @@
         <div class="modal fade" id="profileCompletionPopup" tabindex="-1" aria-labelledby="profileCompletionPopupLabel" aria-hidden="true" style="z-index: 99999 !important;">
             <div class="modal-dialog modal-dialog-centered" style="z-index: 99999 !important;">
                 <div class="modal-content" style="border-radius: 20px; border: none; overflow: hidden;">
-                    <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #4361ee 0%, #f72585 100%); padding: 1.5rem;">
+                    <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #4361ee 0%, #f72585 100%); padding: calc(1.5rem * var(--pad, 1));">
                         <h5 class="modal-title fw-bold" id="profileCompletionPopupLabel">
                             <i class="fas fa-rocket me-2"></i>{{ __('service_provider.popup_title') }}
                         </h5>
@@ -121,7 +121,7 @@
     {{-- Persistent Banner (for returning owners who already saw popup) --}}
     @if($showBanner)
         <div class="alert border-0 shadow-sm mb-4" role="alert"
-             style="background: linear-gradient(135deg, rgba(67,97,238,0.08), rgba(247,37,133,0.08)); border-radius: 16px; padding: 1.25rem;">
+             style="background: linear-gradient(135deg, rgba(67,97,238,0.08), rgba(247,37,133,0.08)); border-radius: 16px; padding: calc(1.25rem * var(--pad, 1));">
             <div class="d-flex align-items-center gap-3 flex-wrap">
                 <div class="d-flex align-items-center gap-2 flex-grow-1">
                     <i class="fas fa-info-circle text-primary fa-lg"></i>

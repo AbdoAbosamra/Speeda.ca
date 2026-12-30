@@ -163,7 +163,7 @@
             justify-content: center;
             width: 48px;
             height: 48px;
-            padding: var(--space-3);
+            padding: calc(var(--space-3) * var(--pad, 1));
             background: var(--surface-white);
             border: 2px solid var(--border-default);
             border-radius: var(--radius-md);
@@ -197,7 +197,7 @@
         .sp-nav__links {
             display: flex;
             align-items: center;
-            gap: var(--space-8);
+            gap: calc(var(--space-8) * var(--pad, 1));
             margin-inline-start: auto;
             flex: 1;
             z-index: 99999;
@@ -214,7 +214,7 @@
             position: relative;
             display: inline-flex;
             align-items: center;
-            gap: var(--space-2);
+            gap: calc(var(--space-2) * var(--pad, 1));
             padding: var(--space-3) var(--space-4);
             overflow: hidden;
             white-space: nowrap;
@@ -271,7 +271,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: var(--space-2);
+            gap: calc(var(--space-2) * var(--pad, 1));
             padding: var(--space-3) var(--space-6);
             overflow: hidden;
             white-space: nowrap;
@@ -331,7 +331,7 @@
         .sp-user {
             display: flex;
             align-items: center;
-            gap: var(--space-3);
+            gap: calc(var(--space-3) * var(--pad, 1));
             padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
             overflow: hidden;
             background: var(--surface-white);
@@ -445,7 +445,7 @@
             top: -6px;
             right: -6px;
             min-width: 20px;
-            padding: 2px 6px;
+            padding: 2px calc(6px * var(--pad, 1));
             background: var(--gradient-danger);
             border-radius: var(--radius-md);
             line-height: 1.4;
@@ -497,20 +497,20 @@
             flex-shrink: 0;
             align-items: center;
             justify-content: space-between;
-            padding: var(--space-5);
+            padding: calc(var(--space-5) * var(--pad, 1));
             background: var(--gradient-primary-subtle);
             border-bottom: 1px solid var(--border-default);
             font-weight: 700;
             color: var(--text-primary);
             flex-wrap: wrap;
-            gap: var(--space-2);
+            gap: calc(var(--space-2) * var(--pad, 1));
         }
 
-        .sp-notif__header-left { display: flex; align-items: center; gap: var(--space-2); }
+        .sp-notif__header-left { display: flex; align-items: center; gap: calc(var(--space-2) * var(--pad, 1)); }
 
         .sp-notif__header-count {
             min-width: 22px;
-            padding: 2px 8px;
+            padding: 2px calc(8px * var(--pad, 1));
             background: var(--gradient-primary);
             border-radius: var(--radius-full);
             text-align: center;
@@ -541,7 +541,7 @@
         .sp-notif__list.is-at-bottom::after { opacity: 0; }
 
         .sp-notif__footer-btn {
-            padding: var(--space-2) var(--space-3);
+            padding: calc(var(--space-2) * var(--pad, 1)) calc(var(--space-3) * var(--pad, 1));
             white-space: nowrap;
             background: none;
             border: none;
@@ -557,7 +557,7 @@
 
         .sp-notif__item {
             position: relative;
-            padding: var(--space-4) var(--space-5);
+            padding: calc(var(--space-4) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1));
             border-bottom: 1px solid var(--border-subtle);
             cursor: pointer;
             transition: all var(--transition-base);
@@ -598,19 +598,19 @@
             50% { opacity: 0.6; transform: scale(0.85); }
         }
 
-        .sp-notif__title { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); font-weight: 600; font-size: 0.875rem; color: var(--text-primary); }
+        .sp-notif__title { display: flex; align-items: center; gap: calc(var(--space-2) * var(--pad, 1)); margin-bottom: calc(var(--space-1) * var(--pad, 1)); font-weight: 600; font-size: 0.875rem; color: var(--text-primary); }
         .sp-notif__message { font-size: 0.8125rem; line-height: 1.5; color: var(--text-secondary); }
-        .sp-notif__time { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); font-size: 0.75rem; color: var(--text-muted); }
+        .sp-notif__time { display: flex; align-items: center; gap: calc(var(--space-1) * var(--pad, 1)); margin-top: calc(var(--space-2) * var(--pad, 1)); font-size: 0.75rem; color: var(--text-muted); }
 
-        .sp-notif__empty { padding: var(--space-10) var(--space-6); text-align: center; color: var(--text-muted); }
-        .sp-notif__empty i { display: block; margin-bottom: var(--space-4); font-size: 2.5rem; opacity: 0.3; }
+        .sp-notif__empty { padding: calc(var(--space-10) * var(--pad, 1)) calc(var(--space-6) * var(--pad, 1)); text-align: center; color: var(--text-muted); }
+        .sp-notif__empty i { display: block; margin-bottom: calc(var(--space-4) * var(--pad, 1)); font-size: 2.5rem; opacity: 0.3; }
         .sp-notif__empty-text { font-weight: 600; font-size: 0.9375rem; color: var(--text-secondary); }
-        .sp-notif__empty-sub { font-size: 0.8125rem; margin-top: var(--space-1); }
+        .sp-notif__empty-sub { font-size: 0.8125rem; margin-top: calc(var(--space-1) * var(--pad, 1)); }
 
         .sp-notif__footer {
             display: flex;
             justify-content: center;
-            padding: var(--space-4) var(--space-5);
+            padding: calc(var(--space-4) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1));
             border-top: 1px solid var(--border-default);
             background: var(--surface-subtle);
         }
@@ -618,8 +618,8 @@
         .sp-notif__view-all {
             display: inline-flex;
             align-items: center;
-            gap: var(--space-2);
-            padding: var(--space-2) var(--space-4);
+            gap: calc(var(--space-2) * var(--pad, 1));
+            padding: calc(var(--space-2) * var(--pad, 1)) calc(var(--space-4) * var(--pad, 1));
             border-radius: var(--radius-md);
             font-weight: 600;
             font-size: 0.875rem;
@@ -737,10 +737,10 @@
             z-index: 1;
             font-size: 0.875rem;
             opacity: 0.9;
-            margin-bottom: var(--space-3);
+            margin-bottom: calc(var(--space-3) * var(--pad, 1));
             display: flex;
             align-items: center;
-            gap: var(--space-2);
+            gap: calc(var(--space-2) * var(--pad, 1));
             font-weight: 500;
             letter-spacing: 0.3px;
         }
@@ -770,7 +770,7 @@
             padding: var(--space-5) var(--space-8);
             background: var(--surface-subtle);
             justify-content: flex-end;
-            gap: var(--space-3);
+            gap: calc(var(--space-3) * var(--pad, 1));
         }
 
         .sp-notif--mobile { display: none; }
@@ -785,8 +785,8 @@
         @media (max-width: 768px) {
             .sp-nav__inner {
                 flex-wrap: wrap;
-                padding: var(--space-4) var(--space-5);
-                gap: var(--space-3);
+                padding: calc(var(--space-4) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1));
+                gap: calc(var(--space-3) * var(--pad, 1));
             }
 
             .sp-brand {
@@ -819,7 +819,7 @@
                 display: block;
                 max-height: 0;
                 overflow-y: hidden;
-                padding: 0 var(--space-5);
+                padding: 0 calc(var(--space-5) * var(--pad, 1));
                 background: var(--surface-glass);
                 backdrop-filter: blur(24px);
                 -webkit-backdrop-filter: blur(24px);
@@ -835,22 +835,22 @@
             .sp-nav.is-open .sp-nav__links {
                 max-height: calc(100dvh - 100px);
                 overscroll-behavior: contain;
-                padding-top: var(--space-6);
-                padding-bottom: var(--space-8);
+                padding-top: calc(var(--space-6) * var(--pad, 1));
+                padding-bottom: calc(var(--space-8) * var(--pad, 1));
                 overflow-y: auto;
                 border-top: 1px solid var(--border-subtle);
-                margin-top: var(--space-3);
+                margin-top: calc(var(--space-3) * var(--pad, 1));
             }
 
             .sp-nav__menu {
                 flex-direction: column;
                 width: 100%;
-                gap: var(--space-2);
-                margin-bottom: var(--space-6);
+                gap: calc(var(--space-2) * var(--pad, 1));
+                margin-bottom: calc(var(--space-6) * var(--pad, 1));
             }
 
             .sp-link {
-                padding: var(--space-4) var(--space-5);
+                padding: calc(var(--space-4) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1));
                 width: 100%;
                 font-size: 1rem;
                 border-radius: var(--radius-lg);
@@ -860,15 +860,15 @@
             .sp-actions {
                 flex-direction: column;
                 width: 100%;
-                gap: var(--space-3);
-                padding-top: var(--space-4);
+                gap: calc(var(--space-3) * var(--pad, 1));
+                padding-top: calc(var(--space-4) * var(--pad, 1));
                 border-top: 1px solid var(--border-default);
             }
 
             .sp-user {
                 width: 100%;
                 justify-content: center;
-                padding: var(--space-4);
+                padding: calc(var(--space-4) * var(--pad, 1));
             }
 
             .sp-user__name, .sp-user__email {
@@ -877,7 +877,7 @@
 
             .sp-btn {
                 width: 100%;
-                padding: var(--space-4);
+                padding: calc(var(--space-4) * var(--pad, 1));
             }
 
             /* Notification icon is now outside the mobile menu, so we keep its natural 44x44 size */
@@ -900,9 +900,9 @@
             }
 
             #notifDetailModal .modal-title { font-size: 1.35rem; }
-            #notifDetailModal .modal-body { padding: var(--space-6) var(--space-5); }
-            #notifDetailModal .modal-header { padding: var(--space-6) var(--space-5) var(--space-4); }
-            #notifDetailModal .modal-footer { padding: var(--space-4) var(--space-5); }
+            #notifDetailModal .modal-body { padding: calc(var(--space-6) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1)); }
+            #notifDetailModal .modal-header { padding: calc(var(--space-6) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1)) calc(var(--space-4) * var(--pad, 1)); }
+            #notifDetailModal .modal-footer { padding: calc(var(--space-4) * var(--pad, 1)) calc(var(--space-5) * var(--pad, 1)); }
         }
 
         /* RTL Fixes */

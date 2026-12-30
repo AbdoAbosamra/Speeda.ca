@@ -623,10 +623,10 @@
         .dash-panel-title{font-size:1rem;font-weight:800;color:#1e293b;margin:0 0 1.1rem;display:flex;align-items:center;gap:.5rem;}
         .dash-panel-title i{color:#10b981;}
         .dash-link{color:#2563eb;font-weight:700;font-size:.85rem;text-decoration:none;}
-        .dash-two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.25rem;}
+        .dash-two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.25rem;}
         .dash-three-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.25rem;}
         .dash-traffic-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;}
-        @media (max-width:900px){.dash-traffic-grid{grid-template-columns:1fr;}}
+        @media (max-width:900px){.dash-traffic-grid{grid-template-columns:minmax(0,1fr);}}
         /* Funnel */
         .dash-funnel{display:flex;flex-direction:column;gap:1rem;}
         .dash-funnel-stage{display:flex;flex-direction:column;gap:.35rem;}
@@ -639,7 +639,7 @@
         .dash-funnel-conv-val{font-size:1.8rem;font-weight:800;color:#047857;}
         .dash-funnel-conv-lbl{font-size:.85rem;color:#64748b;font-weight:600;}
         /* Visitor bars */
-        .dash-bars{display:flex;align-items:flex-end;gap:.4rem;height:180px;padding-top:.5rem;}
+        .dash-bars{display:flex;overflow-x:auto;align-items:flex-end;gap:.4rem;height:180px;padding-top:.5rem;}
         .dash-bar-col{flex:1;min-width:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.2rem;}
         .dash-bar{width:62%;min-height:2px;background:linear-gradient(180deg,#93c5fd,#2563eb);border-radius:6px 6px 0 0;transition:height .3s ease;}
         .dash-bar-val{font-size:.66rem;font-weight:700;color:#334155;}

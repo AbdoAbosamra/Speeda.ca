@@ -88,6 +88,11 @@
             padding: 1.5rem;
             box-shadow: 0 4px 20px rgba(0,0,0,0.06);
         }
+        /* Chart.js fills its parent, so the parent needs its own height or both grow forever. */
+        .chart-box {
+            position: relative;
+            height: 260px;
+        }
         .chart-title {
             font-size: 1.1rem;
             font-weight: 600;
@@ -222,13 +227,13 @@
             <div class="col-lg-7">
                 <div class="chart-card">
                     <div class="chart-title"><i class="fas fa-chart-area text-primary me-2"></i>{{ __('service_provider.views_trend') }}</div>
-                    <canvas id="viewsChart" height="260"></canvas>
+                    <div class="chart-box"><canvas id="viewsChart"></canvas></div>
                 </div>
             </div>
             <div class="col-lg-5">
                 <div class="chart-card">
                     <div class="chart-title"><i class="fas fa-chart-bar text-danger me-2"></i>{{ __('service_provider.clicks_distribution') }}</div>
-                    <canvas id="clicksChart" height="260"></canvas>
+                    <div class="chart-box"><canvas id="clicksChart"></canvas></div>
                 </div>
             </div>
         </div>

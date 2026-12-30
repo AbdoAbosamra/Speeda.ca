@@ -17,8 +17,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Review queues for customers' requests and providers' replies, and the
- * buttons that email people about them.
+ * Customers' community requests: the review queue, the request page and the
+ * buttons that email people about them. Provider replies are picked from the
+ * admin's ready-made templates and published at once, so they have no queue.
  */
 class AdminCommunityRequestController extends Controller
 {
@@ -40,7 +41,7 @@ class AdminCommunityRequestController extends Controller
             'search' => $search,
             'counts' => $this->counts(CommunityRequest::query()),
             'requests' => CommunityRequest::with(['category', 'location', 'reviewer:id,name'])
-                ->withCount(['replies', 'replies as pending_replies_count' => fn ($q) => $q->pending()])
+                ->withActivityCounts()
                 ->where('status', $status)
                 ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
                     ->where('body', 'like', "%{$search}%")
@@ -52,28 +53,18 @@ class AdminCommunityRequestController extends Controller
         ]);
     }
 
-    public function replies(Request $request): View
-    {
-        $status = $this->status($request, CommunityRequestReply::STATUSES);
-
-        return view('admin.requests.replies', [
-            'status' => $status,
-            'counts' => $this->counts(CommunityRequestReply::query()),
-            'replies' => CommunityRequestReply::with(['communityRequest.category', 'communityRequest.location', 'serviceProvider.user', 'reviewer:id,name'])
-                ->where('status', $status)
-                ->latest('id')
-                ->paginate(25)
-                ->withQueryString(),
-        ]);
-    }
-
     public function show(CommunityRequest $communityRequest): View
     {
         $communityRequest->load(['category', 'location', 'user', 'reviewer:id,name']);
+        $shares = $communityRequest->shares()->selectRaw('channel, COUNT(*) as c')->groupBy('channel')->pluck('c', 'channel');
 
         return view('admin.requests.show', [
             'item' => $communityRequest,
-            'replies' => $communityRequest->replies()->with(['serviceProvider.user', 'reviewer:id,name'])->latest('id')->get(),
+            'replies' => $communityRequest->replies()
+                ->with(['serviceProvider.user', 'replyTemplate:id,sort_order', 'reviewer:id,name'])
+                ->latest('id')
+                ->get(),
+            'shares' => $shares,
             'newReplies' => $this->review->newReplies($communityRequest)->count(),
             'optedOut' => $this->review->customerOptedOut($communityRequest),
             'audiences' => $communityRequest->isOpen()
@@ -90,11 +81,6 @@ class AdminCommunityRequestController extends Controller
     public function decide(Request $request, CommunityRequest $communityRequest): RedirectResponse
     {
         return $this->handleDecision($request, $communityRequest);
-    }
-
-    public function decideReply(Request $request, CommunityRequestReply $reply): RedirectResponse
-    {
-        return $this->handleDecision($request, $reply);
     }
 
     public function destroy(CommunityRequest $communityRequest): RedirectResponse
@@ -154,11 +140,6 @@ class AdminCommunityRequestController extends Controller
         return $this->runBulkAction($request, 'requests');
     }
 
-    public function bulkReplies(Request $request)
-    {
-        return $this->runBulkAction($request, 'replies');
-    }
-
     /** No bulk reject: each rejection needs its own reason. */
     protected function bulkActions(string $resource): array
     {
@@ -167,7 +148,7 @@ class AdminCommunityRequestController extends Controller
 
     protected function bulkQuery(string $resource): Builder
     {
-        return $resource === 'replies' ? CommunityRequestReply::query() : CommunityRequest::query();
+        return CommunityRequest::query();
     }
 
     /** @return true|string */
@@ -184,7 +165,7 @@ class AdminCommunityRequestController extends Controller
 
     /* ==================== Shared ==================== */
 
-    private function handleDecision(Request $request, CommunityRequest|CommunityRequestReply $model): RedirectResponse
+    private function handleDecision(Request $request, CommunityRequest $model): RedirectResponse
     {
         $data = $request->validate([
             'decision' => ['required', 'in:' . CommunityRequestReview::APPROVE . ',' . CommunityRequestReview::REJECT],
@@ -200,11 +181,9 @@ class AdminCommunityRequestController extends Controller
         return redirect()->back();
     }
 
-    private function applyDecision(CommunityRequest|CommunityRequestReply $model, string $decision, ?string $reason): bool
+    private function applyDecision(CommunityRequest $model, string $decision, ?string $reason): bool
     {
-        $done = $model instanceof CommunityRequest
-            ? $this->review->decideRequest($model, $decision, auth()->user(), $reason)
-            : $this->review->decideReply($model, $decision, auth()->user(), $reason, request()->integer('seen_at') ?: null);
+        $done = $this->review->decideRequest($model, $decision, auth()->user(), $reason);
 
         if ($done) {
             $this->logAction($decision === CommunityRequestReview::APPROVE ? 'approve' : 'reject', $model, array_filter(['reason' => $reason]), $this->label($model));

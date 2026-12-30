@@ -12,7 +12,7 @@
             subtitle="What customers are looking for. Nothing is public and nobody is emailed until you decide."
         >
             <x-slot:actions>
-                <a href="{{ route('admin.requests.replies') }}" class="admin-btn admin-btn-secondary"><i class="fas fa-reply"></i><span>Provider replies</span></a>
+                <a href="{{ route('admin.requests.templates.index') }}" class="admin-btn admin-btn-secondary"><i class="fas fa-reply"></i><span>Reply templates</span></a>
             </x-slot:actions>
         </x-admin.header>
 
@@ -57,7 +57,9 @@
                             <p class="oc-body" dir="auto">{{ $item->body }}</p>
                             <div class="oc-offer small">
                                 <a href="{{ route('admin.requests.show', $item) }}"><strong>Open: replies and emails</strong></a>
-                                <span class="text-muted">· {{ $item->replies_count }} {{ Str::plural('reply', $item->replies_count) }}{{ $item->pending_replies_count ? " ({$item->pending_replies_count} waiting)" : '' }}</span>
+                                <span class="text-muted">· {{ $item->replies_count }} {{ Str::plural('reply', $item->replies_count) }}</span>
+                                @php($shareCount = $item->whatsapp_shares_count + $item->copy_shares_count)
+                                <span class="text-muted">· {{ $shareCount }} {{ Str::plural('share', $shareCount) }}</span>
                                 @if($item->reviewer)<span class="text-muted">· by {{ $item->reviewer->name }} {{ $item->reviewed_at?->diffForHumans() }}</span>@endif
                             </div>
                         </div>

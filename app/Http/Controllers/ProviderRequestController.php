@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommunityRequest;
-use App\Models\CommunityRequestReply;
+use App\Models\CommunityRequestReplyTemplate;
 use App\Models\ServiceProvider;
 use App\Services\CommunityRequestService;
-use App\Support\ContactText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** Community requests as a provider sees them: the ones that fit, and replying. */
@@ -37,16 +38,18 @@ class ProviderRequestController extends Controller
         $provider = $this->provider($request);
         abort_unless($communityRequest->isPublic(), 404);
 
-        $request->merge(['body' => trim((string) $request->input('body'))]);
         $data = $request->validate([
-            'body' => ['required', 'string', 'min:10', 'max:' . CommunityRequestReply::MAX_LENGTH, function ($attribute, $value, $fail) {
-                if (ContactText::containsContact($value)) {
-                    $fail(__('requests.reply_contact_refused'));
-                }
-            }],
-        ], [], ['body' => __('requests.reply_edit_title')]);
+            'template_id' => ['required', 'integer', Rule::exists('community_request_reply_templates', 'id')->where('is_active', true)],
+        ], [
+            'template_id.*' => __('requests.reply_template_invalid'),
+        ], ['template_id' => __('requests.reply_choose')]);
 
-        $this->requests->reply($communityRequest, $provider, $data['body']);
+        $template = CommunityRequestReplyTemplate::active()->find($data['template_id']);
+        if (! $template) {
+            throw ValidationException::withMessages(['template_id' => __('requests.reply_template_invalid')]);
+        }
+
+        $this->requests->reply($communityRequest, $provider, $template);
 
         return redirect()->back()
             ->with('success', __('requests.reply_sent'))

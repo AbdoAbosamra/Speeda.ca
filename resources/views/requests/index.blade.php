@@ -2,7 +2,7 @@
 @include('partials.requests.styles')
 
 @section('content')
-<div class="container so-scope pb-5 d-grid gap-4">
+<div class="container so-scope cr-page pb-5 d-grid gap-4">
     <header class="so-hero">
         <h1>{{ __('requests.page_title') }}</h1>
         <p>{{ __('requests.page_subtitle') }}</p>

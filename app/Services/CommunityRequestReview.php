@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Jobs\SendCommunityRequestEmail;
 use App\Mail\CommunityRequestMail;
-use App\Models\AdminNotification;
 use App\Models\CommunityRequest;
 use App\Models\CommunityRequestNotification;
 use App\Models\CommunityRequestReply;
@@ -69,44 +68,6 @@ class CommunityRequestReview
                 'closes_at' => $approved ? now()->addDays(CommunityRequest::OPEN_DAYS) : null,
             ]);
         });
-    }
-
-    /** @param  int|null  $seenAt  when the admin's page was opened: text edited since was never read */
-    public function decideReply(CommunityRequestReply $reply, string $decision, User $admin, ?string $reason = null, ?int $seenAt = null): bool
-    {
-        $decided = DB::transaction(function () use ($reply, $decision, $admin, $reason, $seenAt) {
-            $locked = CommunityRequestReply::whereKey($reply->id)->lockForUpdate()->first();
-            if (! $this->canDecide($locked, $decision) || ($seenAt && $locked->updated_at->timestamp > $seenAt)) {
-                return false;
-            }
-
-            $approved = $decision === self::APPROVE;
-            $locked->update([
-                'status' => $decision,
-                'rejection_reason' => $approved ? null : trim((string) $reason),
-                'reviewed_by' => $admin->id,
-                'reviewed_at' => now(),
-            ]);
-
-            if ($approved) {
-                CommunityRequest::whereKey($locked->community_request_id)->whereNull('first_reply_at')->update(['first_reply_at' => now()]);
-            }
-
-            return true;
-        });
-
-        if ($decided) {
-            $reply->refresh()->load(['communityRequest', 'serviceProvider']);
-            AdminNotification::tell($reply->serviceProvider, $admin, fn (string $locale) => [
-                __("requests.notify_reply_{$decision}_title", [], $locale),
-                __("requests.notify_reply_{$decision}_message", [
-                    'request' => $reply->communityRequest->excerpt(60),
-                    'reason' => (string) $reply->rejection_reason,
-                ], $locale),
-            ]);
-        }
-
-        return $decided;
     }
 
     private function canDecide(CommunityRequest|CommunityRequestReply|null $item, string $decision): bool

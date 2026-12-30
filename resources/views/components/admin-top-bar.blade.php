@@ -81,10 +81,9 @@
                 // Comments wait here until approved, so the queue size is worth seeing from anywhere.
                 'badge' => \Illuminate\Support\Facades\Cache::remember('admin_pending_offer_comments', 60, fn () => \Illuminate\Support\Facades\Schema::hasTable('offer_comments') ? \App\Models\OfferComment::pending()->count() : 0)],
             ['label' => 'Community Requests', 'icon' => 'fa-hand', 'route' => 'admin.requests.index', 'active' => 'admin.requests.index|admin.requests.show',
-                // Requests and replies both wait for a review before anyone sees them.
+                // Requests wait for a review before anyone sees them.
                 'badge' => \Illuminate\Support\Facades\Cache::remember('admin_pending_requests', 60, fn () => \Illuminate\Support\Facades\Schema::hasTable('community_requests') ? \App\Models\CommunityRequest::pending()->count() : 0)],
-            ['label' => 'Request Replies', 'icon' => 'fa-reply', 'route' => 'admin.requests.replies', 'active' => 'admin.requests.replies',
-                'badge' => \Illuminate\Support\Facades\Cache::remember('admin_pending_request_replies', 60, fn () => \Illuminate\Support\Facades\Schema::hasTable('community_request_replies') ? \App\Models\CommunityRequestReply::pending()->count() : 0)],
+            ['label' => 'Reply Templates', 'icon' => 'fa-reply', 'route' => 'admin.requests.templates.index', 'active' => 'admin.requests.templates*'],
             ['label' => 'Blogs', 'icon' => 'fa-newspaper', 'route' => 'admin.blog.posts.index', 'active' => 'admin.blog.posts*'],
             ['label' => 'Legal Pages', 'icon' => 'fa-scale-balanced', 'route' => 'admin.legal-pages.index', 'active' => 'admin.legal-pages*'],
             ['label' => 'Categories', 'icon' => 'fa-folder-tree', 'route' => 'admin.categories', 'active' => 'admin.categories*'],

@@ -74,7 +74,6 @@ class CommunityRequest extends Model
     public static function forgetAdminCounts(): void
     {
         Cache::forget('admin_pending_requests');
-        Cache::forget('admin_pending_request_replies');
         Cache::forget('admin_dash_action_center');
     }
 
@@ -117,6 +116,11 @@ class CommunityRequest extends Model
         return $this->hasMany(CommunityRequestReply::class);
     }
 
+    public function shares(): HasMany
+    {
+        return $this->hasMany(CommunityRequestShare::class);
+    }
+
     /** What a visitor sees: approved, from a provider who is still listed. */
     public function publicReplies(): HasMany
     {
@@ -126,6 +130,16 @@ class CommunityRequest extends Model
     }
 
     /* ---------- Scopes ---------- */
+
+    /** Adds replies_count, whatsapp_shares_count and copy_shares_count. */
+    public function scopeWithActivityCounts(Builder $query): Builder
+    {
+        return $query->withCount([
+            'replies',
+            'shares as whatsapp_shares_count' => fn ($q) => $q->where('channel', CommunityRequestShare::WHATSAPP),
+            'shares as copy_shares_count' => fn ($q) => $q->where('channel', CommunityRequestShare::COPY),
+        ]);
+    }
 
     public function scopePending(Builder $query): Builder
     {
@@ -160,6 +174,14 @@ class CommunityRequest extends Model
             ->whereRaw("{$length}(community_requests.body) >= ?", [self::INDEX_MIN_LENGTH])
             ->whereHas('publicReplies', fn ($q) => $q
                 ->whereRaw("{$length}(community_request_replies.body) >= ?", [self::INDEX_MIN_LENGTH]));
+    }
+
+    /* ---------- Sharing ---------- */
+
+    /** Opens WhatsApp with the message written; the visitor picks who gets it. */
+    public function whatsappShareUrl(): string
+    {
+        return 'https://wa.me/?text=' . rawurlencode("*{$this->heading()}*\n{$this->excerpt(140)}\n\n" . route('requests.show', $this));
     }
 
     /* ---------- State ---------- */

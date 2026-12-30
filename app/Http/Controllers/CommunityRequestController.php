@@ -5,20 +5,26 @@ namespace App\Http\Controllers;
 use App\Domain\SEO\Services\SeoMetaService;
 use App\Models\Category;
 use App\Models\CommunityRequest;
+use App\Models\CommunityRequestReplyTemplate;
+use App\Models\CommunityRequestShare;
 use App\Models\Location;
 use App\Models\User;
 use App\Services\CategoryCacheService;
 use App\Services\CommunityRequestService;
 use App\Services\EmailCodeService;
 use App\Services\LocationCacheService;
+use App\Services\OfferTrackingService;
 use App\Support\MergedCategoryFilters;
 use App\Support\SignupLocations;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -114,6 +120,7 @@ class CommunityRequestController extends Controller
         );
 
         $provider = $request->user()?->serviceProvider;
+        $canReply = (bool) ($provider?->is_active && $item->isOpen() && $item->user_id !== $provider->user_id);
 
         return view('requests.show', [
             'item' => $item,
@@ -123,9 +130,29 @@ class CommunityRequestController extends Controller
             'suggested' => $this->requests->suggestedProviders($item, $replies->pluck('service_provider_id')->all()),
             'listingUrl' => $this->requests->listingUrl($item),
             'ownerUrl' => $item->user_id && $item->user_id === $request->user()?->id ? $this->requests->ownerUrl($item) : null,
-            'canReply' => $provider?->is_active && $item->isOpen() && $item->user_id !== $provider->user_id,
+            'canReply' => $canReply,
             'ownReply' => $provider ? $item->replies()->withTrashed()->where('service_provider_id', $provider->id)->first() : null,
+            'templates' => $canReply ? CommunityRequestReplyTemplate::active()->ordered()->get() : collect(),
         ]);
+    }
+
+    /**
+     * The browser reports a press of a share button. Admins and bots are not
+     * counted; the same visitor pressing again within 10 minutes is one share.
+     */
+    public function share(Request $request, CommunityRequest $communityRequest, OfferTrackingService $visitor): JsonResponse
+    {
+        $channel = $request->validate(['channel' => ['required', Rule::in(CommunityRequestShare::CHANNELS)]])['channel'];
+        abort_unless($communityRequest->isPublic(), 404);
+
+        $hash = $visitor->sessionHash();
+        $recorded = $visitor->shouldTrack()
+            && Cache::add("request_share:{$channel}:{$communityRequest->id}:{$hash}", 1, now()->addMinutes(10));
+        if ($recorded) {
+            $communityRequest->shares()->create(['channel' => $channel, 'session_hash' => $hash]);
+        }
+
+        return response()->json(['recorded' => $recorded]);
     }
 
     /** The customer's own page: signed link from an email, no login. */

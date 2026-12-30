@@ -38,7 +38,7 @@ class CommunityRequestPlacementTest extends TestCase
             ->assertSee(route('requests.show', $elsewhere))
             ->assertDontSee(route('requests.show', $other))
             ->assertSee(route('requests.create', ['category_id' => $category->id]));
-        $this->get(route('service-providers.index', ['category' => $category->slug, 'location' => $city->id]))->assertOk()
+        $this->followingRedirects()->get(route('service-providers.index', ['category' => $category->slug, 'location' => $city->id]))->assertOk()
             ->assertSee(route('requests.show', $mine))
             ->assertDontSee(route('requests.show', $elsewhere));
         $this->get(route('service-providers.index'))->assertOk()->assertDontSee(route('requests.show', $mine));

@@ -207,4 +207,37 @@ class CommunityRequestPagesTest extends TestCase
         $this->assertNull($old->author_name);
         $this->assertNotEmpty($old->body);
     }
+
+    public function test_a_request_is_shared_on_whatsapp_only(): void
+    {
+        $item = $this->item(['body' => 'My sink leaks, call 613-555-0777 tonight please.']);
+
+        $html = $this->get(route('requests.show', $item))->assertOk()->assertDontSee('facebook.com/sharer', false)->getContent();
+
+        preg_match('#href="https://wa\.me/\?text=([^"]+)"#', $html, $m);
+        $message = rawurldecode($m[1] ?? '');
+        $this->assertStringContainsString('My sink leaks', $message);
+        $this->assertStringContainsString(route('requests.show', $item), $message);
+        $this->assertStringNotContainsString('555-0777', $message);
+    }
+
+    public function test_shares_are_counted_once_per_visitor_and_never_for_admins(): void
+    {
+        // A browser keeps its session cookie between requests; the test client does not.
+        $this->withCookie(config('session.cookie'), str_repeat('s', 40))->withCredentials();
+        $item = $this->item();
+        $share = fn (string $channel, ?CommunityRequest $of = null) => $this->postJson(route('requests.share', $of ?? $item), ['channel' => $channel]);
+
+        $share('whatsapp')->assertOk()->assertJson(['recorded' => true]);
+        $share('whatsapp')->assertOk()->assertJson(['recorded' => false]);
+        $share('copy')->assertOk()->assertJson(['recorded' => true]);
+        $share('facebook')->assertUnprocessable();
+        $share('whatsapp', $this->item(state: 'pending'))->assertNotFound();
+        $this->assertSame(['whatsapp', 'copy'], $item->shares()->orderBy('id')->pluck('channel')->all());
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $other = $this->item();
+        $share('whatsapp', $other)->assertOk()->assertJson(['recorded' => false]);
+        $this->assertSame(0, $other->shares()->count());
+    }
 }

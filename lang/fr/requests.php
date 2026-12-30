@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'nav' => 'Demandes',
-    'page_title' => 'Demandes de la communauté',
+    'nav' => 'Demandes de service',
+    'page_title' => 'Demandes de service',
     'page_subtitle' => 'Des gens près de chez vous cherchent un service. Publiez votre besoin et laissez les prestataires venir à vous.',
     'meta_title' => 'Demandes de services au Canada',
     'meta_description' => 'Publiez gratuitement votre demande et recevez les réponses de prestataires locaux sur SPEEDA.',
@@ -72,7 +72,6 @@ return [
     'replies_count' => '{0} Aucune réponse|{1} :count prestataire a répondu|[2,*] :count prestataires ont répondu',
 
     // One request
-    'posted_by' => 'Publiée par :name',
     'status_open' => 'Ouverte',
     'status_closed' => 'Fermée',
     'closed_text' => 'Cette demande est fermée et n’accepte plus de réponses.',
@@ -88,8 +87,11 @@ return [
     'suggested_title' => 'Des prestataires qui peuvent aider',
     'browse_similar' => 'Tous les prestataires : :heading',
     'share_title' => 'Partager cette demande',
-    'share_whatsapp' => 'WhatsApp',
-    'share_facebook' => 'Facebook',
+    'share_action' => 'Partager',
+    'comment_action' => 'Commenter',
+    'share_whatsapp' => 'Partager sur WhatsApp',
+    'share_copy' => 'Copier le lien',
+    'share_copied' => 'Lien copié',
     'post_yours' => 'Besoin d’un service ?',
     'manage_yours' => 'Gérer votre demande',
 
@@ -110,12 +112,16 @@ return [
     'for_you_empty' => 'Aucune demande ouverte dans votre service et vos zones pour l’instant.',
     'reply_title' => 'Répondre à cette demande',
     'reply_edit_title' => 'Votre réponse',
+    'reply_choose' => 'Choisir une réponse',
+    'reply_current' => 'Votre réponse actuelle',
     'reply_placeholder' => 'Expliquez comment vous pouvez aider, vos disponibilités et votre prix si possible.',
-    'reply_hint' => 'Sans lien, téléphone ni courriel : le client vous contacte avec les boutons de votre carte.',
+    'reply_hint' => 'Choisissez une réponse toute prête ci-dessus. Le client vous contacte avec les boutons de votre carte.',
     'reply_submit' => 'Envoyer la réponse',
     'reply_update' => 'Enregistrer',
-    'reply_review_note' => 'Votre réponse apparaît après l’approbation de notre équipe.',
-    'reply_sent' => 'Votre réponse est reçue et apparaîtra après l’approbation de notre équipe.',
+    'reply_review_note' => 'Votre réponse est publiée immédiatement.',
+    'reply_sent' => 'Votre réponse est maintenant publiée sur la demande.',
+    'reply_templates_empty' => 'Aucune réponse toute prête n’est disponible pour le moment. Réessayez plus tard.',
+    'reply_template_invalid' => 'Veuillez choisir l’une des réponses disponibles.',
     'reply_contact_refused' => 'Veuillez retirer les liens, téléphones et courriels de votre réponse.',
     'reply_removed' => 'Votre réponse à cette demande a été retirée par notre équipe.',
     'reply_providers_only' => 'Seuls les prestataires peuvent répondre.',

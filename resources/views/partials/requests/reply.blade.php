@@ -32,11 +32,6 @@
                 <i class="fab fa-whatsapp" aria-hidden="true"></i> {{ __('requests.whatsapp') }}
             </button>
         @endif
-        @if(\App\Support\WhatsApp::digits($provider->phone))
-            <button type="button" class="so-btn so-btn-primary" data-reveal="{{ $provider->id }}" data-reveal-mode="call" data-reveal-source="request">
-                <i class="fas fa-phone" aria-hidden="true"></i> {{ __('requests.call') }}
-            </button>
-        @endif
         <a href="{{ $profile }}" class="so-btn so-btn-ghost">{{ __('requests.full_profile') }}</a>
     </div>
 </article>

@@ -105,7 +105,7 @@ class CommunityRequestServiceTest extends TestCase
         ] as $url) {
             $this->get($url)->assertOk()->assertSee('Renovation and Construction in Montreal');
         }
-        $this->get(route('requests.show', $request))->assertSee('category=renovation-and-construction', false);
+        $this->get(route('requests.show', $request))->assertSee('href="'.route('service-providers.index', ['category' => 'renovation-and-construction', 'city' => 'montreal']).'"', false);
     }
 
     public function test_others_is_listed_once_and_last(): void

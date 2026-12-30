@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\CommunityRequest;
 use App\Models\CommunityRequestReply;
+use App\Models\CommunityRequestReplyTemplate;
 use App\Models\ServiceProvider;
 use App\Models\User;
+use App\Support\ListingUrl;
 use App\Support\MergedCategoryFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -103,19 +105,26 @@ class CommunityRequestService
     }
 
     /**
-     * One reply per provider. Sending again edits it, and an edited reply is
-     * hidden until an admin reads it again.
+     * One reply per provider, picked from the admin's ready-made templates.
+     * Sending again replaces it with another template. Nothing waits for a
+     * review, so the reply is public at once.
      */
-    public function reply(CommunityRequest $request, ServiceProvider $provider, string $body): CommunityRequestReply
+    public function reply(CommunityRequest $request, ServiceProvider $provider, CommunityRequestReplyTemplate $template): CommunityRequestReply
     {
-        return DB::transaction(function () use ($request, $provider, $body) {
+        return DB::transaction(function () use ($request, $provider, $template) {
             // Locked: two taps at once must not create two replies.
             $locked = CommunityRequest::whereKey($request->id)->lockForUpdate()->first();
             if (! $locked?->isOpen()) {
-                throw ValidationException::withMessages(['body' => __('requests.closed_text')]);
+                throw ValidationException::withMessages(['template_id' => __('requests.closed_text')]);
             }
             if ($locked->user_id && $locked->user_id === $provider->user_id) {
-                throw ValidationException::withMessages(['body' => __('requests.reply_providers_only')]);
+                throw ValidationException::withMessages(['template_id' => __('requests.reply_providers_only')]);
+            }
+
+            // The customer reads the reply in the request's own language.
+            $body = $template->bodyFor($locked->locale);
+            if ($body === '') {
+                throw ValidationException::withMessages(['template_id' => __('requests.reply_template_invalid')]);
             }
 
             // Read after any approval still being saved, or it would publish this text.
@@ -124,19 +133,27 @@ class CommunityRequestService
                 'service_provider_id' => $provider->id,
             ]);
             if ($reply->trashed()) {
-                throw ValidationException::withMessages(['body' => __('requests.reply_removed')]);
+                throw ValidationException::withMessages(['template_id' => __('requests.reply_removed')]);
             }
-            if ($reply->body === $body && $reply->status !== CommunityRequestReply::STATUS_REJECTED) {
+            if ($reply->exists
+                && $reply->body === $body
+                && (int) $reply->community_request_reply_template_id === (int) $template->id
+                && $reply->status === CommunityRequestReply::STATUS_APPROVED) {
                 return $reply;
             }
 
             $reply->fill([
+                'community_request_reply_template_id' => $template->id,
                 'body' => $body,
-                'status' => CommunityRequestReply::STATUS_PENDING,
+                'status' => CommunityRequestReply::STATUS_APPROVED,
                 'rejection_reason' => null,
                 'reviewed_by' => null,
-                'reviewed_at' => null,
+                'reviewed_at' => now(),
             ])->save();
+
+            CommunityRequest::whereKey($locked->id)
+                ->whereNull('first_reply_at')
+                ->update(['first_reply_at' => now()]);
 
             return $reply;
         });
@@ -164,6 +181,6 @@ class CommunityRequestService
         $key = collect(array_keys($clusters->getPublicFilterClusters()))
             ->first(fn ($key) => in_array($request->location_id, $clusters->getClusterIdsByKey($key)));
 
-        return route('service-providers.index', ['category' => $request->service()->slug, 'location' => $key ?? $request->location_id]);
+        return ListingUrl::fromQuery(['category' => $request->service()->slug, 'location' => $key ?? $request->location_id]);
     }
 }

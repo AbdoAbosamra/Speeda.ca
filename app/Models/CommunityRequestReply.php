@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * A provider's answer to a community request: one per provider per request,
- * public only once an admin approves it.
+ * A provider's answer to a community request: one per provider per request.
+ * The text is one of the admin's ready-made templates, so it is public the
+ * moment it is sent.
  */
 class CommunityRequestReply extends Model
 {
@@ -24,7 +25,8 @@ class CommunityRequestReply extends Model
     public const MAX_LENGTH = 1000;
 
     protected $fillable = [
-        'community_request_id', 'service_provider_id', 'body', 'status', 'rejection_reason',
+        'community_request_id', 'service_provider_id', 'community_request_reply_template_id',
+        'body', 'status', 'rejection_reason',
         'reviewed_by', 'reviewed_at', 'customer_notified_at',
     ];
 
@@ -43,6 +45,12 @@ class CommunityRequestReply extends Model
     public function communityRequest(): BelongsTo
     {
         return $this->belongsTo(CommunityRequest::class)->withTrashed();
+    }
+
+    /** The template it was copied from; null once that template is deleted. */
+    public function replyTemplate(): BelongsTo
+    {
+        return $this->belongsTo(CommunityRequestReplyTemplate::class, 'community_request_reply_template_id');
     }
 
     public function serviceProvider(): BelongsTo

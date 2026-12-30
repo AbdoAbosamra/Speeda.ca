@@ -2,7 +2,7 @@
 @include('partials.requests.styles')
 
 @section('content')
-<div class="container so-scope pb-5 d-grid gap-4">
+<div class="container so-scope cr-page pb-5 d-grid gap-4">
     <header>
         <h1 class="h3 fw-bold mb-1">{{ __('requests.for_you_title') }}</h1>
         <p class="so-fine">{{ __('requests.for_you_subtitle') }} <a href="{{ route('requests.index') }}">{{ __('requests.view_all') }}</a></p>

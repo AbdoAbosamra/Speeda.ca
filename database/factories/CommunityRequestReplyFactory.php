@@ -17,7 +17,8 @@ class CommunityRequestReplyFactory extends Factory
             'community_request_id' => CommunityRequest::factory()->approved(),
             'service_provider_id' => ServiceProvider::factory(),
             'body' => 'I can come tomorrow morning and fix it.',
-            'status' => CommunityRequestReply::STATUS_PENDING,
+            'status' => CommunityRequestReply::STATUS_APPROVED,
+            'reviewed_at' => now(),
         ];
     }
 

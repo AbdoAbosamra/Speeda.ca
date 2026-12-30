@@ -111,6 +111,7 @@ Route::controller(\App\Http\Controllers\CommunityRequestController::class)->pref
 
     Route::get('/', 'index')->name('index');
     Route::get('/{key}', 'show')->where('key', '[0-9]+(?:-[a-z0-9-]*)?')->name('show');
+    Route::post('/{communityRequest}/share', 'share')->middleware('throttle:60,1')->name('share');
 
     // The customer's own page, reached from emails without a login. Switching
     // the language adds ?lang=, which must not break the signature.
@@ -480,18 +481,27 @@ Route::middleware(['auth', 'admin', 'admin.locale', 'throttle:120,1'])->prefix('
     Route::patch('/offers/{offer}/feature', [App\Http\Controllers\Admin\AdminOfferController::class, 'feature'])->name('offers.feature');
     Route::delete('/offers/{offer}', [App\Http\Controllers\Admin\AdminOfferController::class, 'destroy'])->name('offers.destroy');
 
-    // Community requests (customers' requests, providers' replies, emails)
-    Route::controller(App\Http\Controllers\Admin\AdminCommunityRequestController::class)->prefix('requests')->name('requests.')->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('/bulk', 'bulk')->name('bulk');
-        Route::get('/replies', 'replies')->name('replies');
-        Route::post('/replies/bulk', 'bulkReplies')->name('replies.bulk');
-        Route::patch('/replies/{reply}', 'decideReply')->name('replies.decide');
-        Route::delete('/replies/{reply}', 'destroyReply')->name('replies.destroy');
-        Route::get('/{communityRequest}', 'show')->name('show');
-        Route::patch('/{communityRequest}', 'decide')->name('decide');
-        Route::delete('/{communityRequest}', 'destroy')->name('destroy');
-        Route::post('/{communityRequest}/email', 'email')->name('email');
+    // Community requests (customers' requests, ready-made provider replies, emails)
+    Route::prefix('requests')->name('requests.')->group(function () {
+        // Ready-made replies providers choose from (admin-authored, no review).
+        // Registered first: GET /templates must not match /{communityRequest}.
+        Route::controller(App\Http\Controllers\Admin\AdminCommunityRequestTemplateController::class)->group(function () {
+            Route::get('/templates', 'index')->name('templates.index');
+            Route::post('/templates', 'store')->name('templates.store');
+            Route::patch('/templates/{template}', 'update')->name('templates.update');
+            Route::patch('/templates/{template}/toggle', 'toggle')->name('templates.toggle');
+            Route::delete('/templates/{template}', 'destroy')->name('templates.destroy');
+        });
+
+        Route::controller(App\Http\Controllers\Admin\AdminCommunityRequestController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/bulk', 'bulk')->name('bulk');
+            Route::delete('/replies/{reply}', 'destroyReply')->name('replies.destroy');
+            Route::get('/{communityRequest}', 'show')->name('show');
+            Route::patch('/{communityRequest}', 'decide')->name('decide');
+            Route::delete('/{communityRequest}', 'destroy')->name('destroy');
+            Route::post('/{communityRequest}/email', 'email')->name('email');
+        });
     });
 
     // Notifications Management

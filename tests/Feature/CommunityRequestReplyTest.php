@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\CommunityRequest;
 use App\Models\CommunityRequestReply;
+use App\Models\CommunityRequestReplyTemplate;
 use App\Models\Location;
 use App\Models\ServiceArea;
 use App\Models\ServiceProvider;
@@ -18,6 +19,8 @@ class CommunityRequestReplyTest extends TestCase
 
     private ServiceProvider $provider;
     private CommunityRequest $item;
+    private CommunityRequestReplyTemplate $tomorrow;
+    private CommunityRequestReplyTemplate $friday;
 
     protected function setUp(): void
     {
@@ -32,69 +35,104 @@ class CommunityRequestReplyTest extends TestCase
             'category_id' => $this->provider->category_id,
             'location_id' => $this->provider->location_id,
         ]);
+        $this->tomorrow = CommunityRequestReplyTemplate::factory()->create([
+            'body_ar' => 'يمكنني الحضور صباح الغد.',
+            'body_en' => 'I can come tomorrow morning.',
+            'body_fr' => 'Je peux venir demain matin.',
+            'sort_order' => 1,
+        ]);
+        $this->friday = CommunityRequestReplyTemplate::factory()->create([
+            'body_ar' => 'في الواقع يمكنني الحضور يوم الجمعة.',
+            'body_en' => 'Actually I can come on Friday.',
+            'body_fr' => 'En fait, je peux venir vendredi.',
+            'sort_order' => 2,
+        ]);
     }
 
-    private function send(string $body, ?CommunityRequest $item = null)
+    private function send(CommunityRequestReplyTemplate|int $template, ?CommunityRequest $item = null)
     {
-        return $this->actingAs($this->provider->user()->first())->post(route('requests.reply', $item ?? $this->item), ['body' => $body]);
+        $id = $template instanceof CommunityRequestReplyTemplate ? $template->id : $template;
+
+        return $this->actingAs($this->provider->user()->first())
+            ->post(route('requests.reply', $item ?? $this->item), ['template_id' => $id]);
     }
 
-    public function test_a_reply_waits_for_review(): void
+    public function test_a_reply_is_published_at_once_without_review(): void
     {
-        $this->send('I can come tomorrow morning.')->assertSessionHasNoErrors()->assertRedirect();
+        $this->send($this->tomorrow)->assertSessionHasNoErrors()->assertRedirect();
 
-        $this->assertSame('pending', CommunityRequestReply::sole()->status);
-        $this->get(route('requests.show', $this->item))->assertOk()->assertSee('Waiting for review');
-        auth()->logout();
-        $this->get(route('requests.show', $this->item))->assertDontSee('I can come tomorrow morning.');
-    }
-
-    public function test_one_reply_each_and_editing_it_hides_it_again(): void
-    {
-        $this->send('I can come tomorrow morning.');
         $reply = CommunityRequestReply::sole();
-        $reply->update(['status' => 'approved', 'reviewed_at' => now()]);
+        $this->assertSame('approved', $reply->status);
+        $this->assertSame($this->tomorrow->id, $reply->community_request_reply_template_id);
+        $this->assertSame('I can come tomorrow morning.', $reply->body);
+        $this->assertNotNull($reply->reviewed_at);
+        $this->assertNotNull($this->item->fresh()->first_reply_at);
 
-        $this->send('I can come tomorrow morning.');
-        $this->assertSame('approved', $reply->fresh()->status, 'saving the same text changes nothing');
-
-        $this->send('Actually I can come on Friday.');
-        $this->assertSame(1, CommunityRequestReply::count());
-        $this->assertSame(['pending', null], [$reply->fresh()->status, $reply->fresh()->reviewed_at]);
+        auth()->logout();
+        $this->get(route('requests.show', $this->item))->assertOk()->assertSee('I can come tomorrow morning.');
     }
 
-    public function test_contact_details_are_refused(): void
+    public function test_the_reply_is_sent_in_the_customers_language(): void
     {
-        foreach (['Call me 613-555-0123 please', 'اتصل بي ٦١٣٥٥٥٠١٢٣ الآن', 'Write to me@mail.com today', 'See www.my-site.ca for prices'] as $body) {
-            $this->send($body)->assertSessionHasErrors('body');
-        }
+        $this->item->update(['locale' => 'ar']);
+
+        $this->send($this->tomorrow)->assertSessionHasNoErrors();
+
+        $this->assertSame('يمكنني الحضور صباح الغد.', CommunityRequestReply::sole()->body);
+    }
+
+    public function test_one_reply_each_and_choosing_another_template_updates_it(): void
+    {
+        $this->send($this->tomorrow);
+        $reply = CommunityRequestReply::sole();
+
+        $this->send($this->tomorrow);
+        $this->assertSame(1, CommunityRequestReply::count(), 'saving the same template changes nothing');
+        $this->assertSame('approved', $reply->fresh()->status);
+
+        $this->send($this->friday);
+        $this->assertSame(1, CommunityRequestReply::count());
+        $this->assertSame('Actually I can come on Friday.', $reply->fresh()->body);
+        $this->assertSame($this->friday->id, $reply->fresh()->community_request_reply_template_id);
+        $this->assertSame('approved', $reply->fresh()->status, 'an updated reply stays public');
+    }
+
+    public function test_only_active_templates_can_be_chosen(): void
+    {
+        $hidden = CommunityRequestReplyTemplate::factory()->inactive()->create();
+
+        $this->send($hidden)->assertSessionHasErrors('template_id');
+        $this->send(999999)->assertSessionHasErrors('template_id');
+
+        auth()->logout();
+        $this->post(route('requests.reply', $this->item), [])->assertRedirect(route('login'));
         $this->assertSame(0, CommunityRequestReply::count());
     }
 
     public function test_only_listed_providers_reply_and_only_to_open_requests(): void
     {
-        $this->post(route('requests.reply', $this->item), ['body' => 'I can come tomorrow.'])->assertRedirect(route('login'));
+        $this->post(route('requests.reply', $this->item), ['template_id' => $this->tomorrow->id])->assertRedirect(route('login'));
         $this->actingAs(User::factory()->client()->create())
-            ->post(route('requests.reply', $this->item), ['body' => 'I can come tomorrow.'])->assertForbidden();
+            ->post(route('requests.reply', $this->item), ['template_id' => $this->tomorrow->id])->assertForbidden();
 
         $closed = CommunityRequest::factory()->closed()->create();
         $pending = CommunityRequest::factory()->create();
-        $this->send('I can come tomorrow.', $closed)->assertSessionHasErrors('body');
-        $this->send('I can come tomorrow.', $pending)->assertNotFound();
+        $this->send($this->tomorrow, $closed)->assertSessionHasErrors('template_id');
+        $this->send($this->tomorrow, $pending)->assertNotFound();
 
         $this->provider->update(['is_active' => false]);
-        $this->send('I can come tomorrow.')->assertForbidden();
+        $this->send($this->tomorrow)->assertForbidden();
         $this->assertSame(0, CommunityRequestReply::count());
     }
 
     public function test_a_provider_cannot_answer_their_own_request_or_a_removed_reply(): void
     {
-        $this->send('I can come tomorrow.');
+        $this->send($this->tomorrow);
         CommunityRequestReply::sole()->delete();
-        $this->send('I can come on Friday.')->assertSessionHasErrors('body');
+        $this->send($this->friday)->assertSessionHasErrors('template_id');
 
         $this->item->update(['user_id' => $this->provider->user_id]);
-        $this->send('I can come on Friday.')->assertSessionHasErrors('body');
+        $this->send($this->friday)->assertSessionHasErrors('template_id');
         $this->get(route('requests.show', $this->item))->assertOk();
     }
 
@@ -115,6 +153,22 @@ class CommunityRequestReplyTest extends TestCase
         }
 
         $this->actingAs(User::factory()->client()->create())->get(route('provider.requests.index'))->assertForbidden();
+    }
+
+    public function test_the_reply_form_offers_only_active_templates(): void
+    {
+        $hidden = CommunityRequestReplyTemplate::factory()->inactive()->create([
+            'body_ar' => 'قالب مخفي لا يجب أن يظهر.',
+            'body_en' => 'Hidden template that must not appear.',
+            'body_fr' => 'Modèle caché qui ne doit pas apparaître.',
+        ]);
+
+        $this->actingAs($this->provider->user)->get(route('requests.show', $this->item))
+            ->assertOk()
+            ->assertSee('I can come tomorrow morning.')
+            ->assertSee('Actually I can come on Friday.')
+            ->assertDontSee('Hidden template that must not appear.')
+            ->assertDontSee('<option value="' . $hidden->id . '"', false);
     }
 
     public function test_the_contact_response_carries_the_phone_for_the_call_button(): void
@@ -146,7 +200,7 @@ class CommunityRequestReplyTest extends TestCase
     public function test_replying_is_limited_per_provider_not_per_network(): void
     {
         for ($i = 0; $i < 22; $i++) {
-            $this->send("I can come tomorrow at {$i}.")->assertStatus(302);
+            $this->send($i % 2 === 0 ? $this->tomorrow : $this->friday)->assertStatus(302);
             $this->travel(1)->minutes();
         }
     }

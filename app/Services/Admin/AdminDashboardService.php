@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Models\Comment;
 use App\Models\CommunityRequest;
 use App\Models\CommunityRequestReply;
+use App\Models\CommunityRequestShare;
 use App\Models\Offer;
 use App\Models\OfferComment;
 use App\Models\OfferEvent;
@@ -46,6 +47,7 @@ class AdminDashboardService
             'action_center' => $this->actionCenter(),
             'kpis' => $this->kpis(),
             'offers' => $this->offerMetrics(),
+            'requests' => $this->requestMetrics(),
             'funnel' => $this->leadFunnel(),
             'visitor_trend' => $this->visitorTrend(14),
             'profile_health' => $this->profileHealth(),
@@ -58,6 +60,47 @@ class AdminDashboardService
     }
 
     /* ===================== ACTION CENTER ===================== */
+
+    /** Community requests, their replies and shares. Deleted requests take theirs with them. */
+    public function requestMetrics(): array
+    {
+        return Cache::remember('admin_dash_requests', self::ACTION_TTL, function () {
+            $replies = fn () => CommunityRequestReply::whereIn('community_request_id', CommunityRequest::select('id'));
+            $shares = fn () => CommunityRequestShare::whereIn('community_request_id', CommunityRequest::select('id'));
+
+            // Total, last 30 days, and the change from the 30 days before.
+            $volume = function (callable $query): array {
+                $new = $query()->where('created_at', '>=', now()->subDays(30))->count();
+                $previous = $query()->where('created_at', '>=', now()->subDays(60))->where('created_at', '<', now()->subDays(30))->count();
+
+                return ['total' => $query()->count(), 'new_30' => $new, 'trend' => $this->growth($new, $previous)];
+            };
+
+            $byStatus = CommunityRequest::selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
+            $byChannel = $shares()->selectRaw('channel, COUNT(*) as c')->groupBy('channel')->pluck('c', 'channel');
+
+            return [
+                'requests' => $volume(fn () => CommunityRequest::query()) + [
+                    'by_status' => collect(CommunityRequest::STATUSES)->mapWithKeys(fn ($status) => [$status => (int) ($byStatus[$status] ?? 0)])->all(),
+                ],
+                'replies' => $volume($replies) + [
+                    'providers' => $replies()->distinct()->count('service_provider_id'),
+                    'answered' => $replies()->distinct()->count('community_request_id'),
+                ],
+                'shares' => $volume($shares) + [
+                    'whatsapp' => (int) ($byChannel[CommunityRequestShare::WHATSAPP] ?? 0),
+                    'copy' => (int) ($byChannel[CommunityRequestShare::COPY] ?? 0),
+                    'requests' => $shares()->distinct()->count('community_request_id'),
+                ],
+                'top' => CommunityRequest::with(['category', 'location'])
+                    ->withActivityCounts()
+                    ->orderByRaw('replies_count + whatsapp_shares_count + copy_shares_count DESC')
+                    ->latest('id')
+                    ->limit(8)
+                    ->get(),
+            ];
+        });
+    }
 
     public function offerMetrics(): array
     {
@@ -98,11 +141,6 @@ class AdminDashboardService
                     'key' => 'pending_requests', 'label' => 'Community requests awaiting approval',
                     'count' => CommunityRequest::pending()->count(), 'route' => route('admin.requests.index'),
                     'icon' => 'fa-hand', 'tone' => 'amber',
-                ],
-                [
-                    'key' => 'pending_request_replies', 'label' => 'Request replies awaiting approval',
-                    'count' => CommunityRequestReply::pending()->count(), 'route' => route('admin.requests.replies'),
-                    'icon' => 'fa-reply', 'tone' => 'amber',
                 ],
                 [
                     'key' => 'pending_reviews', 'label' => 'Reviews awaiting approval',

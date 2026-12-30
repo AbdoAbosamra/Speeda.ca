@@ -29,6 +29,7 @@
                         <span class="text-muted small">Shown publicly as “{{ $item->publicName() }}” · {{ strtoupper($item->locale) }}</span>
                     </div>
                     <p class="oc-body" dir="auto">{{ $item->body }}</p>
+                    @if($item->isPublic())<div class="small text-muted"><i class="fas fa-share-nodes" aria-hidden="true"></i> Shared {{ $shares->sum() }} {{ Str::plural('time', $shares->sum()) }}: {{ $shares['whatsapp'] ?? 0 }} on WhatsApp, {{ $shares['copy'] ?? 0 }} by copying the link.</div>@endif
                     @if($item->rejection_reason)<div class="small text-danger" dir="auto">Reason: {{ $item->rejection_reason }}</div>@endif
                     @if($item->closes_at && $item->isOpen())<div class="small text-muted">Takes replies until {{ $item->closes_at->format('M j, Y') }}.</div>@endif
                 </div>
@@ -79,13 +80,19 @@
         </section>
 
         <h2 class="h5 fw-bold">Replies ({{ $replies->count() }})</h2>
+        <p class="ao-hint">Providers pick these from the admin's <a href="{{ route('admin.requests.templates.index') }}">reply templates</a>. They are published immediately — no approval needed.</p>
         <div class="oc-list cq-list">
             @forelse($replies as $reply)
                 <article class="oc-item">
                     <span class="oc-avatar" aria-hidden="true"><i class="fas fa-reply"></i></span>
                     <span></span>
                     @include('admin.requests.partials.reply')
-                    @include('admin.requests.partials.decide', ['model' => $reply, 'decide' => route('admin.requests.replies.decide', $reply), 'destroy' => route('admin.requests.replies.destroy', $reply), 'deleteText' => 'Delete this reply for good? The provider cannot reply to this request again.'])
+                    <div class="admin-row-actions oc-actions">
+                        <form method="POST" action="{{ route('admin.requests.replies.destroy', $reply) }}" onsubmit="return confirm(@js('Delete this reply for good? The provider cannot reply to this request again.'));">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="admin-icon-action admin-icon-danger" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
                 </article>
             @empty
                 <x-ui.empty-state icon="far fa-comments" title="No replies yet" description="Providers' replies appear here." class="admin-empty-state" />

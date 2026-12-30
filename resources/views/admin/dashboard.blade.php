@@ -10,6 +10,7 @@
     $health = $dashboard['profile_health'] ?? [];
     $topProviders = $dashboard['top_providers'] ?? [];
     $topCategories = $dashboard['top_categories'] ?? [];
+    $rq = $dashboard['requests'] ?? null;
     $recentSignups = $dashboard['recent_signups'] ?? [];
     $recentReviews = $dashboard['recent_reviews'] ?? [];
     $recentAdminActions = $dashboard['recent_admin_actions'] ?? [];
@@ -135,6 +136,75 @@
                     @endforelse
                 </div>
             </section>
+
+            {{-- ===================== COMMUNITY REQUESTS ===================== --}}
+            @if($rq)
+            <section class="admin-section-block">
+                <div class="admin-section-heading">
+                    <div>
+                        <p class="admin-section-eyebrow">Community requests</p>
+                        <h2 class="admin-section-title">Requests, replies and shares</h2>
+                    </div>
+                    <a href="{{ route('admin.requests.index') }}" class="dash-link">All requests <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="dash-req-grid">
+                    @foreach([
+                        ['Requests', 'fas fa-hand', $rq['requests'], [
+                            'Open (public)' => $rq['requests']['by_status']['approved'],
+                            'Waiting for review' => $rq['requests']['by_status']['pending'],
+                            'Closed' => $rq['requests']['by_status']['closed'],
+                            'Rejected' => $rq['requests']['by_status']['rejected'],
+                        ]],
+                        ['Replies', 'fas fa-comments', $rq['replies'], [
+                            'Providers who replied' => $rq['replies']['providers'],
+                            'Requests with a reply' => $rq['replies']['answered'],
+                            'Requests without a reply' => $rq['requests']['total'] - $rq['replies']['answered'],
+                        ]],
+                        ['Shares', 'fas fa-share-nodes', $rq['shares'], [
+                            'On WhatsApp' => $rq['shares']['whatsapp'],
+                            'Link copied' => $rq['shares']['copy'],
+                            'Requests shared' => $rq['shares']['requests'],
+                        ]],
+                    ] as [$label, $icon, $volume, $rows])
+                        <div class="dash-panel">
+                            <h3 class="dash-panel-title dash-req-title"><i class="{{ $icon }}" aria-hidden="true"></i> {{ $label }}</h3>
+                            <strong class="dash-req-val">{{ number_format($volume['total']) }}</strong>
+                            <span class="admin-stat-foot">+{{ number_format($volume['new_30']) }} in 30d · {!! $trend($volume['trend']) !!}</span>
+                            <dl class="dash-req-rows">
+                                @foreach($rows as $name => $count)
+                                    <div><dt>{{ $name }}</dt><dd>{{ number_format($count) }}</dd></div>
+                                @endforeach
+                            </dl>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="dash-panel mt-3">
+                    <h3 class="dash-panel-title"><i class="fas fa-fire" aria-hidden="true"></i> Most active requests</h3>
+                    <div class="dash-table-wrap">
+                        <table class="dash-table">
+                            <thead><tr><th>Request</th><th>Status</th><th>Replies</th><th>WhatsApp shares</th><th>Link copies</th><th>Posted</th></tr></thead>
+                            <tbody>
+                                @forelse($rq['top'] as $item)
+                                    <tr>
+                                        <td><a href="{{ route('admin.requests.show', $item) }}" class="dash-tlink">{{ $item->heading() }}</a></td>
+                                        <td>{{ ['approved' => 'Open', 'pending' => 'Waiting'][$item->status] ?? ucfirst($item->status) }}</td>
+                                        <td>{{ number_format($item->replies_count) }}</td>
+                                        <td>{{ number_format($item->whatsapp_shares_count) }}</td>
+                                        <td>{{ number_format($item->copy_shares_count) }}</td>
+                                        <td class="text-nowrap">{{ $item->created_at->format('M j, Y') }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="6" class="dash-empty">No requests yet.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="dash-visits-note">A share is a press of the share button; WhatsApp does not tell us if the message was sent. The same visitor within 10 minutes counts once; admins are not counted.</p>
+            </section>
+            @endif
 
             {{-- ===================== KEY METRICS (with trends) ===================== --}}
             <section class="admin-section-block">
@@ -598,6 +668,13 @@
         .dash-visits-label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
         .dash-visits-val{display:block;font-size:2.4rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;}
         .dash-visits-foot{font-size:.85rem;}
+        .dash-req-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem;}
+        .dash-req-title{margin-bottom:.4rem;}
+        .dash-req-val{display:block;font-size:2.2rem;font-weight:800;line-height:1.2;color:#0f172a;font-variant-numeric:tabular-nums;}
+        .dash-req-rows{margin:1rem 0 0;font-size:.88rem;}
+        .dash-req-rows>div{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-top:1px solid #f1f5f9;}
+        .dash-req-rows dt{font-weight:500;color:#475569;}
+        .dash-req-rows dd{margin:0;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;}
         .dash-visits-note{font-size:.8rem;color:#64748b;margin:.7rem 0 0;}
         .dash-visits-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-top:1rem;}
         .dash-visits-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;}

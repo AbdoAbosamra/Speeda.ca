@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'nav' => 'Requests',
-    'page_title' => 'Community requests',
+    'nav' => 'Service Requests',
+    'page_title' => 'Service requests',
     'page_subtitle' => 'People near you are looking for a service. Post what you need and let providers come to you.',
     'meta_title' => 'Service requests in Canada',
     'meta_description' => 'Post what you need for free and get replies from local service providers on SPEEDA.',
@@ -72,7 +72,6 @@ return [
     'replies_count' => '{0} No replies yet|{1} :count provider replied|[2,*] :count providers replied',
 
     // One request
-    'posted_by' => 'Posted by :name',
     'status_open' => 'Open',
     'status_closed' => 'Closed',
     'closed_text' => 'This request is closed and takes no more replies.',
@@ -88,8 +87,11 @@ return [
     'suggested_title' => 'Providers who may help',
     'browse_similar' => 'All providers: :heading',
     'share_title' => 'Share this request',
-    'share_whatsapp' => 'WhatsApp',
-    'share_facebook' => 'Facebook',
+    'share_action' => 'Share',
+    'comment_action' => 'Comment',
+    'share_whatsapp' => 'Share on WhatsApp',
+    'share_copy' => 'Copy link',
+    'share_copied' => 'Link copied',
     'post_yours' => 'Need a service?',
     'manage_yours' => 'Manage your request',
 
@@ -110,12 +112,16 @@ return [
     'for_you_empty' => 'No open requests in your service and areas right now.',
     'reply_title' => 'Reply to this request',
     'reply_edit_title' => 'Your reply',
+    'reply_choose' => 'Choose a reply',
+    'reply_current' => 'Your current reply',
     'reply_placeholder' => 'Explain how you can help, when you are free, and your price if you can.',
-    'reply_hint' => 'No links, phone numbers or emails: the customer contacts you from the buttons on your card.',
+    'reply_hint' => 'Pick one of the ready-made replies above. The customer contacts you from the buttons on your card.',
     'reply_submit' => 'Send reply',
     'reply_update' => 'Save changes',
-    'reply_review_note' => 'Your reply appears after our team approves it.',
-    'reply_sent' => 'Your reply was received and appears once our team approves it.',
+    'reply_review_note' => 'Your reply is published immediately.',
+    'reply_sent' => 'Your reply is now published on the request.',
+    'reply_templates_empty' => 'No reply templates are available right now. Please try again later.',
+    'reply_template_invalid' => 'Please choose one of the available replies.',
     'reply_contact_refused' => 'Please remove links, phone numbers and emails from your reply.',
     'reply_removed' => 'Your reply to this request was removed by our team.',
     'reply_providers_only' => 'Only service providers can reply.',

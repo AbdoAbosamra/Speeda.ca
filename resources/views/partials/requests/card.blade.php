@@ -8,6 +8,6 @@
     <p dir="auto" lang="{{ $item->locale }}">{{ $item->excerpt(180) }}</p>
     <footer>
         <span><bdi>{{ $item->publicName() }}</bdi> · {{ $item->created_at->diffForHumans() }}</span>
-        <b>{{ trans_choice('requests.replies_count', $replies, ['count' => $replies]) }}</b>
     </footer>
+    @include('partials.requests.actions', ['item' => $item, 'repliesCount' => $replies])
 </article>

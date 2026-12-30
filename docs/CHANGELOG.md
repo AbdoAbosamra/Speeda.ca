@@ -10,14 +10,59 @@ were not descriptive at the time. They are less precise.
 
 In progress in the working tree, not yet committed:
 
+- Phones (under 768px): paddings, margins and gaps are 30% smaller on the public site,
+  buttons and fields included (the tall ones stop at 44px). One number controls it,
+  `--pad` in `resources/views/partials/mobile-pad.blade.php`. The admin panel, the
+  provider dashboard and desktop keep their spacing.
+- The shared menu was unstyled on about us, help center, legal affairs, privacy, terms
+  and the provider dashboard: `navigation.css` is now a Vite entry those pages load
+  through `partials/nav-assets.blade.php`. Deploy needs `npm run build`.
+- Provider dashboard: the two charts no longer grow without end.
 - `config/trustedproxy.php`: trust CloudPanel's loopback proxy hop so the real
   visitor IP is used for rate limits, analytics and HSTS (`TRUSTED_PROXIES`).
 - Branded error pages for 403, 419, 429 and 500.
+- Offers can be written in any one language (English was required). Visitors whose
+  language was left empty see the one that was written. Deploy with
+  `RUN_MIGRATIONS=true` (`offers.title_en` becomes nullable; its `down()` copies
+  the Arabic or French title into empty English ones first).
+- Admin dashboard: a "Total Visits" section (today, this month, all time) counts
+  repeat visits next to the unique visitors.
+- Community requests: the request page and list were redesigned and no longer scroll
+  sideways on phones. Sharing is WhatsApp or copy link (Facebook removed).
+- Admin dashboard: a "Requests, replies and shares" section with totals, the last
+  30 days and the most active requests. Each request's admin page shows its shares.
+  Shares are counted from this release on, in the new `community_request_shares`
+  table. Deploy with `RUN_MIGRATIONS=true`. To roll back, return to the previous
+  code; the table can stay, or `php artisan migrate:rollback` drops it and its counts.
+- Removed the "Recommend" feature (button, counters, route, model). The
+  `endorsements` table and `service_providers.endorsement_count` stay in the
+  database, unused, so a rollback loses nothing.
 - A provider gallery holds at most 4 images
   (`ServiceProvider::MAX_GALLERY_IMAGES`), enforced on every upload path.
 - `AdminController` split into `AdminDashboardController`, `AdminCategoryController`,
   `AdminUserController`, `AdminLocationController` and `AdminMaintenanceController`
   (same routes and behaviour).
+- Health & Wellness: "Dental & Oral Care" is now "Dental, Eye Care & Physiotherapy" in
+  English, Arabic and French, and is listed first. Its link (`dental-oral-care`) and its
+  providers are unchanged. Deploy with `RUN_MIGRATIONS=true`.
+- Home page, from the client's December mockup: a "Service requests" band (post or browse),
+  the mobile app section, "How SPEEDA works" (three steps and new points in "For clients" and
+  "For providers"), cities under the coverage map and a third button in "Get started". "Service Requests" is the feature's name in the nav (with a "New"
+  badge), the footer and its own page. The footer is grouped into Explore, Company and Support.
+  Set `APP_STORE_URL` and `GOOGLE_PLAY_URL` to turn the store badges into links; until then
+  they say "Coming soon".
+- Home page: Explore Services and the search box list exactly the provider
+  filter's options (`MergedCategoryFilters::apply`), "Others" last. The old 16
+  hand-written cards included 11 that were not in the filter, 3 of them 404.
+  Each option's drawing is `partials/service-icons/{slug}.blade.php`; one
+  without a drawing shows the icon chosen in the admin.
+- Admin emails can go to clients: "All clients" on "Email Providers & Clients"
+  (was "Email All Providers"), and a separate clients-only page, "Email All
+  Clients" (`/admin/client-broadcasts`). Deploy with `RUN_MIGRATIONS=true`
+  (adds `provider_broadcast_recipients.user_id`). Do not roll the code back
+  while a clients email is still sending.
+- Sending an admin email now really asks "Send this email to N?" first. The
+  question never appeared before, because of a name clash in the form.
 - Docs consolidated into `docs/`. Old reports moved to `_Project_Docs/archive/`.
 - "Email All Providers" in the admin can target only providers whose profile is
   below 100%. Deploy with `RUN_MIGRATIONS=true` (adds

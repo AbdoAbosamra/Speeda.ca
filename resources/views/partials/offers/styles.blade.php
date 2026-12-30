@@ -156,7 +156,7 @@
     .so-pager button { width: 9px; height: 9px; border-radius: 999px; border: 0; padding: 0; background: var(--so-line); cursor: pointer; transition: width .3s, background .3s; }
     .so-pager button.is-active { width: 26px; background: var(--so-blue); }
     .so-autoplay-toggle {
-        display: flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 44px; padding: 0 14px;
+        display: flex; align-items: center; gap: calc(6px * var(--pad, 1)); margin: calc(8px * var(--pad, 1)) auto 0; min-height: 44px; padding: 0 calc(14px * var(--pad, 1));
         border: 1px solid var(--so-line); border-radius: 999px; background: #fff; color: var(--so-blue);
         font-size: .8rem; font-weight: 600; cursor: pointer;
     }
